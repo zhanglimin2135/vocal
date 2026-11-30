@@ -346,7 +346,11 @@ body{
   .layout{height:100vh;min-height:0;align-items:stretch}
   .main{display:flex;flex-direction:column;height:100vh;min-height:0;overflow:hidden}
   .shell{display:flex;flex:1;flex-direction:column;min-height:0;width:100%;padding-bottom:22px}
-  .page-head{flex:none;margin:26px 0 16px}
+  /* 标题与搜索框、统计始终同一行 */
+  .page-head{flex:none;flex-wrap:nowrap;align-items:flex-end;margin:26px 0 16px}
+  .page-head>div:first-child{min-width:0}
+  .page-head p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .head-right{flex:none}
   .grid{flex:1;min-height:0;overflow-y:auto;padding:2px 4px 40px 2px;margin:0 -4px 0 0}
 }
 </style>
