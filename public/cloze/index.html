@@ -105,8 +105,7 @@ h1,h2,h3,p{margin:0}
 .side-item .txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side-count{font-size:11px;color:#a2aabd;background:#f1f3f8;border-radius:7px;padding:2px 7px;flex:none}
 .side-item.active .side-count{background:#fff;color:var(--accent)}
-.side-item .cat-del{border:0;background:transparent;color:#b8c0d0;font-size:15px;line-height:1;cursor:pointer;padding:0 2px;opacity:0;flex:none}
-.side-item:hover .cat-del{opacity:1}
+.side-item .cat-del{border:0;background:transparent;color:#b8c0d0;font-size:15px;line-height:1;cursor:pointer;padding:0 2px;flex:none}
 .side-item .cat-del:hover{color:var(--red)}
 .side-item.star-item .ico{color:#e0a020}
 .side-tip{font-size:11px;line-height:1.8;color:#9aa4b8;background:#f7f8fc;border-radius:11px;padding:11px 12px;margin:6px 4px 0}
@@ -252,8 +251,7 @@ h1,h2,h3,p{margin:0}
 .sort-bulk b{color:var(--accent)}
 .sort-bulk .sort-input{width:74px}
 .side-label-acts{display:flex;align-items:center;gap:2px}
-.side-item .cat-edit{border:0;background:transparent;color:#b8c0d0;font-size:13px;line-height:1;cursor:pointer;padding:0 2px;opacity:0;flex:none}
-.side-item:hover .cat-edit{opacity:1}
+.side-item .cat-edit{border:0;background:transparent;color:#b8c0d0;font-size:13px;line-height:1;cursor:pointer;padding:0 2px;flex:none}
 .side-item .cat-edit:hover{color:var(--accent)}
 
 .toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,18px);opacity:0;pointer-events:none;background:#263044;color:#fff;padding:11px 20px;border-radius:12px;font-size:13px;z-index:80;transition:.25s;box-shadow:0 10px 30px rgba(20,28,55,.25)}
@@ -979,7 +977,6 @@ function applySort(){
     if(v!==i+1) moves.push({id:row.dataset.id,target:v,cur:i+1});
   });
   if(bad){toast('请输入 1 ~ '+total+' 之间的位置序号');return;}
-  if(!moves.length){closeModal();toast('顺序没有变化');return;}
   moves.sort(function(a,b){return a.target-b.target||a.cur-b.cur});
   var order=sortDraft.slice();
   moves.forEach(function(m){
@@ -988,6 +985,8 @@ function applySort(){
     order.splice(idx,1);
     order.splice(Math.min(Math.max(m.target-1,0),order.length),0,m.id);
   });
+  /* 「整体移动」只改了本地草稿，序号框会重新编号；这里以最终顺序判断是否变化 */
+  if(order.join('|')===sortScopeIds.join('|')){closeModal();toast('顺序没有变化');return;}
   commitSortOrder(order);
   save(); closeModal(); renderDirectory(); toast('题目顺序已更新');
 }
@@ -1112,9 +1111,10 @@ function renderSidebar(){
   list.innerHTML=state.categories.length?state.categories.map(function(c){
     var n=all.filter(function(e){return e.catId===c.id}).length;
     return '<div class="side-item'+(view.type==='cat'&&view.catId===c.id?' active':'')+'" data-cat="'+esc(c.id)+'" role="button" tabindex="0">'+
-      '<span class="txt">'+esc(c.name)+'</span><span class="side-count">'+n+'</span>'+
+      '<span class="txt">'+esc(c.name)+'</span>'+
       '<button class="cat-edit" data-rename-cat="'+esc(c.id)+'" title="重命名分类">✎</button>'+
-      '<button class="cat-del" data-del-cat="'+esc(c.id)+'" title="删除分类">×</button></div>';
+      '<button class="cat-del" data-del-cat="'+esc(c.id)+'" title="删除分类">×</button>'+
+      '<span class="side-count">'+n+'</span></div>';
   }).join(''):'<div class="side-empty">还没有分类，点右上角 ＋ 新建一个吧。</div>';
   refreshCatSelects();
 }
