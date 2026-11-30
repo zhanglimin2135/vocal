@@ -401,7 +401,7 @@ body{
       <div class="page-head">
         <div>
           <h2 id="pageTitle">我的填空题目录</h2>
-          <p id="pageDesc">点击「做题」开始练习，提交后按单词核对答案；「复习」可查看历史做题记录并重新做题。</p>
+          <p id="pageDesc">点击「做题」开始练习；「复习」可查看历史做题记录并重新做题。</p>
         </div>
         <div class="head-right">
           <div class="search-wrap">
@@ -1108,7 +1108,7 @@ function renderSidebar(){
   list.innerHTML=state.categories.length?state.categories.map(function(c){
     var n=all.filter(function(e){return e.catId===c.id}).length;
     return '<div class="side-item'+(view.type==='cat'&&view.catId===c.id?' active':'')+'" data-cat="'+esc(c.id)+'" role="button" tabindex="0">'+
-      '<span class="ico">▢</span><span class="txt">'+esc(c.name)+'</span><span class="side-count">'+n+'</span>'+
+      '<span class="txt">'+esc(c.name)+'</span><span class="side-count">'+n+'</span>'+
       '<button class="cat-edit" data-rename-cat="'+esc(c.id)+'" title="重命名分类">✎</button>'+
       '<button class="cat-del" data-del-cat="'+esc(c.id)+'" title="删除分类">×</button></div>';
   }).join(''):'<div class="side-empty">还没有分类，点右上角 ＋ 新建一个吧。</div>';
@@ -1119,7 +1119,7 @@ function viewTitle(){
   if(view.type==='pending') return ['未完成题目','只看还没有做过练习的题目，做完会自动从这里移出。'];
   if(view.type==='star') return ['标星题目','在题目卡片上点 ☆ 标星，重点题目会集中显示在这里。'];
   if(view.type==='cat') return ['分类 · '+catName(view.catId),'只显示该分类下的题目；分类在添加题目时选择。'];
-  return ['我的填空题目录','点击「做题」开始练习，提交后按单词核对答案；「复习」可查看历史做题记录并重新做题。'];
+  return ['我的填空题目录','点击「做题」开始练习；「复习」可查看历史做题记录并重新做题。'];
 }
 function cardHtml(ex,i){
   var words=buildGroups(ex).groups.length, letters=blankAnswers(ex).length;
@@ -1146,10 +1146,12 @@ function cardHtml(ex,i){
 }
 function renderDirectory(){
   var all=state.exercises, list=all.filter(function(ex){return viewMatches(ex)&&matches(ex,searchQuery)});
-  var done=all.filter(function(e){return e.attempts.length>0}).length;
-  $('#statTotal').textContent=all.length;
+  /* 顶栏统计跟随当前目录（分类 / 全部 / 已完成…），搜索关键词不影响统计 */
+  var scope=all.filter(viewMatches);
+  var done=scope.filter(function(e){return e.attempts.length>0}).length;
+  $('#statTotal').textContent=scope.length;
   $('#statDone').textContent=done;
-  $('#statPending').textContent=all.length-done;
+  $('#statPending').textContent=scope.length-done;
   $('#matchCount').textContent=searchQuery?('找到 '+list.length+' 题'):'';
   $('#searchClear').hidden=!searchQuery;
   var t=viewTitle();$('#pageTitle').textContent=t[0];$('#pageDesc').textContent=t[1];
