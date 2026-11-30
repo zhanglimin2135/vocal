@@ -658,9 +658,9 @@ export default function ListeningPage() {
 
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         {/* 整体面板：左侧导航与右侧目录同一圆角容器（与阅读填空目录页一致） */}
-        <div className="flex min-h-[calc(100vh-7rem)] rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]">
+        <div className="flex min-h-[calc(100vh-7rem)] rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)] lg:h-[calc(100vh-7rem)] lg:min-h-0 lg:overflow-hidden">
           {/* 左侧导航：分类目录（整高浅灰，右侧带分隔线） */}
-          <aside className="hidden w-56 shrink-0 flex-col overflow-hidden rounded-l-3xl border-r border-slate-100 bg-slate-50/60 px-3 py-4 lg:flex">
+          <aside className="hidden w-56 shrink-0 flex-col overflow-hidden rounded-l-3xl border-r border-slate-100 bg-slate-50/60 px-3 py-4 lg:flex lg:overflow-y-auto">
             <div className="flex items-center gap-2.5 px-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-100/70 text-indigo-600">
                 <ListMusic className="h-4 w-4" />
@@ -713,9 +713,9 @@ export default function ListeningPage() {
             </p>
           </aside>
 
-          <section className="min-w-0 flex-1 px-5 py-5 sm:px-7">
-        {/* 内层头部：标题 + 工具条（与阅读填空目录页一致） */}
-        <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
+          <section className="min-w-0 flex-1 px-5 py-5 sm:px-7 lg:flex lg:min-h-0 lg:flex-col">
+            {/* 内层头部：标题 + 工具条（与阅读填空目录页一致） */}
+            <header className="mb-5 flex flex-wrap items-start justify-between gap-3 lg:flex-none">
           <div className="flex min-w-0 items-start gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-blue-500 text-white shadow-sm shadow-indigo-200">
               <Volume2 className="h-5 w-5" />
@@ -826,7 +826,8 @@ export default function ListeningPage() {
           </div>
         )}
 
-        {/* 目录列表 */}
+        {/* 目录列表（仅此区域滚动，导航与标题固定） */}
+        <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
         {visibleEntries.length === 0 && keyword ? (
           <div className="rounded-3xl border-2 border-dashed border-slate-200 bg-white/70 px-8 py-14 text-center">
             <Search className="mx-auto mb-3 h-8 w-8 text-slate-300" />
@@ -1023,6 +1024,7 @@ export default function ListeningPage() {
           </div>
         )}
 
+        </div>
           </section>
         </div>
       </div>
