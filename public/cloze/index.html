@@ -641,8 +641,14 @@ function save(){
   cloudPush();
 }
 
-/* ---------- 云端同步：所有人共享同一份题库 ---------- */
+/* ---------- 云端同步：文章/分类共享，做题记录只留本地 ---------- */
 var cloudTimer=null;
+/* 上传前剥掉做题记录（attempts）：记录仅保存在当前浏览器 */
+function cloudDoc(){
+  var d=JSON.parse(JSON.stringify(state||{}));
+  (d.exercises||[]).forEach(function(ex){ ex.attempts=[]; });
+  return d;
+}
 function cloudPush(){
   clearTimeout(cloudTimer);
   cloudTimer=setTimeout(function(){
@@ -650,7 +656,7 @@ function cloudPush(){
       fetch('/api/cloze',{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({data:state,updatedAt:Date.now()})
+        body:JSON.stringify({data:cloudDoc(),updatedAt:Date.now()})
       }).catch(function(){});
     }catch(e){}
   },600);
@@ -660,11 +666,29 @@ function cloudLoad(silent){
     if(!j||!j.ok||!j.data)return;
     var d=j.data;
     if(!d||!Array.isArray(d.exercises))return;
+    /* 先用本地缓存收集：每篇文章的做题记录 + 尚未上传过的本地文章 */
+    var localAttempts={},localEx={};
+    (state.exercises||[]).forEach(function(ex){
+      if(!ex||!ex.id)return;
+      localEx[ex.id]=ex;
+      localAttempts[ex.id]=Array.isArray(ex.attempts)?ex.attempts:[];
+    });
+    var serverIds={};
+    d.exercises.forEach(function(ex,i){
+      if(!ex||!ex.id)return;
+      serverIds[ex.id]=1;
+      /* 云端只存文章，做题记录从本机补回来 */
+      if(localAttempts[ex.id]&&localAttempts[ex.id].length) ex.attempts=localAttempts[ex.id];
+    });
+    /* 本地还没同步上去的文章（离线新建）也保留，下次保存时随文档上传 */
+    (state.exercises||[]).forEach(function(ex){
+      if(ex&&ex.id&&!serverIds[ex.id]) d.exercises.push(ex);
+    });
     state=d;
     migrate();
     renderSidebar();
     renderDirectory();
-    if(!silent) toast('已同步云端题库');
+    if(!silent) toast('已同步云端文章（做题记录仅保存在本机）');
   }).catch(function(){});
 }
 function findEx(id){return state.exercises.filter(function(e){return e.id===id})[0]}
