@@ -703,8 +703,25 @@ function cloudLoad(silent){
     migrate();
     renderSidebar();
     renderDirectory();
+    markClozeUnits();
     if(!silent) toast('已同步云端文章（做题记录、标星仅保存在本机）');
   }).catch(function(){});
+}
+/* 阅读填空导入的生词单元带上来源标记：生词整理里这类单元显示「看词说意 / 释义拼写」 */
+function markClozeUnits(){
+  try{
+    var raw=localStorage.getItem('vocal_collection_v1');
+    if(!raw) return;
+    var units=JSON.parse(raw);
+    if(!Array.isArray(units)) return;
+    var titles={};
+    (state.exercises||[]).forEach(function(ex){ if(ex&&ex.title) titles[String(ex.title).trim()]=1; });
+    var changed=false;
+    units.forEach(function(u){
+      if(u&&!u.source&&u.name&&titles[String(u.name).trim()]){ u.source='cloze'; changed=true; }
+    });
+    if(changed) localStorage.setItem('vocal_collection_v1',JSON.stringify(units));
+  }catch(e){}
 }
 function findEx(id){return state.exercises.filter(function(e){return e.id===id})[0]}
 var state = load();
@@ -1495,6 +1512,7 @@ reviewModal.addEventListener('click',function(e){
 });
 
 renderDirectory();
+markClozeUnits();
 })();
 </script>
 </body>

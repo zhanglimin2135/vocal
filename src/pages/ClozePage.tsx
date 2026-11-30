@@ -164,6 +164,7 @@ export default function ClozePage() {
         name,
         createdAt: Date.now(),
         words: fresh,
+        source: 'cloze',
       };
       const next = [unit, ...units];
       saveUnits(next);
@@ -188,7 +189,7 @@ export default function ClozePage() {
       fresh.push(toEntry(w));
     }
     const next = units.map((u) =>
-      u.id === target.id ? { ...u, words: [...u.words, ...fresh] } : u,
+      u.id === target.id ? { ...u, words: [...u.words, ...fresh], source: 'cloze' as const } : u,
     );
     saveUnits(next);
     setUnits(next);

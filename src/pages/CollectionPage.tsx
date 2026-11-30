@@ -14,7 +14,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, Plus, Sparkles, Copy, Download, Trash2, Volume2, BookOpen, SpellCheck,
+  ArrowLeft, Plus, Sparkles, Copy, Download, Trash2, Volume2, BookOpen, SpellCheck, Headphones,
   AlertTriangle, BookMarked, Check, Timer, ChevronDown, ChevronUp, Loader2, X,
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
@@ -417,6 +417,7 @@ export default function CollectionPage() {
               onPlay={(url, w, accent) => playAudio(url, w, accent)}
               onQuiz={(m) => openQuiz(u, m)}
               onSpell={() => openSpell(u)}
+              cloze={u.source === 'cloze'}
             />
           ))}
         </div>
@@ -703,9 +704,10 @@ interface UnitCardProps {
   onPlay: (url: string, word: string, accent?: 'us' | 'uk') => void;
   onQuiz: (mode: 'word-meaning' | 'meaning-word') => void;
   onSpell: () => void;
+  cloze: boolean;
 }
 
-function UnitCard({ unit, expanded, onToggle, onDeleteUnit, onDeleteWord, onCopy, onPlay, onQuiz, onSpell }: UnitCardProps) {
+function UnitCard({ unit, expanded, onToggle, onDeleteUnit, onDeleteWord, onCopy, onPlay, onQuiz, onSpell, cloze }: UnitCardProps) {
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       {/* 单元头 */}
@@ -725,14 +727,23 @@ function UnitCard({ unit, expanded, onToggle, onDeleteUnit, onDeleteWord, onCopy
             onClick={() => onQuiz('word-meaning')}
             className="inline-flex items-center gap-1.5 rounded-full border border-violet-300 bg-violet-100 px-4 py-1.5 text-[13px] font-bold text-violet-700 transition hover:border-violet-400 hover:bg-violet-200 active:translate-y-0.5"
           >
-            <BookOpen className="h-4 w-4" /> 看词说意
+            <BookOpen className="h-4 w-4" /> {cloze ? '看词说意' : '看词识意'}
           </button>
-          <button
-            onClick={onSpell}
-            className="inline-flex items-center gap-1.5 rounded-full border border-sky-300 bg-sky-100 px-4 py-1.5 text-[13px] font-bold text-sky-700 transition hover:border-sky-400 hover:bg-sky-200 active:translate-y-0.5"
-          >
-            <SpellCheck className="h-4 w-4" /> 释义拼写
-          </button>
+          {cloze ? (
+            <button
+              onClick={onSpell}
+              className="inline-flex items-center gap-1.5 rounded-full border border-sky-300 bg-sky-100 px-4 py-1.5 text-[13px] font-bold text-sky-700 transition hover:border-sky-400 hover:bg-sky-200 active:translate-y-0.5"
+            >
+              <SpellCheck className="h-4 w-4" /> 释义拼写
+            </button>
+          ) : (
+            <button
+              onClick={() => onQuiz('meaning-word')}
+              className="inline-flex items-center gap-1.5 rounded-full border border-sky-300 bg-sky-100 px-4 py-1.5 text-[13px] font-bold text-sky-700 transition hover:border-sky-400 hover:bg-sky-200 active:translate-y-0.5"
+            >
+              <Headphones className="h-4 w-4" /> 听音辨义
+            </button>
+          )}
           <button
             onClick={onCopy}
             className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-100 px-4 py-1.5 text-[13px] font-bold text-emerald-700 transition hover:border-emerald-400 hover:bg-emerald-200 active:translate-y-0.5"

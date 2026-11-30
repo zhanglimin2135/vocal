@@ -23,6 +23,8 @@ export interface CollectionUnit {
   name: string;
   createdAt: number;
   words: WordEntry[];
+  /** 生词来源：阅读填空导入的词表支持「释义拼写」，其余沿用听音辨义 */
+  source?: 'cloze' | 'listening' | 'manual';
 }
 
 const STORAGE_KEY = 'vocal_collection_v1';
