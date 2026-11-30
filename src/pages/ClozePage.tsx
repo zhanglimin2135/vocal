@@ -65,7 +65,7 @@ export default function ClozePage() {
   const [newName, setNewName] = useState('');
   const [mergeId, setMergeId] = useState('');
   const [units, setUnits] = useState<CollectionUnit[]>([]);
-  const [saved, setSaved] = useState<{ added: number; name: string; overflow: boolean } | null>(null);
+  const [toast, setToast] = useState('');
 
   const totalWords = useMemo(() => totalWordCount(units), [units]);
 
@@ -103,7 +103,6 @@ export default function ClozePage() {
     const next = list.slice(0, 200);
     setWords(next);
     setResults([]);
-    setSaved(null);
     setProgress('');
     setMode('new');
     /* 新词表默认用「添加文章时命名的题目名称」 */
@@ -169,7 +168,7 @@ export default function ClozePage() {
       const next = [unit, ...units];
       saveUnits(next);
       setUnits(next);
-      setSaved({ added: fresh.length, name, overflow: fresh.length < list.length });
+      finishImport(`已写入「${name}」，新增 ${fresh.length} 个单词`);
       return;
     }
 
@@ -193,16 +192,21 @@ export default function ClozePage() {
     );
     saveUnits(next);
     setUnits(next);
-    setSaved({
-      added: fresh.length,
-      name: target.name,
-      overflow: fresh.length < list.length,
-    });
+    finishImport(`已并入「${target.name}」，新增 ${fresh.length} 个单词`);
+  };
+
+  /** 导入完成：直接关闭弹窗，仅用底部提示告知结果 */
+  const finishImport = (msg: string) => {
+    setOpen(false);
+    setWords([]);
+    setResults([]);
+    setProgress('');
+    setToast(msg);
+    window.setTimeout(() => setToast(''), 2200);
   };
 
   const reset = () => {
     setOpen(false);
-    setSaved(null);
     setWords([]);
     setResults([]);
   };
@@ -274,86 +278,53 @@ export default function ClozePage() {
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
-              {saved ? (
-                <div className="flex flex-col items-center gap-3 py-8 text-center">
-                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-                    <Check className="h-6 w-6" />
-                  </span>
-                  <p className="text-sm font-semibold text-slate-800">
-                    已写入「{saved.name}」，新增 {saved.added} 个单词
-                  </p>
-                  {saved.overflow && (
-                    <p className="text-xs text-amber-600">
-                      词表已达 {COLLECTION_LIMIT} 词上限，部分单词未写入
-                    </p>
-                  )}
-                  <div className="mt-2 flex gap-2">
-                    <button
-                      onClick={() => navigate('/collection')}
-                      className="rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
-                    >
-                      去生词整理检查
-                    </button>
-                    <button
-                      onClick={reset}
-                      className="rounded-full border border-slate-200 px-4 py-2 text-sm text-slate-600 transition hover:bg-slate-50"
-                    >
-                      关闭
-                    </button>
-                  </div>
+              {loading && (
+                <div className="mb-3 flex items-center gap-2 rounded-xl bg-indigo-50/70 px-3 py-2 text-xs text-indigo-600">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  正在获取音标与释义 {progress}
                 </div>
-              ) : (
-                <>
-                  {loading && (
-                    <div className="mb-3 flex items-center gap-2 rounded-xl bg-indigo-50/70 px-3 py-2 text-xs text-indigo-600">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      正在获取音标与释义 {progress}
-                    </div>
-                  )}
-                  <ul className="space-y-2">
-                    {words.map((w) => {
-                      const r = results.find((x) => x.word.toLowerCase() === w.toLowerCase());
-                      return (
-                        <li
-                          key={w}
-                          className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-2"
-                        >
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                              <span className="text-sm font-semibold text-slate-800">{w}</span>
-                              {r?.usPhonetic && (
-                                <span className="text-[11px] text-slate-400">/{r.usPhonetic}/</span>
-                              )}
-                              {r?.us && (
-                                <button
-                                  onClick={() => play(r.us)}
-                                  title="美音"
-                                  className="rounded-full p-0.5 text-indigo-400 transition hover:bg-indigo-50 hover:text-indigo-600"
-                                >
-                                  <Volume2 className="h-3.5 w-3.5" />
-                                </button>
-                              )}
-                            </div>
-                            <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
-                              {r?.meaning || (loading ? '查询中…' : '暂无释义')}
-                            </p>
-                          </div>
-                          <button
-                            onClick={() => removeWord(w)}
-                            className="mt-0.5 rounded-full p-1 text-slate-300 transition hover:bg-slate-200/70 hover:text-slate-500"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </>
               )}
+              <ul className="space-y-2">
+                {words.map((w) => {
+                  const r = results.find((x) => x.word.toLowerCase() === w.toLowerCase());
+                  return (
+                    <li
+                      key={w}
+                      className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-2"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                          <span className="text-sm font-semibold text-slate-800">{w}</span>
+                          {r?.usPhonetic && (
+                            <span className="text-[11px] text-slate-400">/{r.usPhonetic}/</span>
+                          )}
+                          {r?.us && (
+                            <button
+                              onClick={() => play(r.us)}
+                              title="美音"
+                              className="rounded-full p-0.5 text-indigo-400 transition hover:bg-indigo-50 hover:text-indigo-600"
+                            >
+                              <Volume2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+                        <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+                          {r?.meaning || (loading ? '查询中…' : '暂无释义')}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => removeWord(w)}
+                        className="mt-0.5 rounded-full p-1 text-slate-300 transition hover:bg-slate-200/70 hover:text-slate-500"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
 
-            {!saved && (
-              <div className="flex-none border-t border-slate-100 bg-slate-50/60 px-6 py-4">
+            <div className="flex-none border-t border-slate-100 bg-slate-50/60 px-6 py-4">
                 <div className="flex flex-wrap items-center gap-4 text-sm">
                   <label className="inline-flex cursor-pointer items-center gap-1.5">
                     <input
@@ -423,8 +394,14 @@ export default function ClozePage() {
                   </button>
                 </div>
               </div>
-            )}
           </div>
+        </div>
+      )}
+
+      {/* 底部轻提示 */}
+      {toast && (
+        <div className="fixed bottom-8 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-slate-900/90 px-4 py-2 text-xs text-white shadow-lg">
+          {toast}
         </div>
       )}
     </div>

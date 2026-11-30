@@ -326,11 +326,6 @@ body{
   border:1px solid #cbd3e1;
   font-weight:600;
 }
-/* 复习里可点击查词的单词 */
-#reviewBody .slot-answer{cursor:pointer;border-bottom:1px dashed #9fb2f5}
-#reviewBody .slot-answer:hover{background:#e6fbf0}
-#reviewBody .chip b{cursor:pointer}
-#reviewBody .chip b:hover{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -1398,81 +1393,6 @@ function submitDo(){
   toast(res.score===res.total?'全部正确，太棒了！':'已提交，绿色答对 / 红色答错');
 }
 
-/* ---------- 复习里点单词：查词弹窗 + 加入词表（同听力精听查词形式） ---------- */
-var wpWord='', wpSeq=0;
-function playVoice(w,type){
-  if(!w) return;
-  try{ new Audio('https://dict.youdao.com/dictvoice?type='+type+'&audio='+encodeURIComponent(w)).play(); }catch(e){}
-}
-function wordPopEl(){
-  var ov=document.getElementById('wpOverlay');
-  if(ov) return ov;
-  ov=document.createElement('div');
-  ov.id='wpOverlay';
-  ov.hidden=true;
-  ov.style.cssText='position:fixed;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(23,31,54,.42)';
-  ov.innerHTML='<div style="width:min(430px,100%);max-height:min(78vh,560px);overflow:auto;background:#fff;border-radius:20px;box-shadow:0 26px 70px rgba(20,28,55,.25);padding:20px 22px 18px">'+
-      '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">'+
-        '<div><div id="wpWord" style="font-size:20px;font-weight:700;color:#22304a"></div>'+
-        '<div id="wpPh" style="font-size:12px;color:#8a96ad;margin-top:2px"></div></div>'+
-        '<button id="wpClose" type="button" style="border:0;background:#f2f4f9;border-radius:50%;width:26px;height:26px;cursor:pointer;color:#8a96ad;font-size:15px;line-height:1">×</button>'+
-      '</div>'+
-      '<div id="wpSenses" style="margin-top:12px;font-size:13px;line-height:1.85;color:#3a4560">查询中…</div>'+
-      '<div id="wpForms" style="margin-top:8px;font-size:12px;color:#8a96ad"></div>'+
-      '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center">'+
-        '<button class="btn ghost sm" id="wpUk" type="button">🔊 英音</button>'+
-        '<button class="btn ghost sm" id="wpUs" type="button">🔊 美音</button>'+
-        '<span style="flex:1"></span>'+
-        '<button class="btn primary sm" id="wpAdd" type="button">＋ 加入词表</button>'+
-      '</div></div>';
-  document.body.appendChild(ov);
-  ov.addEventListener('click',function(e){ if(e.target===ov) closeWordPop(); });
-  $('#wpClose').addEventListener('click',closeWordPop);
-  $('#wpUk').addEventListener('click',function(){playVoice(wpWord,1)});
-  $('#wpUs').addEventListener('click',function(){playVoice(wpWord,2)});
-  $('#wpAdd').addEventListener('click',function(){ if(wpWord) sendWords([wpWord]); });
-  return ov;
-}
-function closeWordPop(){
-  var ov=document.getElementById('wpOverlay');
-  if(ov) ov.hidden=true;
-}
-function openWordPop(word){
-  word=String(word||'').trim();
-  if(!word) return;
-  wpWord=word;
-  var ov=wordPopEl();
-  ov.hidden=false;
-  $('#wpWord').textContent=word;
-  $('#wpPh').textContent='';
-  $('#wpSenses').textContent='查询中…';
-  $('#wpForms').textContent='';
-  var seq=++wpSeq;
-  fetch('/api/lookup?q='+encodeURIComponent(word)).then(function(r){return r.json()}).then(function(j){
-    if(seq!==wpSeq) return;
-    if(!j||!j.ok){ $('#wpSenses').textContent='未查到释义'; return; }
-    $('#wpPh').textContent=(j.uk?'英 /'+j.uk+'/  ':'')+(j.us?'美 /'+j.us+'/':'');
-    var senses=j.senses||[];
-    $('#wpSenses').innerHTML=senses.length?senses.map(function(s){
-      return '<div style="margin-bottom:4px"><span style="color:#4f6bed;font-weight:600">'+esc(s.pos||'')+'</span> '+esc(s.def||'')+'</div>';
-    }).join(''):'未查到释义';
-    if(j.forms) $('#wpForms').textContent='变形：'+j.forms;
-  }).catch(function(){ if(seq===wpSeq) $('#wpSenses').textContent='查询失败，请稍后重试'; });
-}
-/* 复习弹窗里：点绿色填空词 / 记录里的单词 → 打开查词弹窗 */
-$('#reviewBody').addEventListener('click',function(e){
-  var slot=e.target.closest('.slot-answer');
-  if(slot){
-    var unit=slot.closest('.word-unit');
-    var t=(unit?unit.textContent:slot.textContent)||'';
-    t=t.replace(/[^A-Za-z\u00C0-\u024F'-]/g,'');
-    if(/^[A-Za-z][A-Za-z'-]*$/.test(t)) openWordPop(t);
-    return;
-  }
-  var b=e.target.closest('.chip b');
-  if(b) openWordPop(b.textContent);
-});
-
 /* ---------- 复习 ---------- */
 var reviewId=null;
 function recordHtml(a,serial){
@@ -1501,8 +1421,7 @@ function openReview(id){
       '<div class="section-label"><span>做题记录</span><span class="muted">共 '+recs.length+' 次 · 按单词核对</span></div>'+recHtml+
     '</div>';
   $('#reviewFoot').innerHTML='<div class="do-progress">状态：'+(ex.attempts.length?'已完成':'未完成')+'</div>'+
-    '<div class="foot-actions"><button class="btn ghost" data-review="close">关闭</button>'+
-    '<button class="btn primary" data-review="redo">重新做题</button></div>';
+    '<div class="foot-actions"><button class="btn primary" data-review="redo">重新做题</button></div>';
   showModal(reviewModal);
 }
 reviewModal.addEventListener('click',function(e){
