@@ -901,12 +901,12 @@ export default function ListeningPage() {
                   dragOverId === entry.id && 'border-indigo-400 ring-2 ring-indigo-200',
                 )}
               >
-                <div className="flex items-start gap-2.5">
+                <div className="flex items-center gap-2.5">
                   {/* 多选框（排序模式显示） */}
                   {sorting && (
                     <span
                       className={cn(
-                        'mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition',
+                        'flex h-4 w-4 shrink-0 items-center justify-center rounded border transition',
                         selectedIds.includes(entry.id)
                           ? 'border-indigo-600 bg-indigo-600 text-white'
                           : 'border-slate-300 bg-white text-transparent',
@@ -915,8 +915,8 @@ export default function ListeningPage() {
                       <Check className="h-3 w-3" />
                     </span>
                   )}
-                  {/* 序号：弱化的灰色数字 */}
-                  <span className="mt-0.5 w-6 shrink-0 text-[11px] font-semibold tabular-nums text-slate-400">
+                  {/* 序号：浅色底方框 + 上下居中 */}
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-indigo-100/55 text-[11px] font-semibold tabular-nums text-indigo-500">
                     {String(rank).padStart(2, '0')}
                   </span>
                   {/* 标题（视觉主体）+ 元信息 */}
@@ -937,7 +937,7 @@ export default function ListeningPage() {
                     </p>
                   </div>
                   {/* 拖拽手柄（排序模式显示） */}
-                  {sorting && <GripVertical className="mt-0.5 h-5 w-5 shrink-0 text-slate-300" />}
+                  {sorting && <GripVertical className="h-5 w-5 shrink-0 text-slate-300" />}
                   {/* 操作：平时淡显，悬停加深 */}
                   {!sorting && (
                     <div className="-mr-1 flex shrink-0 items-center gap-0.5 opacity-60 transition group-hover:opacity-100">
@@ -967,7 +967,7 @@ export default function ListeningPage() {
                 </div>
                 {/* 排序模式：移动到序号输入框 */}
                 {sorting && (
-                  <div className="mt-3 flex items-center gap-2 pl-6" onClick={(e) => e.stopPropagation()}>
+                  <div className="mt-3 flex items-center gap-2 pl-[34px]" onClick={(e) => e.stopPropagation()}>
                     <span className="text-[11px] text-indigo-600">移动到序号</span>
                     <input
                       type="number"
