@@ -656,18 +656,60 @@ export default function ListeningPage() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-5xl px-6 py-10">
-        {/* 标题区 */}
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-slate-800">
-              <ListMusic className="h-6 w-6 text-indigo-600" />
-              我的精听目录
-            </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              把拆分好的逐句听练页面收进这里，拖拽卡片即可调整顺序
+      <div className="mx-auto flex max-w-6xl gap-6 px-4 py-8 sm:px-6">
+        {/* 左侧导航：分类目录（与阅读填空目录页一致） */}
+        <aside className="hidden w-52 shrink-0 lg:block">
+          <div className="sticky top-[76px] rounded-2xl border border-slate-200/80 bg-white/85 p-4 shadow-sm backdrop-blur">
+            <p className="text-[13px] font-bold text-slate-700">精听导航</p>
+            <p className="mt-1 text-[11px] text-slate-400">按分类筛选</p>
+            <nav className="mt-4 space-y-1">
+              {LISTENING_CATEGORIES.map((c) => {
+                const count = entries.filter((e) => categoryOf(e) === c.id).length;
+                const active = c.id === activeCategory;
+                return (
+                  <button
+                    key={c.id}
+                    onClick={() => {
+                      setActiveCategory(c.id);
+                      setSearch('');
+                      setSelectedIds([]);
+                      setGroupRank('');
+                    }}
+                    className={cn(
+                      'flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[13px] transition',
+                      active
+                        ? 'bg-indigo-50 font-semibold text-indigo-700'
+                        : 'text-slate-600 hover:bg-slate-50',
+                    )}
+                  >
+                    <span className="truncate">{c.label}</span>
+                    <span
+                      className={cn(
+                        'ml-2 shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-semibold',
+                        active ? 'bg-white text-indigo-600' : 'bg-slate-100 text-slate-500',
+                      )}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+            <p className="mt-4 rounded-xl bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-400">
+              上传音频时选择分类，条目就会出现在对应目录下
             </p>
           </div>
+        </aside>
+
+        <div className="min-w-0 flex-1">
+        {/* 标题区 */}
+        <div className="mb-5">
+          <h1 className="text-2xl font-extrabold tracking-tight text-slate-800">
+            {categoryLabel(activeCategory)}
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            共 {categoryEntries.length} 个精听 · 点开即可逐句精听、查看释义
+          </p>
         </div>
         <input
           ref={htmlInputRef}
@@ -678,47 +720,15 @@ export default function ListeningPage() {
           onChange={(e) => handleHtmlFiles(e.target.files)}
         />
 
-        {/* 大类切换：TOEFL 新版 / TOEFL 旧版 / TOEFL Junior / 雅思 */}
-        <div className="mb-6 flex flex-wrap items-center gap-2">
-          {LISTENING_CATEGORIES.map((c) => {
-            const count = entries.filter((e) => categoryOf(e) === c.id).length;
-            const active = c.id === activeCategory;
-            return (
-              <button
-                key={c.id}
-                onClick={() => {
-                  setActiveCategory(c.id);
-                  setSearch('');
-                  setSelectedIds([]);
-                  setGroupRank('');
-                }}
-                className={cn(
-                  'inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition',
-                  active
-                    ? 'border-transparent bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-md shadow-indigo-200'
-                    : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:text-indigo-700',
-                )}
-              >
-                {c.label}
-                <span
-                  className={cn(
-                    'rounded-full px-1.5 py-0.5 text-[11px] font-bold',
-                    active ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-500',
-                  )}
-                >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-          {/* 搜索：与分类标签同行，靠右 */}
-          <div className="relative ml-auto">
+        {/* 工具条：搜索 + 排序 */}
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="搜索精听名称"
-              className="w-44 rounded-full border border-slate-200 bg-white py-2 pl-9 pr-8 text-sm text-slate-700 shadow-sm outline-none transition placeholder:text-slate-400 focus:w-56 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100 sm:w-48 sm:focus:w-60"
+              className="w-56 rounded-full border border-slate-200 bg-white py-2 pl-9 pr-8 text-sm text-slate-700 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
             />
             {search && (
               <button
@@ -730,6 +740,18 @@ export default function ListeningPage() {
               </button>
             )}
           </div>
+          <span className="text-xs text-slate-400">
+            共 {categoryEntries.length} 条{keyword ? ` · 匹配 ${visibleEntries.length} 条` : ''}
+          </span>
+          {!sorting && categoryEntries.length > 1 && (
+            <button
+              onClick={() => requireUnlock(() => setSorting(true))}
+              className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 shadow-sm transition hover:border-indigo-200 hover:text-indigo-700"
+            >
+              <GripVertical className="h-3.5 w-3.5" />
+              排序
+            </button>
+          )}
         </div>
 
         {/* 排序提示条（吸顶，滚动时始终可见） */}
@@ -872,129 +894,111 @@ export default function ListeningPage() {
                 onDragEnd={() => { dragFromRef.current = null; setDragOverId(null); }}
                 onClick={() => { if (sorting) toggleSelect(entry.id); else openEntry(entry); }}
                 className={cn(
-                  'group relative flex cursor-pointer items-center gap-4 rounded-2xl border bg-white p-4 shadow-sm transition-all',
-                  'border-slate-200/80 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-lg',
+                  'group relative flex cursor-pointer flex-col rounded-2xl border bg-white p-4 shadow-sm transition-all',
+                  'border-slate-200/80 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md',
                   sorting && 'cursor-grab active:cursor-grabbing',
                   sorting && selectedIds.includes(entry.id) && 'border-indigo-500 ring-2 ring-indigo-300',
                   dragOverId === entry.id && 'border-indigo-400 ring-2 ring-indigo-200',
                 )}
               >
-                {/* 多选框（排序模式显示） */}
-                {sorting && (
-                  <span
-                    className={cn(
-                      'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition',
-                      selectedIds.includes(entry.id)
-                        ? 'border-indigo-600 bg-indigo-600 text-white'
-                        : 'border-slate-300 bg-white text-transparent',
-                    )}
-                  >
-                    <Check className="h-3.5 w-3.5" />
-                  </span>
-                )}
-                {/* 序号徽章 —— 始终显示 */}
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-700 text-sm font-bold text-white shadow-md ring-1 ring-indigo-900/30">
-                  {rank}
-                </div>
-                {/* 拖拽手柄（排序模式显示） */}
-                {sorting && (
-                  <GripVertical className="h-5 w-5 shrink-0 text-slate-300" />
-                )}
-                {/* 类型图标 */}
-                <div
-                  className={cn(
-                    'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl shadow-sm',
-                    entry.kind === 'link'
-                      ? 'bg-gradient-to-br from-indigo-500 to-blue-500'
-                      : 'bg-gradient-to-br from-emerald-500 to-teal-500',
-                  )}
-                >
-                  {entry.kind === 'link'
-                    ? <Link2 className="h-6 w-6 text-white" />
-                    : <Music2 className="h-6 w-6 text-white" />}
-                </div>
-                {/* 标题 + 元信息 */}
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-sm font-semibold text-slate-800">{entry.title}</h3>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-400">
+                <div className="flex items-start gap-2.5">
+                  {/* 多选框（排序模式显示） */}
+                  {sorting && (
                     <span
                       className={cn(
-                        'rounded-full px-2 py-0.5 text-[11px] font-medium',
-                        entry.kind === 'link'
-                          ? 'bg-indigo-50 text-indigo-600'
-                          : 'bg-emerald-50 text-emerald-600',
+                        'mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition',
+                        selectedIds.includes(entry.id)
+                          ? 'border-indigo-600 bg-indigo-600 text-white'
+                          : 'border-slate-300 bg-white text-transparent',
                       )}
                     >
-                      {entry.kind === 'link' ? '分享链接' : '本地网页'}
+                      <Check className="h-3 w-3" />
                     </span>
-                    {!!entry.lineCount && <span>{entry.lineCount} 句</span>}
-                    {!!fmtDuration(entry.duration) && <span>{fmtDuration(entry.duration)}</span>}
-                    <span>{fmtDate(entry.createdAt)}</span>
-                  </p>
-                  {/* 排序模式：移动到序号输入框 */}
-                  {sorting && (
-                    <div className="mt-2 flex items-center gap-2">
-                      <span className="text-[11px] text-indigo-600">移动到序号</span>
-                      <input
-                        type="number"
-                        min={1}
-                        max={categoryEntries.length}
-                        placeholder={String(rank)}
-                        value={rankValue}
-                        onChange={(e) => {
-                          const v = e.target.value.replace(/[^0-9]/g, '');
-                          setRankInputs((prev) => ({ ...prev, [entry.id]: v }));
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            moveEntryToRank(entry.id, rankValue || String(rank));
-                          }
-                        }}
-                        onClick={(e) => e.stopPropagation()}
-                        className="h-7 w-16 rounded-md border border-indigo-200 bg-indigo-50/50 px-2 text-center text-sm font-semibold text-indigo-700 outline-none transition focus:border-indigo-400 focus:bg-white"
-                      />
-                      <span className="text-[11px] text-slate-400">/ {categoryEntries.length}</span>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          moveEntryToRank(entry.id, rankValue || String(rank));
-                        }}
-                        className="rounded-md bg-indigo-600 px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-indigo-500"
-                      >
-                        确定
-                      </button>
-                    </div>
                   )}
-                </div>
-                {/* 操作 */}
-                <div className="flex shrink-0 items-center gap-1">
+                  {/* 序号：弱化的灰色数字 */}
+                  <span className="mt-0.5 w-6 shrink-0 text-[11px] font-semibold tabular-nums text-slate-400">
+                    {String(rank).padStart(2, '0')}
+                  </span>
+                  {/* 标题（视觉主体）+ 元信息 */}
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-[15px] font-bold leading-6 text-slate-800 transition group-hover:text-indigo-700">
+                      {entry.title}
+                    </h3>
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400">
+                      {!!entry.lineCount && <span>{entry.lineCount} 句</span>}
+                      {!!fmtDuration(entry.duration) && <span>{fmtDuration(entry.duration)}</span>}
+                      <span>{fmtDate(entry.createdAt)}</span>
+                      <span className="inline-flex items-center gap-1 text-slate-400/90">
+                        {entry.kind === 'link'
+                          ? <Link2 className="h-3 w-3" />
+                          : <Music2 className="h-3 w-3" />}
+                        {entry.kind === 'link' ? '分享链接' : '本地网页'}
+                      </span>
+                    </p>
+                  </div>
+                  {/* 拖拽手柄（排序模式显示） */}
+                  {sorting && <GripVertical className="mt-0.5 h-5 w-5 shrink-0 text-slate-300" />}
+                  {/* 操作：平时淡显，悬停加深 */}
                   {!sorting && (
-                    <>
+                    <div className="-mr-1 flex shrink-0 items-center gap-0.5 opacity-60 transition group-hover:opacity-100">
                       <button
                         onClick={(e) => { e.stopPropagation(); openEntry(entry); }}
                         title="打开"
-                        className="rounded-full p-2 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600"
+                        className="rounded-full p-1.5 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600"
                       >
-                        <ExternalLink className="h-4 w-4" />
+                        <ExternalLink className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={(e) => handleRename(entry, e)}
                         title="重命名"
-                        className="rounded-full p-2 text-slate-400 transition hover:bg-amber-50 hover:text-amber-600"
+                        className="rounded-full p-1.5 text-slate-400 transition hover:bg-amber-50 hover:text-amber-600"
                       >
-                        <Pencil className="h-4 w-4" />
+                        <Pencil className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={(e) => handleDelete(entry, e)}
                         title="删除"
-                        className="rounded-full p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-500"
+                        className="rounded-full p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-500"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
-                    </>
+                    </div>
                   )}
                 </div>
+                {/* 排序模式：移动到序号输入框 */}
+                {sorting && (
+                  <div className="mt-3 flex items-center gap-2 pl-6" onClick={(e) => e.stopPropagation()}>
+                    <span className="text-[11px] text-indigo-600">移动到序号</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={categoryEntries.length}
+                      placeholder={String(rank)}
+                      value={rankValue}
+                      onChange={(e) => {
+                        const v = e.target.value.replace(/[^0-9]/g, '');
+                        setRankInputs((prev) => ({ ...prev, [entry.id]: v }));
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          moveEntryToRank(entry.id, rankValue || String(rank));
+                        }
+                      }}
+                      className="h-7 w-16 rounded-md border border-indigo-200 bg-indigo-50/50 px-2 text-center text-sm font-semibold text-indigo-700 outline-none transition focus:border-indigo-400 focus:bg-white"
+                    />
+                    <span className="text-[11px] text-slate-400">/ {categoryEntries.length}</span>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        moveEntryToRank(entry.id, rankValue || String(rank));
+                      }}
+                      className="rounded-md bg-indigo-600 px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-indigo-500"
+                    >
+                      确定
+                    </button>
+                  </div>
+                )}
               </div>
               );
             })}
@@ -1002,17 +1006,7 @@ export default function ListeningPage() {
         )}
 
         {/* 底部提示 */}
-        {categoryEntries.length > 1 && !sorting && (
-          <div className="mt-8 flex justify-center">
-            <button
-              onClick={() => requireUnlock(() => setSorting(true))}
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-600 shadow-sm transition hover:border-indigo-200 hover:text-indigo-700"
-            >
-              <GripVertical className="h-4 w-4" />
-              调整目录顺序
-            </button>
-          </div>
-        )}
+        </div>
       </div>
 
       {/* ===== 粘贴链接弹窗 ===== */}
