@@ -14,7 +14,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, Plus, Sparkles, Copy, Download, Trash2, Volume2, BookOpen, Headphones,
+  ArrowLeft, Plus, Sparkles, Copy, Download, Trash2, Volume2, BookOpen, SpellCheck,
   AlertTriangle, BookMarked, Check, Timer, ChevronDown, ChevronUp, Loader2, X,
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
@@ -26,7 +26,8 @@ import {
   type CollectionUnit, type WordEntry, COLLECTION_LIMIT,
 } from '@/utils/wordCollection';
 import ReciteQuiz, { type QuizWord } from '@/components/ReciteQuiz';
-import { cn } from '@/lib/utils';
+import { cn, canUseForcedFullscreen, generateId } from '@/lib/utils';
+import type { StudyWord, SpellingFlow } from '@/types';
 
 /** 把原始输入拆成数组（支持 '/' '、' '，' 和换行分隔） */
 function splitInput(raw: string): string[] {
@@ -124,6 +125,10 @@ export default function CollectionPage() {
 
   const [quiz, setQuiz] = useState<null | { unitId: string; mode: 'word-meaning' | 'meaning-word'; seconds: number; title: string }>(null);
   const [quizPick, setQuizPick] = useState<null | { unitId: string; mode: 'word-meaning' | 'meaning-word'; title: string }>(null);
+  /* 释义拼写：先选范围（整体拼写 / 随机抽测），再进入学习页 */
+  const [spellPick, setSpellPick] = useState<null | { unitId: string; title: string }>(null);
+  const [spellCount, setSpellCount] = useState('');
+  const [spellErr, setSpellErr] = useState('');
 
   const totalCount = useMemo(() => totalWordCount(units), [units]);
 
@@ -235,6 +240,52 @@ export default function CollectionPage() {
   const openQuiz = (u: CollectionUnit, mode: 'word-meaning' | 'meaning-word') => {
     if (u.words.length === 0) { showToast('单元里还没有单词'); return; }
     setQuizPick({ unitId: u.id, mode, title: u.name });
+  };
+
+  /** 打开「释义拼写」范围选择弹窗 */
+  const openSpell = (u: CollectionUnit) => {
+    if (u.words.length === 0) { showToast('单元里还没有单词'); return; }
+    setSpellPick({ unitId: u.id, title: u.name });
+    setSpellCount('');
+    setSpellErr('');
+  };
+
+  /** 校验并进入学习页（释义拼写，与固定词表的单词拼写规则一致） */
+  const goSpell = (flow: SpellingFlow, count?: number) => {
+    if (!spellPick) return;
+    const unit = units.find((u) => u.id === spellPick.unitId);
+    if (!unit || unit.words.length === 0) { showToast('单元里还没有单词'); return; }
+    const total = unit.words.length;
+    let quizCount: number | undefined;
+    if (flow === 'random') {
+      const n = Number(count);
+      if (!Number.isFinite(n) || !Number.isInteger(n) || n < 5) { setSpellErr('最少 5 个'); return; }
+      if (n > total) { setSpellErr(`最多 ${total} 个`); return; }
+      quizCount = n;
+    }
+    const setStudyConfig = useAppStore.getState().setStudyConfig;
+    setStudyConfig({
+      selectedSheetIds: [],
+      mode: 'spelling',
+      lookSubMode: undefined,
+      spellingSubMode: 'meaning-spelling',
+      spellingFlow: flow,
+      spellingQuizCount: quizCount,
+    });
+    const words: StudyWord[] = unit.words.map((w) => ({
+      word: w.word,
+      meaning: w.meaning,
+      phonetic: w.usPhonetic || w.ukPhonetic || undefined,
+      uid: generateId(),
+      sheetName: unit.name,
+    }));
+    setSpellPick(null);
+    if (canUseForcedFullscreen() && !document.fullscreenElement) {
+      void document.documentElement.requestFullscreen().catch(() => {});
+    }
+    navigate('/study', {
+      state: { source: 'collection', title: unit.name, mode: 'spelling', subMode: 'meaning-spelling', words },
+    });
   };
 
   const currentUnit = quiz ? units.find((u) => u.id === quiz.unitId) : null;
@@ -365,6 +416,7 @@ export default function CollectionPage() {
               onCopy={() => copyUnit(u)}
               onPlay={(url, w, accent) => playAudio(url, w, accent)}
               onQuiz={(m) => openQuiz(u, m)}
+              onSpell={() => openSpell(u)}
             />
           ))}
         </div>
@@ -553,6 +605,69 @@ export default function CollectionPage() {
         </div>
       )}
 
+      {/* 释义拼写：整体拼写 / 随机抽测（与固定词表单词拼写一致） */}
+      {spellPick && (() => {
+        const unit = units.find((u) => u.id === spellPick.unitId);
+        const total = unit?.words.length || 0;
+        return (
+          <div className="fixed inset-0 z-[2147483647] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-md">
+            <div className="w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl">
+              <div className="flex items-start gap-3 border-b border-slate-100 bg-gradient-to-r from-sky-50 to-indigo-50 px-6 py-5">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-500 text-white shadow-lg shadow-sky-200">
+                  <SpellCheck className="h-6 w-6" />
+                </div>
+                <div className="min-w-0 flex-1 pt-0.5">
+                  <h3 className="text-lg font-extrabold leading-tight text-slate-900">释义拼写</h3>
+                  <p className="mt-1 truncate text-[11px] text-sky-500">{spellPick.title} · 共 {total} 词</p>
+                </div>
+                <button
+                  onClick={() => setSpellPick(null)}
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-white/70 hover:text-slate-600"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <div className="space-y-3 px-6 py-5">
+                <button
+                  onClick={() => goSpell('all')}
+                  className="flex w-full items-center justify-between rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-left transition hover:border-sky-400 hover:bg-sky-50 active:translate-y-0.5"
+                >
+                  <span>
+                    <span className="block text-sm font-bold text-slate-800">整体拼写</span>
+                    <span className="block text-[11px] text-slate-500">全部 {total} 词，随机乱序检查</span>
+                  </span>
+                  <span className="text-xs font-semibold text-sky-600">开始</span>
+                </button>
+                <div className="rounded-2xl border-2 border-slate-200 bg-white px-4 py-3">
+                  <div className="flex items-center justify-between">
+                    <span>
+                      <span className="block text-sm font-bold text-slate-800">随机抽测</span>
+                      <span className="block text-[11px] text-slate-500">从全部单词中随机抽取（至少 5 个）</span>
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <input
+                        value={spellCount}
+                        onChange={(e) => { setSpellCount(e.target.value.replace(/[^\d]/g, '')); setSpellErr(''); }}
+                        inputMode="numeric"
+                        placeholder="数量"
+                        className="w-16 rounded-lg border border-slate-200 px-2 py-1 text-center text-sm outline-none focus:border-sky-400"
+                      />
+                      <button
+                        onClick={() => goSpell('random', Number(spellCount))}
+                        className="rounded-full bg-gradient-to-r from-sky-500 to-indigo-500 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:translate-y-0.5"
+                      >
+                        开始
+                      </button>
+                    </div>
+                  </div>
+                  {spellErr && <p className="mt-2 text-[11px] text-rose-500">{spellErr}</p>}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* 计时背诵弹窗 */}
       {quiz && (
         <ReciteQuiz
@@ -587,9 +702,10 @@ interface UnitCardProps {
   onCopy: () => void;
   onPlay: (url: string, word: string, accent?: 'us' | 'uk') => void;
   onQuiz: (mode: 'word-meaning' | 'meaning-word') => void;
+  onSpell: () => void;
 }
 
-function UnitCard({ unit, expanded, onToggle, onDeleteUnit, onDeleteWord, onCopy, onPlay, onQuiz }: UnitCardProps) {
+function UnitCard({ unit, expanded, onToggle, onDeleteUnit, onDeleteWord, onCopy, onPlay, onQuiz, onSpell }: UnitCardProps) {
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       {/* 单元头 */}
@@ -609,13 +725,13 @@ function UnitCard({ unit, expanded, onToggle, onDeleteUnit, onDeleteWord, onCopy
             onClick={() => onQuiz('word-meaning')}
             className="inline-flex items-center gap-1.5 rounded-full border border-violet-300 bg-violet-100 px-4 py-1.5 text-[13px] font-bold text-violet-700 transition hover:border-violet-400 hover:bg-violet-200 active:translate-y-0.5"
           >
-            <BookOpen className="h-4 w-4" /> 看词识意
+            <BookOpen className="h-4 w-4" /> 看词说意
           </button>
           <button
-            onClick={() => onQuiz('meaning-word')}
+            onClick={onSpell}
             className="inline-flex items-center gap-1.5 rounded-full border border-sky-300 bg-sky-100 px-4 py-1.5 text-[13px] font-bold text-sky-700 transition hover:border-sky-400 hover:bg-sky-200 active:translate-y-0.5"
           >
-            <Headphones className="h-4 w-4" /> 听音辨义
+            <SpellCheck className="h-4 w-4" /> 释义拼写
           </button>
           <button
             onClick={onCopy}

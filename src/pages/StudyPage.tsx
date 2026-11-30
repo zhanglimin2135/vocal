@@ -101,6 +101,8 @@ export default function StudyPage() {
   const externalSource = externalWords ? ((location.state as { source?: string })?.source || 'external') : null;
   const externalMode = externalWords ? ((location.state as { mode?: StudyMode })?.mode ?? 'word-meaning') : null;
   const externalSubMode = externalWords ? ((location.state as { subMode?: LookSubMode | SpellingSubMode })?.subMode) : null;
+  // 外部词表（如生词整理 → 释义拼写）进入时，返回目标改为来源页
+  const backTo = externalSource === 'collection' ? '/collection' : '/select';
   // 当前选中词书的 id
   const currentBookId = useAppStore((s) => s.currentBookId);
   // 按 ID 查找词表（内置优先）
@@ -568,8 +570,8 @@ export default function StudyPage() {
    *              拼写模式专属状态也一并重置。
    */
   useEffect(() => {
-    if (!currentBook || selectedSheetIds.length === 0) {
-      navigate('/select');
+    if (!externalWords && (!currentBook || selectedSheetIds.length === 0)) {
+      navigate(backTo);
       return;
     }
     // —— 标星模块：每次进入学习页（换词表/换模式/重新开始）都确保标星是全新的空状态 ——
@@ -603,7 +605,7 @@ export default function StudyPage() {
     setWrongRecords([]);
     setHintVisible(true);
     setPlayingUid(null);
-  }, [currentBook, selectedSheetIds, baseWords, navigate, PER_WORD_SECONDS, mode, studyConfig, resetStarredWords]);
+  }, [currentBook, selectedSheetIds, baseWords, navigate, PER_WORD_SECONDS, mode, studyConfig, resetStarredWords, externalWords, backTo]);
 
   /**
    * 离开学习页（返回选择页/跳首页/浏览器后退等）时：
@@ -655,7 +657,7 @@ export default function StudyPage() {
       if (leavingStudyRef.current) return;
       if (!document.fullscreenElement) {
         leavingStudyRef.current = true;
-        navigate('/select');
+        navigate(backTo);
       }
     };
 
@@ -672,7 +674,7 @@ export default function StudyPage() {
         void document.exitFullscreen?.().catch(() => {});
       }
     };
-  }, [currentBook, selectedSheetIds, navigate, mode]);
+  }, [currentBook, selectedSheetIds, navigate, mode, backTo]);
 
   // =========================
   // 交互回调（useCallback 包装，避免不必要的子组件重渲染）
@@ -1097,7 +1099,7 @@ export default function StudyPage() {
     if (document.fullscreenElement) {
       void document.exitFullscreen?.().catch(() => {});
     }
-    navigate('/select');
+    navigate(backTo);
   };
 
   /**
