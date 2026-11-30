@@ -756,6 +756,53 @@ function toast(msg){
   clearTimeout(toastTimer); toastTimer=setTimeout(function(){el.classList.remove('show')},2300);
 }
 
+/* ---------- 管理密码：添加题目 / 排序 / 新建分类 ---------- */
+var ADMIN_PASS='11111111111';
+var adminUnlocked=false;
+var pwCallback=null;
+function requireAdmin(fn){
+  if(adminUnlocked){fn();return;}
+  pwCallback=fn;
+  var ov=document.getElementById('pwOverlay');
+  if(!ov){
+    ov=document.createElement('div');
+    ov.id='pwOverlay';
+    ov.style.cssText='position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(23,31,54,.42)';
+    ov.innerHTML='<div style="width:min(380px,100%);background:#fff;border-radius:20px;padding:22px 22px 18px;box-shadow:0 26px 70px rgba(20,28,55,.25)">'+
+      '<h3 style="font-size:16px;font-weight:650;margin:0 0 6px">需要密码</h3>'+
+      '<p style="font-size:12px;color:#8a96ad;margin:0 0 14px">添加题目、调整顺序、新建分类已加锁，请输入密码</p>'+
+      '<input id="pwInput" type="password" autocomplete="off" placeholder="请输入密码" style="width:100%;height:40px;border:1px solid #e6ebf7;border-radius:11px;padding:0 12px;font:inherit;font-size:14px;outline:none">'+
+      '<div id="pwErr" style="min-height:16px;margin-top:8px;font-size:12px;color:#e11d48"></div>'+
+      '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">'+
+      '<button class="btn ghost sm" id="pwCancel" type="button">取消</button>'+
+      '<button class="btn primary sm" id="pwOk" type="button">确定</button></div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click',function(e){ if(e.target===ov) closePw(); });
+    $('#pwCancel').addEventListener('click',closePw);
+    $('#pwOk').addEventListener('click',submitPw);
+    $('#pwInput').addEventListener('keydown',function(e){ if(e.key==='Enter'){e.preventDefault();submitPw();} });
+  }
+  ov.hidden=false;
+  setTimeout(function(){var i=$('#pwInput');if(i){i.value='';i.focus();}},40);
+}
+function closePw(){
+  var ov=document.getElementById('pwOverlay');
+  if(ov) ov.hidden=true;
+  pwCallback=null;
+}
+function submitPw(){
+  var i=$('#pwInput'), err=$('#pwErr');
+  if(!i) return;
+  if(String(i.value)===ADMIN_PASS){
+    adminUnlocked=true;
+    var fn=pwCallback; closePw();
+    if(fn) fn();
+  }else{
+    if(err) err.textContent='密码不正确，请重试';
+    try{ i.select(); }catch(e){}
+  }
+}
+
 /* ---------- 调整题目顺序 ---------- */
 function openSort(focusId){
   var all=state.exercises,total=all.length;
@@ -796,7 +843,7 @@ function applySort(){
   });
   save(); closeModal(); renderDirectory(); toast('题目顺序已更新');
 }
-$('#sortBtn').addEventListener('click',function(){openSort()});
+$('#sortBtn').addEventListener('click',function(){requireAdmin(function(){openSort()})});
 $('#sortSave').addEventListener('click',applySort);
 $('#sortList').addEventListener('keydown',function(e){
   if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('sort-input')){e.preventDefault();applySort();}
@@ -927,12 +974,12 @@ $('#searchClear').addEventListener('click',function(){
 $('#grid').addEventListener('click',function(e){
   var b=e.target.closest('[data-act]'); if(!b) return;
   var act=b.dataset.act,id=b.dataset.id;
-  if(act==='add') openAdd();
+  if(act==='add') requireAdmin(openAdd);
   else if(act==='do') openDo(id);
   else if(act==='review') openReview(id);
   else if(act==='delete') deleteEx(id);
   else if(act==='star') toggleStar(id);
-  else if(act==='sort') openSort(id);
+  else if(act==='sort') requireAdmin(function(){openSort(id)});
   else if(act==='all'||act==='clear-search'){searchQuery='';$('#searchInput').value='';view={type:'all',catId:''};renderDirectory();}
 });
 $('#sideNav').addEventListener('click',function(e){
@@ -969,12 +1016,16 @@ function deleteCategory(id){
   });
 }
 $('#addCatBtn').addEventListener('click',function(){
-  $('#catAdd').hidden=false;$('#catNameInput').value='';$('#catNameInput').focus();
+  requireAdmin(function(){
+    $('#catAdd').hidden=false;$('#catNameInput').value='';$('#catNameInput').focus();
+  });
 });
 $('#catAddCancel').addEventListener('click',function(){$('#catAdd').hidden=true});
 $('#catAdd').addEventListener('submit',function(e){
   e.preventDefault();
-  if(addCategory($('#catNameInput').value)){$('#catAdd').hidden=true;$('#catNameInput').value='';}
+  requireAdmin(function(){
+    if(addCategory($('#catNameInput').value)){$('#catAdd').hidden=true;$('#catNameInput').value='';}
+  });
 });
 $('#newCatBtn').addEventListener('click',function(){
   $('#exCatNew').hidden=false;$('#exCatName').value='';$('#exCatName').focus();
@@ -1037,7 +1088,7 @@ function openAdd(){
   showModal(addModal);
   setTimeout(function(){$('#sourceText').focus()},60);
 }
-$('#addBtn').addEventListener('click',openAdd);
+$('#addBtn').addEventListener('click',function(){requireAdmin(openAdd)});
 $('#sourceText').addEventListener('input',function(e){
   var t=e.target.value;
   $('#charCount').textContent=t.length;
