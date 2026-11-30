@@ -21,7 +21,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  appendOrCreate,
   COLLECTION_LIMIT,
   loadUnits,
   saveUnits,
@@ -58,6 +57,7 @@ export default function ClozePage() {
   /* ---------- 生词导入弹窗 ---------- */
   const [open, setOpen] = useState(false);
   const [words, setWords] = useState<string[]>([]);
+  const [articleTitle, setArticleTitle] = useState('');
   const [results, setResults] = useState<LookupResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState('');
@@ -81,7 +81,7 @@ export default function ClozePage() {
   useEffect(() => {
     const onMessage = (ev: MessageEvent) => {
       if (ev.origin !== window.location.origin) return;
-      const data = ev.data as { type?: string; words?: unknown };
+      const data = ev.data as { type?: string; words?: unknown; title?: unknown };
       if (!data || data.type !== 'vocal-cloze-words') return;
       const list = Array.isArray(data.words)
         ? Array.from(
@@ -93,20 +93,22 @@ export default function ClozePage() {
           )
         : [];
       if (!list.length) return;
-      startImport(list);
+      startImport(list, String(data.title || '').trim());
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
   }, []);
 
-  const startImport = (list: string[]) => {
+  const startImport = (list: string[], title = '') => {
     const next = list.slice(0, 200);
     setWords(next);
     setResults([]);
     setSaved(null);
     setProgress('');
     setMode('new');
-    setNewName('');
+    /* 新词表默认用「添加文章时命名的题目名称」 */
+    setArticleTitle(title);
+    setNewName(title);
     setMergeId('');
     const current = loadUnits();
     setUnits(current);
@@ -146,13 +148,27 @@ export default function ClozePage() {
     if (!list.length) return;
 
     if (mode === 'new') {
-      const r = appendOrCreate(units, list, {
-        mode: 'new',
-        nameHint: newName.trim() || '阅读填空生词',
-      });
-      saveUnits(r.next);
-      setUnits(r.next);
-      setSaved({ added: r.added, name: r.next[0]?.name || '', overflow: r.overflow });
+      const name = newName.trim() || articleTitle.trim() || '阅读填空生词';
+      const room = Math.max(0, COLLECTION_LIMIT - totalWordCount(units));
+      const seen = new Set<string>();
+      const fresh: WordEntry[] = [];
+      for (const w of list) {
+        if (fresh.length >= room) break;
+        const key = w.word.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        fresh.push(toEntry(w));
+      }
+      const unit: CollectionUnit = {
+        id: `u_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
+        name,
+        createdAt: Date.now(),
+        words: fresh,
+      };
+      const next = [unit, ...units];
+      saveUnits(next);
+      setUnits(next);
+      setSaved({ added: fresh.length, name, overflow: fresh.length < list.length });
       return;
     }
 
@@ -368,7 +384,7 @@ export default function ClozePage() {
                     <input
                       value={newName}
                       onChange={(e) => setNewName(e.target.value)}
-                      placeholder="新词表名称（留空则为「阅读填空生词」）"
+                      placeholder="新词表名称（默认为文章标题）"
                       className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-indigo-400"
                     />
                   ) : (

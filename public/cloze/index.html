@@ -317,6 +317,15 @@ body{
 .answer-item{flex-wrap:wrap}
 .answer-item.ok-item{background:#f2fbf6;border-color:#d8f0e2}
 .answer-item .add-word{margin-left:2px;padding:5px 10px;font-size:12px;border-radius:8px}
+/* 原文里的序号：浅灰描边圆圈，无背景色 */
+.passage .num-badge,
+.passage .num-badge.ok-num,
+.passage .num-badge.wrong-num{
+  background:transparent;
+  color:#a8b1c2;
+  border:1px solid #cbd3e1;
+  font-weight:600;
+}
 /* 复习里可点击查词的单词 */
 #reviewBody .slot-answer{cursor:pointer;border-bottom:1px dashed #9fb2f5}
 #reviewBody .slot-answer:hover{background:#e6fbf0}
@@ -1312,8 +1321,15 @@ doModal.addEventListener('click',function(e){
 function sendWords(list){
   list=(list||[]).map(function(s){return String(s||'').trim()}).filter(Boolean);
   if(!list.length){toast('还没有可加入的单词');return;}
+  /* 带上当前文章名：外层用它作为新词表的默认名称 */
+  var title='';
+  try{
+    var id=(doState&&doState.id)?doState.id:reviewId;
+    var ex=id?findEx(id):null;
+    if(ex) title=ex.title||'';
+  }catch(e){}
   if(window.parent&&window.parent!==window){
-    try{ window.parent.postMessage({type:'vocal-cloze-words',words:list},location.origin); }catch(e){}
+    try{ window.parent.postMessage({type:'vocal-cloze-words',words:list,title:title},location.origin); }catch(e){}
     toast('已发送：'+list.length+' 个单词 → 加入词表');
   }else{
     try{ if(navigator.clipboard) navigator.clipboard.writeText(list.join('\n')); }catch(e){}
