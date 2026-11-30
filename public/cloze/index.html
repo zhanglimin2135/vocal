@@ -246,6 +246,15 @@ h1,h2,h3,p{margin:0}
 .sort-input{width:66px;flex:none;border:1px solid var(--border);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;text-align:center;color:var(--text);outline:none}
 .sort-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,91,213,.1)}
 .sort-unit{font-size:12px;color:var(--muted);flex:none}
+.sort-check{width:16px;height:16px;flex:none;accent-color:var(--accent);cursor:pointer}
+.sort-row.sel{border-color:var(--accent);background:#f7f9ff}
+.sort-bulk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px dashed var(--border);border-radius:11px;padding:8px 11px;margin-bottom:12px;font-size:12px;color:var(--muted)}
+.sort-bulk b{color:var(--accent)}
+.sort-bulk .sort-input{width:74px}
+.side-label-acts{display:flex;align-items:center;gap:2px}
+.side-item .cat-edit{border:0;background:transparent;color:#b8c0d0;font-size:13px;line-height:1;cursor:pointer;padding:0 2px;opacity:0;flex:none}
+.side-item:hover .cat-edit{opacity:1}
+.side-item .cat-edit:hover{color:var(--accent)}
 
 .toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,18px);opacity:0;pointer-events:none;background:#263044;color:#fff;padding:11px 20px;border-radius:12px;font-size:13px;z-index:80;transition:.25s;box-shadow:0 10px 30px rgba(20,28,55,.25)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -362,7 +371,7 @@ body{
     </div>
 
     <div class="side-group">
-      <div class="side-label"><span>题目分类</span><button class="side-label-btn" id="addCatBtn" title="添加分类">＋</button></div>
+      <div class="side-label"><span>题目分类</span><span class="side-label-acts"><button class="side-label-btn" id="catSortBtn" title="调整分类顺序">↕</button><button class="side-label-btn" id="addCatBtn" title="添加分类">＋</button></span></div>
       <div id="catList"></div>
       <form class="cat-add" id="catAdd" hidden>
         <input id="catNameInput" maxlength="20" placeholder="输入分类名称" aria-label="分类名称" />
@@ -520,6 +529,15 @@ body{
   </div>
   <div class="modal-body">
     <div class="sort-tip" id="sortTip"></div>
+    <div class="sort-bulk">
+      <span id="sortBulkInfo">未选择题目</span>
+      <span>移动到第</span>
+      <input class="sort-input" id="sortBulkInput" type="number" min="1" placeholder="序号" aria-label="整体移动目标位置" />
+      <span>位</span>
+      <button class="btn soft sm" id="sortBulkMove" type="button">整体移动</button>
+      <button class="btn ghost sm" id="sortBulkClear" type="button">取消选择</button>
+      <span class="muted">勾选多道题可一起移动，保持相对顺序</span>
+    </div>
     <div class="sort-list" id="sortList"></div>
   </div>
   <div class="modal-foot">
@@ -527,6 +545,40 @@ body{
     <div class="foot-actions">
       <button class="btn ghost" data-close>取消</button>
       <button class="btn primary" id="sortSave">保存排序</button>
+    </div>
+  </div>
+</div>
+
+<!-- 调整分类顺序 -->
+<div class="modal sort-modal" id="catSortModal" hidden>
+  <div class="modal-head">
+    <div><h3>调整分类顺序</h3><p>填写分类想调整到的位置序号，保存后左侧导航立即生效</p></div>
+    <button class="close-x" data-close>×</button>
+  </div>
+  <div class="modal-body">
+    <div class="sort-tip">这里的顺序只影响左侧「题目分类」的显示位置，不会改动任何题目。</div>
+    <div class="sort-list" id="catSortList"></div>
+  </div>
+  <div class="modal-foot">
+    <div class="do-progress" id="catSortCount"></div>
+    <div class="foot-actions">
+      <button class="btn ghost" data-close>取消</button>
+      <button class="btn primary" id="catSortSave">保存排序</button>
+    </div>
+  </div>
+</div>
+
+<!-- 重命名分类 -->
+<div class="modal confirm-modal" id="catRenameModal" hidden>
+  <div class="confirm-body">
+    <button class="confirm-x" data-close title="取消">×</button>
+    <h3>重命名分类</h3>
+    <p>只修改分类名称，分类下的题目不受影响。</p>
+    <input id="catRenameInput" maxlength="20" placeholder="分类名称" aria-label="分类名称"
+      style="width:100%;height:40px;border:1px solid var(--border);border-radius:11px;padding:0 12px;font:inherit;font-size:14px;outline:none;margin-top:16px;text-align:center" />
+    <div class="confirm-actions">
+      <button class="btn ghost" data-close>取消</button>
+      <button class="btn primary" id="catRenameOk">保存</button>
     </div>
   </div>
 </div>
@@ -762,7 +814,7 @@ cloudLoad(true);
 
 /* ---------- 通用弹窗 ---------- */
 var overlay=$('#overlay'), addModal=$('#addModal'), doModal=$('#doModal'), reviewModal=$('#reviewModal');
-var confirmModal=$('#confirmModal'), sortModal=$('#sortModal');
+var confirmModal=$('#confirmModal'), sortModal=$('#sortModal'), catSortModal=$('#catSortModal'), catRenameModal=$('#catRenameModal');
 var activeModal=null, pendingConfirm=null;
 function showModal(el){
   closeModal();
@@ -844,26 +896,132 @@ function submitPw(){
 }
 
 /* ---------- 调整题目顺序 ---------- */
-function openSort(focusId){
-  var all=state.exercises,total=all.length;
-  if(!total){toast('还没有题目可以排序');return;}
-  $('#sortTip').textContent='目录默认按添加时间从早到晚排列，新添加的文章排在最后。把目标位置改成 1 ~ '+total+' 之间的序号即可重新排序。';
-  $('#sortCount').textContent='共 '+total+' 题';
-  $('#sortList').innerHTML=all.map(function(ex,i){
-    return '<div class="sort-row'+(focusId&&ex.id===focusId?' focus-row':'')+'" data-id="'+esc(ex.id)+'">'+
+/* ---------- 调整题目顺序（只作用于当前分类 / 当前视图） ---------- */
+var sortScopeIds=[], sortDraft=[], sortSel=new Set(), sortFocusId='';
+function sortScopeLabel(){
+  if(view.type==='cat') return '当前分类「'+catName(view.catId)+'」';
+  if(view.type==='done') return '当前「已完成题目」';
+  if(view.type==='pending') return '当前「未完成题目」';
+  if(view.type==='star') return '当前「标星题目」';
+  return '当前「全部题目」';
+}
+function exTitle(id){var e=findEx(id);return e?e.title:'';}
+function updateSortBulk(){
+  var info=$('#sortBulkInfo');
+  if(info) info.innerHTML=sortSel.size?('已选 <b>'+sortSel.size+'</b> 项'):'未选择题目';
+}
+function renderSortList(){
+  var total=sortDraft.length;
+  $('#sortCount').textContent='共 '+total+' 题 · '+sortScopeLabel();
+  $('#sortList').innerHTML=sortDraft.map(function(id,i){
+    return '<div class="sort-row'+(sortSel.has(id)?' sel':'')+(sortFocusId===id?' focus-row':'')+'" data-id="'+esc(id)+'">'+
+      '<input type="checkbox" class="sort-check" data-check="'+esc(id)+'"'+(sortSel.has(id)?' checked':'')+' aria-label="选择 '+esc(exTitle(id))+'">'+
       '<span class="sort-cur">'+String(i+1).padStart(2,'0')+'</span>'+
-      '<span class="sort-name">'+esc(ex.title)+'</span>'+
+      '<span class="sort-name">'+esc(exTitle(id))+'</span>'+
       '<span class="sort-arrow">→</span>'+
-      '<input class="sort-input" type="number" min="1" max="'+total+'" value="'+(i+1)+'" aria-label="'+esc(ex.title)+' 的目标位置">'+
+      '<input class="sort-input" type="number" min="1" max="'+total+'" value="'+(i+1)+'" aria-label="'+esc(exTitle(id))+' 的目标位置">'+
       '<span class="sort-unit">位</span></div>';
   }).join('');
+  updateSortBulk();
+}
+function openSort(focusId){
+  var scope=state.exercises.filter(viewMatches);
+  if(!scope.length){toast('当前目录还没有题目可以排序');return;}
+  sortScopeIds=scope.map(function(e){return e.id});
+  sortDraft=sortScopeIds.slice();
+  sortSel=new Set();
+  sortFocusId=focusId||'';
+  $('#sortTip').textContent='排序只作用于'+sortScopeLabel()+'，其他分类的题目位置保持不变。也可以勾选多道题，点「整体移动」一起调整。';
+  $('#sortBulkInput').value='';
+  renderSortList();
   showModal(sortModal);
-  var target=focusId?$('#sortList .sort-row[data-id="'+focusId+'"] .sort-input'):$('#sortList .sort-input');
+  var target=focusId?$('#sortList .sort-row[data-id="'+focusId+'"] .sort-input'):null;
   if(target) setTimeout(function(){target.focus();target.select()},60);
 }
+function moveSortSel(){
+  if(!sortSel.size){toast('请先勾选要移动的题目');return;}
+  var total=sortDraft.length,raw=$('#sortBulkInput').value.trim();
+  if(!/^\d+$/.test(raw)){toast('请输入 1 ~ '+total+' 之间的位置');return;}
+  var target=parseInt(raw,10);
+  if(target<1||target>total){toast('请输入 1 ~ '+total+' 之间的位置');return;}
+  var picked=sortDraft.filter(function(id){return sortSel.has(id)});
+  var rest=sortDraft.filter(function(id){return !sortSel.has(id)});
+  var pos=Math.min(Math.max(target-1,0),rest.length);
+  sortDraft=rest.slice(0,pos).concat(picked,rest.slice(pos));
+  sortSel=new Set();
+  $('#sortBulkInput').value='';
+  renderSortList();
+  toast('已整体移动到第 '+target+' 位，保存后生效');
+}
+function commitSortOrder(order){
+  var inScope={};
+  sortScopeIds.forEach(function(id){inScope[id]=true});
+  var slots=[], byId={};
+  state.exercises.forEach(function(e,i){
+    byId[e.id]=e;
+    if(inScope[e.id]) slots.push(i);
+  });
+  slots.forEach(function(slot,k){
+    if(byId[order[k]]) state.exercises[slot]=byId[order[k]];
+  });
+}
 function applySort(){
-  var total=state.exercises.length,moves=[],bad=false;
+  var total=sortDraft.length,moves=[],bad=false;
   $$('#sortList .sort-row').forEach(function(row,i){
+    var raw=row.querySelector('.sort-input').value.trim();
+    if(!/^\d+$/.test(raw)){bad=true;return;}
+    var v=parseInt(raw,10);
+    if(v<1||v>total){bad=true;return;}
+    if(v!==i+1) moves.push({id:row.dataset.id,target:v,cur:i+1});
+  });
+  if(bad){toast('请输入 1 ~ '+total+' 之间的位置序号');return;}
+  if(!moves.length){closeModal();toast('顺序没有变化');return;}
+  moves.sort(function(a,b){return a.target-b.target||a.cur-b.cur});
+  var order=sortDraft.slice();
+  moves.forEach(function(m){
+    var idx=order.indexOf(m.id);
+    if(idx<0)return;
+    order.splice(idx,1);
+    order.splice(Math.min(Math.max(m.target-1,0),order.length),0,m.id);
+  });
+  commitSortOrder(order);
+  save(); closeModal(); renderDirectory(); toast('题目顺序已更新');
+}
+$('#sortBtn').addEventListener('click',function(){requireAdmin(function(){openSort()})});
+$('#sortSave').addEventListener('click',applySort);
+$('#sortList').addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('sort-input')){e.preventDefault();applySort();}
+});
+$('#sortList').addEventListener('change',function(e){
+  var cb=e.target.closest('[data-check]'); if(!cb) return;
+  if(cb.checked) sortSel.add(cb.dataset.check); else sortSel.delete(cb.dataset.check);
+  var row=cb.closest('.sort-row'); if(row) row.classList.toggle('sel',cb.checked);
+  updateSortBulk();
+});
+$('#sortBulkMove').addEventListener('click',moveSortSel);
+$('#sortBulkClear').addEventListener('click',function(){sortSel=new Set();renderSortList();});
+$('#sortBulkInput').addEventListener('keydown',function(e){
+  if(e.key==='Enter'){e.preventDefault();moveSortSel();}
+});
+
+/* ---------- 分类排序 / 重命名 ---------- */
+function openCatSort(){
+  if(!state.categories.length){toast('还没有分类可以排序');return;}
+  var total=state.categories.length;
+  $('#catSortCount').textContent='共 '+total+' 个分类';
+  $('#catSortList').innerHTML=state.categories.map(function(c,i){
+    return '<div class="sort-row" data-id="'+esc(c.id)+'">'+
+      '<span class="sort-cur">'+String(i+1).padStart(2,'0')+'</span>'+
+      '<span class="sort-name">'+esc(c.name)+'</span>'+
+      '<span class="sort-arrow">→</span>'+
+      '<input class="sort-input" type="number" min="1" max="'+total+'" value="'+(i+1)+'" aria-label="'+esc(c.name)+' 的目标位置">'+
+      '<span class="sort-unit">位</span></div>';
+  }).join('');
+  showModal(catSortModal);
+}
+function applyCatSort(){
+  var total=state.categories.length,moves=[],bad=false;
+  $$('#catSortList .sort-row').forEach(function(row,i){
     var raw=row.querySelector('.sort-input').value.trim();
     if(!/^\d+$/.test(raw)){bad=true;return;}
     var v=parseInt(raw,10);
@@ -875,18 +1033,38 @@ function applySort(){
   moves.sort(function(a,b){return a.target-b.target||a.cur-b.cur});
   moves.forEach(function(m){
     var idx=-1;
-    state.exercises.forEach(function(e,k){if(e.id===m.id)idx=k});
+    state.categories.forEach(function(c,k){if(c.id===m.id)idx=k});
     if(idx<0)return;
-    var ex=state.exercises.splice(idx,1)[0];
-    var pos=Math.min(Math.max(m.target-1,0),state.exercises.length);
-    state.exercises.splice(pos,0,ex);
+    var c=state.categories.splice(idx,1)[0];
+    state.categories.splice(Math.min(Math.max(m.target-1,0),state.categories.length),0,c);
   });
-  save(); closeModal(); renderDirectory(); toast('题目顺序已更新');
+  save(); closeModal(); renderDirectory(); toast('分类顺序已更新');
 }
-$('#sortBtn').addEventListener('click',function(){requireAdmin(function(){openSort()})});
-$('#sortSave').addEventListener('click',applySort);
-$('#sortList').addEventListener('keydown',function(e){
-  if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('sort-input')){e.preventDefault();applySort();}
+$('#catSortBtn').addEventListener('click',function(){requireAdmin(openCatSort)});
+$('#catSortSave').addEventListener('click',applyCatSort);
+$('#catSortList').addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('sort-input')){e.preventDefault();applyCatSort();}
+});
+
+var renameCatId='';
+function openCatRename(id){
+  var c=state.categories.filter(function(x){return x.id===id})[0]; if(!c) return;
+  renameCatId=id;
+  $('#catRenameInput').value=c.name;
+  showModal(catRenameModal);
+  setTimeout(function(){$('#catRenameInput').focus();$('#catRenameInput').select()},60);
+}
+function confirmCatRename(){
+  var c=state.categories.filter(function(x){return x.id===renameCatId})[0];
+  if(!c){closeModal();return;}
+  var name=$('#catRenameInput').value.trim();
+  if(!name){toast('请输入分类名称');return;}
+  if(state.categories.some(function(x){return x.id!==c.id&&norm(x.name)===norm(name)})){toast('这个分类已存在');return;}
+  c.name=name; save(); closeModal(); renderDirectory(); toast('分类已重命名');
+}
+$('#catRenameOk').addEventListener('click',confirmCatRename);
+$('#catRenameInput').addEventListener('keydown',function(e){
+  if(e.key==='Enter'){e.preventDefault();confirmCatRename();}
 });
 
 /* ---------- 左侧导航 / 目录 ---------- */
@@ -931,6 +1109,7 @@ function renderSidebar(){
     var n=all.filter(function(e){return e.catId===c.id}).length;
     return '<div class="side-item'+(view.type==='cat'&&view.catId===c.id?' active':'')+'" data-cat="'+esc(c.id)+'" role="button" tabindex="0">'+
       '<span class="ico">▢</span><span class="txt">'+esc(c.name)+'</span><span class="side-count">'+n+'</span>'+
+      '<button class="cat-edit" data-rename-cat="'+esc(c.id)+'" title="重命名分类">✎</button>'+
       '<button class="cat-del" data-del-cat="'+esc(c.id)+'" title="删除分类">×</button></div>';
   }).join(''):'<div class="side-empty">还没有分类，点右上角 ＋ 新建一个吧。</div>';
   refreshCatSelects();
@@ -1027,6 +1206,8 @@ $('#sideNav').addEventListener('click',function(e){
   view={type:b.dataset.view,catId:''};renderDirectory();
 });
 $('#catList').addEventListener('click',function(e){
+  var ren=e.target.closest('[data-rename-cat]');
+  if(ren){openCatRename(ren.dataset.renameCat);return;}
   var del=e.target.closest('[data-del-cat]');
   if(del){deleteCategory(del.dataset.delCat);return;}
   var c=e.target.closest('[data-cat]'); if(!c) return;
