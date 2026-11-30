@@ -854,8 +854,9 @@ function toast(msg){
 var ADMIN_PASS='11111111111';
 var adminUnlocked=false;
 var pwCallback=null;
-function requireAdmin(fn){
-  if(adminUnlocked){fn();return;}
+function requireAdmin(fn,force){
+  /* force=true：即使本次已解锁，也重新校验密码（用于重命名 / 删除分类） */
+  if(adminUnlocked&&!force){fn();return;}
   pwCallback=fn;
   var ov=document.getElementById('pwOverlay');
   if(!ov){
@@ -1057,7 +1058,7 @@ function openCatRename(id){
     $('#catRenameInput').value=c.name;
     showModal(catRenameModal);
     setTimeout(function(){$('#catRenameInput').focus();$('#catRenameInput').select()},60);
-  });
+  },true);
 }
 function confirmCatRename(){
   var c=state.categories.filter(function(x){return x.id===renameCatId})[0];
@@ -1244,7 +1245,7 @@ function deleteCategory(id){
       if(view.type==='cat'&&view.catId===id) view={type:'all',catId:''};
       save(); renderDirectory(); toast('分类已删除');
     });
-  });
+  },true);
 }
 $('#addCatBtn').addEventListener('click',function(){
   requireAdmin(function(){
