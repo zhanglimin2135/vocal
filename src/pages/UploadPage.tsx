@@ -27,6 +27,7 @@ import {
   Loader2,          // 加载转圈图标
   Trash2,           // 垃圾桶删除图标
   Volume2,          // 音量图标（听力精听模块入口）
+  PenLine,          // 笔图标（阅读填空模块入口）
   Globe2,           // 地球图标（背景知识模块入口）
   BookMarked,       // 书签图标（阅读推荐模块入口）
   GraduationCap,    // 学士帽图标（初中词汇）
@@ -265,6 +266,15 @@ export default function UploadPage() {
             >
               <Volume2 className="h-4 w-4" />
               听力精听
+              <ChevronRight className="h-3.5 w-3.5 opacity-70" />
+            </button>
+            {/* 阅读填空：单词填空练习（文章挖空 → 做题 → 加入生词表） */}
+            <button
+              onClick={() => navigate('/cloze')}
+              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 px-4 py-1.5 text-sm font-semibold text-white shadow transition hover:from-indigo-500 hover:to-blue-500"
+            >
+              <PenLine className="h-4 w-4" />
+              阅读填空
               <ChevronRight className="h-3.5 w-3.5 opacity-70" />
             </button>
             {/* 背景知识：打开 TOEFL 背景知识全景手册（独立静态页面） */}

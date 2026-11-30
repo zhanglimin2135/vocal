@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>阅读填空 · Word Blanks</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+  --bg:#f4f6fb;--surface:#ffffff;--card-soft:#f7f8fc;--border:#e5e9f2;
+  --text:#263044;--muted:#8a94a8;--accent:#4f5bd5;--accent-soft:#eef0ff;
+  --green:#16a34a;--green-soft:#e9f8ef;--red:#dc2626;--red-soft:#fdecec;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
+body.no-scroll{overflow:hidden}
+button{font-family:inherit}
+h1,h2,h3,p{margin:0}
+.muted{color:var(--muted);font-size:12px;font-weight:400}
+
+/* ---------- 顶部 ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.topbar-inner{max-width:1120px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:13px}
+.brand-mark{width:42px;height:42px;border-radius:13px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:700;letter-spacing:-.05em;box-shadow:0 8px 18px rgba(79,91,213,.24)}
+.brand h1{font-size:17px;font-weight:650;letter-spacing:.01em}
+.brand p{font-size:12px;color:var(--muted);margin-top:3px}
+
+.btn{border:0;cursor:pointer;border-radius:10px;padding:10px 18px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.18s;white-space:nowrap}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn.primary{background:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(79,91,213,.2)}
+.btn.primary:hover:not(:disabled){background:#414dc0}
+.btn.ghost{background:#fff;border:1px solid var(--border);color:var(--text)}
+.btn.ghost:hover:not(:disabled){border-color:#c9cfdf;background:#fafbff}
+.btn.soft{background:var(--accent-soft);color:var(--accent)}
+.btn.soft:hover:not(:disabled){background:#e3e7ff}
+.btn.sm{padding:7px 14px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+
+/* ---------- 目录 ---------- */
+.shell{max-width:1120px;margin:0 auto;padding:0 24px 70px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin:36px 0 20px}
+.page-head h2{font-size:22px;font-weight:680;letter-spacing:.01em}
+.page-head p{font-size:13px;color:var(--muted);margin-top:7px;line-height:1.7}
+.head-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.search-wrap{position:relative;display:flex;align-items:center}
+.search-icon{position:absolute;left:12px;color:#9aa4b8;font-size:16px;pointer-events:none;line-height:1}
+.search-input{width:190px;height:38px;border:1px solid var(--border);border-radius:10px;background:#fff;padding:0 30px 0 34px;font:inherit;font-size:13px;color:var(--text);outline:none;transition:.18s}
+.search-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,91,213,.1)}
+.search-input::placeholder{color:#a4adbf}
+.search-clear{position:absolute;right:8px;width:20px;height:20px;border:0;border-radius:50%;background:#eef0f6;color:#8a94a8;font-size:14px;line-height:1;cursor:pointer;padding:0}
+.search-clear:hover{background:#e0e4ef;color:var(--text)}
+.match-count{font-size:12px;color:var(--muted)}
+.stats{display:flex;gap:9px;flex-wrap:wrap}
+.stat{background:#fff;border:1px solid var(--border);border-radius:11px;padding:9px 14px;font-size:12px;color:var(--muted);white-space:nowrap}
+.stat b{font-size:15px;color:var(--text);margin:0 2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid.single{grid-template-columns:1fr}
+.ex-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 18px 12px;box-shadow:0 6px 22px rgba(30,42,80,.045);display:flex;flex-direction:column;gap:10px;transition:.2s;min-width:0}
+.ex-card:only-child{grid-column:1 / -1}
+.ex-card:hover{box-shadow:0 12px 30px rgba(30,42,80,.09);transform:translateY(-2px)}
+.ex-head{display:flex;align-items:flex-start;gap:11px}
+.ex-num{flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:12px;font-weight:700}
+.ex-info{min-width:0;flex:1}
+.ex-title{font-size:14px;font-weight:650;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag-demo{font-size:10px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 6px;border-radius:5px;margin-left:6px;vertical-align:2px}
+.ex-meta{font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{flex:none;font-size:12px;font-weight:600;padding:5px 10px;border-radius:8px}
+.badge.done{background:var(--green-soft);color:var(--green)}
+.badge.undone{background:#f1f3f8;color:#7c8699}
+.passage-box{background:var(--card-soft);border:1px solid #edf0f6;border-radius:12px;padding:16px 20px}
+.ex-card .passage-box{padding:9px 14px}
+.passage{font-size:16px;line-height:2.3;color:#3c455a;white-space:pre-wrap;word-break:break-word;letter-spacing:.005em;text-align:justify;text-align-last:left}
+.passage.preview-text{display:block;white-space:nowrap;word-break:normal;overflow:hidden;text-overflow:ellipsis;line-height:1.9;text-align:left}
+.ex-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #f0f2f7;padding-top:10px;flex-wrap:wrap}
+.last-score{font-size:12px;color:var(--muted)}
+.last-score b{font-size:14px;margin-left:3px}
+.score-good{color:var(--green)}
+.score-bad{color:#d97706}
+.ex-actions{display:flex;gap:8px;align-items:center}
+.icon-btn{width:28px;height:28px;border-radius:8px;border:1px solid var(--border);background:#fff;color:#a2aabd;font-size:18px;line-height:1;cursor:pointer;transition:.18s}
+.icon-btn:hover{color:var(--red);border-color:#f3c6c6;background:var(--red-soft)}
+.empty{background:#fff;border:1px dashed #ccd3e4;border-radius:18px;padding:48px 24px;text-align:center}
+.empty-mark{width:56px;height:56px;margin:0 auto 14px;border-radius:18px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:26px;font-weight:700}
+.empty h3{font-size:16px;margin-bottom:8px}
+.empty p{font-size:13px;color:var(--muted);margin-bottom:18px}
+
+/* ---------- 左侧导航栏 ---------- */
+.layout{display:flex;align-items:flex-start;min-height:100vh}
+.main{flex:1;min-width:0}
+.sidebar{width:236px;flex:none;position:sticky;top:0;height:100vh;overflow-y:auto;background:#fff;border-right:1px solid var(--border);padding:0 12px 24px;z-index:15}
+.side-head{min-height:74px;display:flex;align-items:center;gap:11px;padding:0 8px;border-bottom:1px solid var(--border);margin-bottom:18px}
+.side-head-icon{width:34px;height:34px;flex:none;border-radius:11px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:17px}
+.side-head b{display:block;font-size:14px;font-weight:650}
+.side-head small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.side-group{margin-bottom:22px}
+.side-label{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 9px;margin-bottom:8px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#9aa4b8}
+.side-label-btn{border:0;background:transparent;color:var(--accent);font-size:16px;line-height:1;cursor:pointer;padding:2px 4px;border-radius:6px}
+.side-label-btn:hover{background:var(--accent-soft)}
+.side-item{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;border-radius:10px;padding:9px 10px;font:inherit;font-size:13px;color:#5a657a;cursor:pointer;text-align:left;transition:.15s;margin-bottom:3px}
+.side-item:hover{background:#f5f7fc;color:var(--text)}
+.side-item.active{background:var(--accent-soft);color:var(--accent);font-weight:650}
+.side-item .ico{width:18px;flex:none;text-align:center;font-size:15px}
+.side-item .txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-count{font-size:11px;color:#a2aabd;background:#f1f3f8;border-radius:7px;padding:2px 7px;flex:none}
+.side-item.active .side-count{background:#fff;color:var(--accent)}
+.side-item .cat-del{border:0;background:transparent;color:#b8c0d0;font-size:15px;line-height:1;cursor:pointer;padding:0 2px;opacity:0;flex:none}
+.side-item:hover .cat-del{opacity:1}
+.side-item .cat-del:hover{color:var(--red)}
+.side-item.star-item .ico{color:#e0a020}
+.side-tip{font-size:11px;line-height:1.8;color:#9aa4b8;background:#f7f8fc;border-radius:11px;padding:11px 12px;margin:6px 4px 0}
+.cat-add{display:flex;gap:6px;margin:8px 4px 0}
+.cat-add input{min-width:0;flex:1;border:1px solid var(--border);border-radius:8px;padding:7px 9px;font:inherit;font-size:12px;outline:none}
+.cat-add input:focus{border-color:var(--accent)}
+.cat-add button{border:0;border-radius:8px;background:var(--accent);color:#fff;font-size:12px;padding:0 10px;cursor:pointer;flex:none}
+.cat-add button.ghost{background:#f1f3f8;color:#6f7b91}
+.side-empty{padding:6px 10px;font-size:12px;color:#a2aabd;line-height:1.7}
+
+/* 卡片：标星 + 排序（分类只在添加时设置，目录不展示） */
+.star-btn{width:28px;height:28px;border-radius:8px;border:1px solid var(--border);background:#fff;color:#b9c1d0;font-size:17px;line-height:1;cursor:pointer;transition:.18s;padding:0}
+.star-btn:hover{color:#e0a020;border-color:#f2d79a;background:#fffaee}
+.star-btn.on{color:#e0a020;background:#fff6e2;border-color:#f6dfa8}
+.foot-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.sort-btn{border:1px solid var(--border);background:#fff;color:#6f7b91;font:inherit;font-size:11px;padding:5px 10px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:.18s}
+.sort-btn:hover{border-color:#c9cfdf;color:var(--accent);background:#fafbff}
+.cat-row{display:flex;gap:10px;align-items:center;justify-content:flex-start}
+/* 下拉控件收窄，箭头不再顶到最右侧 */
+.cat-row .input{flex:none;width:236px;max-width:55%;height:44px;padding:9px 12px}
+.cat-new{display:flex;gap:8px;margin-top:10px;align-items:center}
+.cat-new .input{flex:1;min-width:0}
+
+/* ---------- 填空横线：一个字母一条独立横线 ---------- */
+.blank-group{display:inline}
+/* 序号 + 单词前缀 + 横线 + 单词后缀 绑成整体，禁止在单词内部换行 */
+.word-unit{display:inline;white-space:nowrap;word-break:keep-all;overflow-wrap:normal}
+.slot,.slot-wrap,.slot-answer{display:inline-block;height:1.35em;line-height:1.35;vertical-align:baseline;position:relative;text-align:center;margin-right:4px}
+.slot{width:1.02em;border-bottom:2px solid #aab3c4}
+.blank-group>*:last-child{margin-right:0}
+.slot.preview-slot{color:transparent}
+.slot.filled-slot{color:#3c455a;font-weight:650;border-bottom-color:#aab3c4}
+.slot.filled-slot.ok-slot{color:var(--green);border-bottom-color:var(--green);background:var(--green-soft)}
+.slot.filled-slot.bad-slot{color:var(--red);border-bottom-color:var(--red);background:var(--red-soft)}
+.slot-answer{padding:0 4px;border-bottom:2px solid var(--green);background:var(--green-soft);color:var(--green);font-weight:650}
+.slot-input{width:1.02em;height:100%;padding:0;margin:0;border:0;border-bottom:2px solid #aab3c4;border-radius:0;background:transparent;color:var(--text);font:inherit;font-size:1em;line-height:1.35;text-align:center;outline:none;caret-color:var(--accent)}
+.slot-wrap{width:1.02em}
+.slot-input:focus{border-bottom-color:var(--accent);background:#f0f2ff}
+.slot-input.rejected{border-bottom-color:var(--red);background:var(--red-soft);animation:slotNudge .26s ease}
+@keyframes slotNudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.input-note{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;padding:6px 13px;border:1px solid #dfe4f5;background:#f5f7ff;border-radius:999px;font-size:11.5px;font-weight:600;color:#5966c4;letter-spacing:.02em}
+.input-note .dot{width:6px;height:6px;flex:none;border-radius:50%;background:#6b78dd}
+
+.num-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 4px;border-radius:50%;background:#e9ecf5;color:#6f7b91;font-size:11px;font-weight:700;line-height:1;vertical-align:middle;margin:0 4px 0 2px;transform:translateY(-1px);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}
+.num-badge.wrong-num{background:var(--red);color:#fff}
+.num-badge.ok-num{background:var(--green-soft);color:var(--green)}
+.chip .num-badge,.answer-item .num-badge{min-width:17px;height:17px;font-size:10px;margin:0 3px 0 0;transform:none}
+
+/* ---------- 弹窗 ---------- */
+.overlay{position:fixed;inset:0;background:rgba(23,31,54,.42);backdrop-filter:blur(3px);z-index:40}
+.modal{position:fixed;z-index:50;top:50%;left:50%;transform:translate(-50%,-50%);width:min(880px,calc(100vw - 32px));max-height:min(88vh,900px);background:#fff;border-radius:20px;box-shadow:0 26px 80px rgba(20,28,55,.26);display:flex;flex-direction:column;overflow:hidden}
+.modal-head{padding:19px 26px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none}
+.modal-head h3{font-size:17px;font-weight:650;word-break:break-word}
+.modal-head p{font-size:12px;color:var(--muted);margin-top:5px}
+.close-x{width:32px;height:32px;flex:none;border:0;border-radius:9px;background:#f3f5fa;color:#7c8699;font-size:22px;line-height:1;cursor:pointer}
+.close-x:hover{background:#e9ecf5;color:var(--text)}
+.modal-body{padding:24px 26px;overflow:auto;flex:1}
+.modal-foot{padding:15px 26px;border-top:1px solid var(--border);background:#fcfcfe;display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;flex-wrap:wrap}
+.foot-actions{display:flex;gap:10px;flex-wrap:wrap}
+.do-progress{font-size:13px;color:var(--muted)}
+.do-progress b{color:var(--accent);font-size:15px}
+
+.stepper{display:flex;align-items:center;gap:9px;margin-bottom:22px;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
+.step .dot{width:24px;height:24px;border-radius:50%;background:#eef0f6;display:grid;place-items:center;font-size:12px;font-weight:700;color:#8b94a8}
+.step.active{color:var(--text);font-weight:600}
+.step.active .dot{background:var(--accent);color:#fff}
+.step.done .dot{background:var(--green-soft);color:var(--green)}
+.step-line{width:26px;height:1px;background:var(--border)}
+.field-label{font-size:13px;font-weight:650;margin:0 0 9px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hint{font-size:12px;color:var(--muted);line-height:1.8;margin-top:10px}
+.textarea,.input{width:100%;border:1px solid var(--border);border-radius:12px;padding:13px 15px;font:inherit;font-size:14px;line-height:1.8;color:var(--text);background:#fcfcfe;outline:none;transition:.18s}
+.textarea{min-height:170px;resize:vertical}
+.textarea:focus,.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,91,213,.1);background:#fff}
+.select-box{border:1px solid var(--border);background:var(--card-soft);border-radius:14px;padding:18px 20px;max-height:320px;overflow:auto}
+.select-text{font-size:18px;line-height:2.15;white-space:pre-wrap;word-break:break-word;user-select:none;-webkit-user-select:none;color:#3c455a}
+.ch{border-radius:4px;padding:1px 0;cursor:pointer;transition:.1s}
+.ch:hover{background:#e0e5fb}
+.ch.selected{background:var(--accent);color:#fff;box-shadow:0 2px 7px rgba(79,91,213,.3)}
+.ch.plain{cursor:default;color:#95a0b2}
+.ch.plain:hover{background:transparent}
+.sel-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.sel-bar b{color:var(--accent);font-size:15px;margin:0 2px}
+
+.result-banner{border-radius:14px;padding:14px 18px;margin-top:18px;display:flex;align-items:center;gap:14px;font-size:13px;line-height:1.7}
+.result-banner.good{background:var(--green-soft);color:#166534}
+.result-banner.bad{background:#fff5eb;color:#9a3412}
+.result-banner .big{font-size:26px;font-weight:750;white-space:nowrap}
+.answer-panel{border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-top:12px;background:#fff}
+.answer-panel-title{font-size:13px;font-weight:650;margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.answer-list{display:flex;flex-wrap:wrap;gap:10px}
+.answer-item{display:inline-flex;align-items:center;gap:8px;background:var(--red-soft);border:1px solid #f7d4d4;border-radius:10px;padding:7px 12px;font-size:13px}
+.answer-item b{font-size:15px;color:var(--text)}
+.answer-item .muted{font-size:11px}
+.all-correct{margin-top:12px;padding:12px 16px;border-radius:12px;background:var(--green-soft);color:#166534;font-size:13px}
+.review-section{margin-bottom:24px}
+.review-section:last-child{margin-bottom:0}
+.section-label{font-size:13px;font-weight:650;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.record{border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px;background:#fff}
+.record-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;flex-wrap:wrap}
+.record-score{font-weight:650;padding:4px 10px;border-radius:8px;font-size:12px}
+.record-score.good{background:var(--green-soft);color:var(--green)}
+.record-score.bad{background:#fff2e3;color:#b45309}
+.bar{height:6px;background:#eef0f6;border-radius:99px;margin:12px 0;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--green);border-radius:99px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:11px;padding:3px 8px;border-radius:7px;background:#f4f6fa;color:var(--muted);display:inline-flex;align-items:center}
+.chip b{font-size:12px;color:var(--text)}
+.chip.ok{background:var(--green-soft);color:var(--green)}
+.chip.ok b{color:var(--green)}
+.chip.no{background:var(--red-soft);color:var(--red)}
+.chip.no b{color:var(--red)}
+.empty-small{border:1px dashed #d8dded;border-radius:12px;padding:26px;text-align:center;font-size:13px;color:var(--muted)}
+
+/* ---------- 删除确认：页面正中间、简洁明亮 ---------- */
+.confirm-modal{width:min(400px,calc(100vw - 32px));max-height:none;border-radius:22px;box-shadow:0 24px 70px rgba(28,38,70,.2)}
+.confirm-body{position:relative;padding:36px 32px 28px;text-align:center}
+.confirm-x{position:absolute;top:12px;right:12px;width:28px;height:28px;border:0;border-radius:8px;background:#f4f6fb;color:#9aa4b8;font-size:18px;line-height:1;cursor:pointer}
+.confirm-x:hover{background:#e9ecf5;color:var(--text)}
+.confirm-icon{width:58px;height:58px;margin:0 auto 18px;border-radius:50%;background:#fff0ee;color:#ef6a5e;display:grid;place-items:center}
+.confirm-body h3{font-size:18px;font-weight:680}
+.confirm-body p{font-size:13px;line-height:1.85;color:#858fa3;margin-top:10px;word-break:break-word}
+.confirm-actions{display:flex;gap:10px;justify-content:center;margin-top:26px}
+.confirm-actions .btn{min-width:104px}
+.btn.danger{background:#f06a5e;color:#fff;box-shadow:0 6px 16px rgba(240,106,94,.22)}
+.btn.danger:hover:not(:disabled){background:#e4594d}
+
+/* ---------- 排序弹窗 ---------- */
+.sort-modal{width:min(560px,calc(100vw - 32px))}
+.sort-tip{font-size:12px;line-height:1.8;color:var(--muted);background:#f7f8fc;border-radius:10px;padding:10px 13px;margin-bottom:16px}
+.sort-list{display:flex;flex-direction:column;gap:8px}
+.sort-row{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:11px;padding:9px 12px;background:#fff;transition:.18s}
+.sort-row.focus-row{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,91,213,.1)}
+.sort-cur{flex:none;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:12px;font-weight:700}
+.sort-name{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sort-arrow{color:#b8c0d0;font-size:13px;flex:none}
+.sort-input{width:66px;flex:none;border:1px solid var(--border);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;text-align:center;color:var(--text);outline:none}
+.sort-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,91,213,.1)}
+.sort-unit{font-size:12px;color:var(--muted);flex:none}
+
+.toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,18px);opacity:0;pointer-events:none;background:#263044;color:#fff;padding:11px 20px;border-radius:12px;font-size:13px;z-index:80;transition:.25s;box-shadow:0 10px 30px rgba(20,28,55,.25)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:820px){
+  .grid{grid-template-columns:1fr}
+  .topbar-inner{padding:14px 16px}
+  .shell{padding:0 16px 48px}
+  .page-head{margin-top:26px}
+  .brand p{display:none}
+  .search-input{width:100%}
+  .search-wrap{flex:1;min-width:180px}
+  .head-right{width:100%}
+  .modal-body{padding:18px}
+  .modal-head,.modal-foot{padding:14px 18px}
+  .passage{font-size:15px}
+  .select-text{font-size:16px}
+  .input-note{display:flex;width:100%;border-radius:12px;line-height:1.6;padding:8px 12px;white-space:normal;align-items:flex-start}
+  .input-note .dot{margin-top:8px}
+  .layout{display:block}
+  .sidebar{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--border);padding:0 12px 14px}
+  .side-head{min-height:0;padding:12px 8px;margin-bottom:12px}
+  .side-group{margin-bottom:12px}
+  .side-nav{display:flex;flex-wrap:wrap;gap:6px}
+  .side-nav .side-item{width:auto;flex:1 1 130px;margin-bottom:0}
+  .side-tip{display:none}
+}
+
+/* ================= 本站主题：更简洁、大方、明快的浅蓝白配色 ================= */
+:root{
+  --bg:#f5f7fd;
+  --surface:#ffffff;
+  --card-soft:#f7f9ff;
+  --border:#e6ebf7;
+  --text:#22304a;
+  --muted:#8a96ad;
+  --accent:#4f6bed;
+  --accent-soft:#eef2ff;
+  --green:#0f9d58;
+  --green-soft:#e9f8ef;
+  --red:#e11d48;
+  --red-soft:#fff1f3;
+}
+body{
+  background:linear-gradient(180deg,#f8faff 0%,#f3f6fe 55%,#eef3ff 100%);
+  background-attachment:fixed;
+}
+.topbar{background:rgba(255,255,255,.9);border-bottom-color:#e8edf9}
+.topbar-inner{padding:14px 24px}
+.brand-mark{background:linear-gradient(135deg,#5b7cfa,#4160e0);box-shadow:0 8px 20px rgba(79,107,237,.26)}
+.btn{border-radius:11px}
+.btn.primary{background:linear-gradient(135deg,#5878f7,#4160e0);box-shadow:0 6px 18px rgba(79,107,237,.22)}
+.btn.primary:hover:not(:disabled){background:linear-gradient(135deg,#4a6aee,#3552d4)}
+.btn.ghost{border-color:#e3e9f7}
+.btn.ghost:hover:not(:disabled){background:#f7faff;border-color:#cdd8f3}
+.btn.soft{background:var(--accent-soft);color:var(--accent)}
+.ex-card{border-radius:18px;box-shadow:0 6px 24px rgba(46,74,150,.06)}
+.ex-card:hover{box-shadow:0 14px 34px rgba(46,74,150,.12)}
+.passage-box{background:#f8faff;border-color:#e9eefb;border-radius:14px}
+.passage{color:#3a4560}
+.sidebar{background:linear-gradient(180deg,#ffffff 0%,#fbfcff 100%)}
+.side-item{border-radius:11px}
+.side-item.active{background:var(--accent-soft)}
+.stat,.search-input{border-radius:12px}
+.modal{border-radius:22px;box-shadow:0 30px 90px rgba(20,30,60,.22)}
+.modal-head h3{letter-spacing:.01em}
+.result-banner{border-radius:16px}
+/* 结果里「填空单词」可以逐个加入词表 */
+.answer-item{flex-wrap:wrap}
+.answer-item.ok-item{background:#f2fbf6;border-color:#d8f0e2}
+.answer-item .add-word{margin-left:2px;padding:5px 10px;font-size:12px;border-radius:8px}
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="side-head">
+      <span class="side-head-icon">▤</span>
+      <div><b>题库导航</b><small>按分类与状态筛选</small></div>
+    </div>
+
+    <div class="side-group">
+      <div class="side-label">题目</div>
+      <div class="side-nav" id="sideNav">
+        <button class="side-item active" data-view="all"><span class="ico">▦</span><span class="txt">全部题目</span><span class="side-count" id="cntAll">0</span></button>
+        <button class="side-item" data-view="done"><span class="ico">✓</span><span class="txt">已完成</span><span class="side-count" id="cntDone">0</span></button>
+        <button class="side-item" data-view="pending"><span class="ico">○</span><span class="txt">未完成</span><span class="side-count" id="cntPendingNav">0</span></button>
+        <button class="side-item star-item" data-view="star"><span class="ico">★</span><span class="txt">标星题目</span><span class="side-count" id="cntStar">0</span></button>
+      </div>
+    </div>
+
+    <div class="side-group">
+      <div class="side-label"><span>题目分类</span><button class="side-label-btn" id="addCatBtn" title="添加分类">＋</button></div>
+      <div id="catList"></div>
+      <form class="cat-add" id="catAdd" hidden>
+        <input id="catNameInput" maxlength="20" placeholder="输入分类名称" aria-label="分类名称" />
+        <button type="submit">添加</button>
+        <button type="button" class="ghost" id="catAddCancel">×</button>
+      </form>
+    </div>
+
+    <div class="side-tip">分类在添加题目时选择；在卡片上点 ☆ 可标星，点「排序」可调整目录顺序。</div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark">Aa</div>
+          <div>
+            <h1>单词填空练习</h1>
+            <p>挖空 · 做题 · 复习，把文章记牢</p>
+          </div>
+        </div>
+        <button class="btn primary" id="addBtn">＋ 添加填空题</button>
+      </div>
+    </div>
+
+    <div class="shell">
+      <div class="page-head">
+        <div>
+          <h2 id="pageTitle">我的填空题目录</h2>
+          <p id="pageDesc">点击「做题」开始练习，提交后按单词核对答案；「复习」可查看历史做题记录并重新做题。</p>
+        </div>
+        <div class="head-right">
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input class="search-input" id="searchInput" placeholder="搜索题目 / 原文" aria-label="搜索题目" />
+            <button class="search-clear" id="searchClear" hidden title="清空搜索">×</button>
+          </div>
+          <span class="match-count" id="matchCount"></span>
+          <div class="stats">
+            <div class="stat">共 <b id="statTotal">0</b> 题</div>
+            <div class="stat">已完成 <b id="statDone">0</b></div>
+            <div class="stat">未完成 <b id="statPending">0</b></div>
+          </div>
+          <button class="btn ghost sm" id="sortBtn" title="调整题目顺序">↕ 排序</button>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden></div>
+
+<!-- 添加填空题 -->
+<div class="modal" id="addModal" hidden>
+  <div class="modal-head">
+    <div><h3>添加填空题</h3><p>输入原文 → 选择要挖空的字母 → 确认并提交</p></div>
+    <button class="close-x" data-close>×</button>
+  </div>
+  <div class="modal-body">
+    <div class="stepper">
+      <div class="step active" data-step="1"><span class="dot">1</span>输入原文</div><span class="step-line"></span>
+      <div class="step" data-step="2"><span class="dot">2</span>选择字母</div><span class="step-line"></span>
+      <div class="step" data-step="3"><span class="dot">3</span>确认提交</div>
+    </div>
+
+    <div class="add-step" data-step="1">
+      <div class="field-label"><span>原文内容</span><span class="muted"><span id="charCount">0</span> 字</span></div>
+      <textarea class="textarea" id="sourceText" placeholder="在这里粘贴或输入一段英文原文…"></textarea>
+      <p class="hint">支持换行与标点。下一步可以逐个点击字母，也可以按住鼠标拖动连续选择；空格和标点会自动保留，只有字母能被挖空。</p>
+    </div>
+
+    <div class="add-step" data-step="2" hidden>
+      <div class="field-label"><span>选择要改成填空的字母</span><span class="muted">点击切换选中 · 拖动可连续选择</span></div>
+      <div class="select-box"><div class="select-text" id="selectText"></div></div>
+      <div class="sel-bar">
+        <div id="selCount">已选择 <b>0</b> 个字母 · 将生成 <b>0</b> 条横线</div>
+        <div class="foot-actions"><button class="btn ghost sm" id="clearSel" hidden>清空选择</button></div>
+      </div>
+      <p class="hint">选中的字母会变成横线：选择几个字母，就出现几条横线。例如 they 挖空 ey，th 后面就只有 2 条横线。</p>
+    </div>
+
+    <div class="add-step" data-step="3" hidden>
+      <div class="field-label"><span>题目名称（可选）</span><span class="muted">留空自动取原文开头</span></div>
+      <input class="input" id="exTitle" placeholder="给这道题起个名字" />
+      <div class="field-label" style="margin-top:16px"><span>所属分类</span><span class="muted">可在左侧导航栏新建与管理分类</span></div>
+      <div class="cat-row">
+        <select class="input" id="exCategory" aria-label="所属分类"></select>
+        <button class="btn ghost sm" id="newCatBtn" type="button">＋ 新建分类</button>
+      </div>
+      <div class="cat-new" id="exCatNew" hidden>
+        <input class="input" id="exCatName" maxlength="20" placeholder="新分类名称" aria-label="新分类名称" />
+        <button class="btn primary sm" id="exCatConfirm" type="button">添加</button>
+        <button class="btn ghost sm" id="exCatCancel" type="button">取消</button>
+      </div>
+      <div class="field-label" style="margin-top:20px"><span>填空预览</span><span class="muted">共 <b id="draftCount">0</b> 个填空位 · <b id="draftWords">0</b> 个填空单词</span></div>
+      <div class="passage-box"><div class="passage" id="draftPreview"></div></div>
+      <p class="hint">被挖掉的字母就是标准答案；提交做题时按「填空单词」核对，一个单词全对才算对。</p>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <div class="do-progress" id="addFootHint">数据保存在当前浏览器</div>
+    <div class="foot-actions">
+      <button class="btn ghost" data-close>取消</button>
+      <button class="btn ghost" id="backToStep1" hidden>上一步</button>
+      <button class="btn ghost" id="backToStep2" hidden>返回修改</button>
+      <button class="btn primary" id="toStep2" disabled>下一步：选择字母</button>
+      <button class="btn primary" id="convertBtn" hidden>改为填空位置</button>
+      <button class="btn primary" id="submitAdd" hidden>提交</button>
+    </div>
+  </div>
+</div>
+
+<!-- 做题 -->
+<div class="modal" id="doModal" hidden>
+  <div class="modal-head">
+    <div><h3>做题 · <span id="doTitle"></span></h3><p>每个横线填一个字母，全部填完后即可提交</p></div>
+    <button class="close-x" data-close>×</button>
+  </div>
+  <div class="modal-body" id="doBody"></div>
+  <div class="modal-foot" id="doFoot"></div>
+</div>
+
+<!-- 复习 -->
+<div class="modal" id="reviewModal" hidden>
+  <div class="modal-head">
+    <div><h3>复习 · <span id="reviewTitle"></span></h3><p>查看正确答案与历史做题记录</p></div>
+    <button class="close-x" data-close>×</button>
+  </div>
+  <div class="modal-body" id="reviewBody"></div>
+  <div class="modal-foot" id="reviewFoot"></div>
+</div>
+
+<!-- 删除确认 -->
+<div class="modal confirm-modal" id="confirmModal" hidden>
+  <div class="confirm-body">
+    <button class="confirm-x" data-close title="取消">×</button>
+    <div class="confirm-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>
+    </div>
+    <h3 id="confirmTitle">删除这道题？</h3>
+    <p id="confirmDesc"></p>
+    <div class="confirm-actions">
+      <button class="btn ghost" data-close>取消</button>
+      <button class="btn danger" id="confirmOk">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- 调整顺序 -->
+<div class="modal sort-modal" id="sortModal" hidden>
+  <div class="modal-head">
+    <div><h3>调整题目顺序</h3><p>填写想调整到的位置序号，保存后立即生效</p></div>
+    <button class="close-x" data-close>×</button>
+  </div>
+  <div class="modal-body">
+    <div class="sort-tip" id="sortTip"></div>
+    <div class="sort-list" id="sortList"></div>
+  </div>
+  <div class="modal-foot">
+    <div class="do-progress" id="sortCount"></div>
+    <div class="foot-actions">
+      <button class="btn ghost" data-close>取消</button>
+      <button class="btn primary" id="sortSave">保存排序</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+var KEY = 'wordBlanks.v1';
+var $ = function(s,r){return (r||document).querySelector(s)};
+var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var esc = function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var uid = function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)};
+var norm = function(s){return String(s==null?'':s).trim().toLocaleLowerCase()};
+var fmt = function(t){var d=new Date(t);return d.toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})};
+
+/* ---------- 数据 ---------- */
+function buildTokens(text,sel){
+  var out=[],buf='';
+  for(var i=0;i<text.length;i++){
+    if(sel.has(i)){ if(buf){out.push({t:'text',v:buf});buf='';} out.push({t:'blank',a:text[i]}); }
+    else buf+=text[i];
+  }
+  if(buf) out.push({t:'text',v:buf});
+  return out;
+}
+function blankAnswers(ex){return ex.tokens.filter(function(t){return t.t==='blank'}).map(function(t){return t.a})}
+function defaultTitle(t){var s=t.replace(/\s+/g,' ').trim();return s.length>30?s.slice(0,30)+'…':s}
+
+/* 一组连续的填空字母 = 一个「填空单词」 */
+function buildGroups(ex){
+  var parts=[],groups=[],i=0,blankIdx=0;
+  while(i<ex.tokens.length){
+    var t=ex.tokens[i];
+    if(t.t==='text'){parts.push({kind:'text',v:t.v});i++;continue;}
+    var ans=[];
+    while(i<ex.tokens.length&&ex.tokens[i].t==='blank'){ans.push(ex.tokens[i].a);i++;}
+    var g={num:groups.length+1,start:blankIdx,answers:ans,answer:ans.join(''),prefix:'',suffix:'',word:''};
+    blankIdx+=ans.length;
+    parts.push({kind:'group',g:g});groups.push(g);
+  }
+  parts.forEach(function(p,pi){
+    if(p.kind!=='group')return;
+    var before=(pi>0&&parts[pi-1].kind==='text')?parts[pi-1].v:'';
+    var after=(pi+1<parts.length&&parts[pi+1].kind==='text')?parts[pi+1].v:'';
+    var m1=before.match(/[A-Za-z\u00C0-\u024F]+(?:-[A-Za-z\u00C0-\u024F]+)*$/),
+        m2=after.match(/^(?:[A-Za-z\u00C0-\u024F]+|-[A-Za-z\u00C0-\u024F]+(?:-[A-Za-z\u00C0-\u024F]+)*)/);
+    p.g.prefix=m1?m1[0]:'';
+    p.g.suffix=m2?m2[0]:'';
+    p.g.word=p.g.prefix+p.g.answer+p.g.suffix;
+  });
+  return {parts:parts,groups:groups};
+}
+function gradeAttempt(ex,given){
+  var built=buildGroups(ex);
+  var groupResults=built.groups.map(function(g){
+    return g.answers.every(function(a,k){return norm(given[g.start+k])===norm(a)});
+  });
+  built.groups.forEach(function(g,i){g.correct=groupResults[i]});
+  var total=built.groups.length,score=groupResults.filter(Boolean).length;
+  return {built:built,groupResults:groupResults,score:score,total:total,pct:Math.round(score/Math.max(1,total)*100)};
+}
+function numHtml(num,wrong,correct){return '<span class="num-badge'+(wrong?' wrong-num':(correct?' ok-num':''))+'">'+num+'</span>'}
+
+/* mode: preview / do / result / review */
+function groupHtml(g,mode,opts){
+  var inner='';
+  if(mode==='review'){
+    inner='<span class="slot-answer">'+esc(g.answer)+'</span>';
+  }else{
+    g.answers.forEach(function(a,k){
+      var idx=g.start+k;
+      if(mode==='preview') inner+='<span class="slot preview-slot">&nbsp;</span>';
+      else if(mode==='do') inner+='<span class="slot-wrap"><input class="slot-input" type="text" maxlength="1" lang="en" inputmode="text" pattern="[A-Za-z]" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-idx="'+idx+'" aria-label="第 '+(idx+1)+' 个填空位，仅可输入英文字母"></span>';
+      else if(mode==='result') inner+='<span class="slot filled-slot '+(g.correct?'ok-slot':'bad-slot')+'">'+esc(opts.given&&opts.given[idx]?opts.given[idx]:'')+'</span>';
+    });
+  }
+  return '<span class="blank-group">'+inner+'</span>';
+}
+function renderPassage(ex,mode,opts){
+  opts=opts||{};
+  var built=buildGroups(ex);
+  if(mode==='result'&&opts.groupResults) built.groups.forEach(function(g,i){g.correct=opts.groupResults[i]});
+  var showNum=(mode==='result'||mode==='review');
+  /* 把相邻文本里的单词前缀 / 后缀切出来，与横线一起绑成不可换行的整体 */
+  var items=built.parts.map(function(p){
+    return p.kind==='text'?{kind:'text',v:p.v}:{kind:'group',g:p.g,pre:'',suf:''};
+  });
+  items.forEach(function(it,k){
+    if(it.kind!=='group') return;
+    var g=it.g,prev=items[k-1],next=items[k+1];
+    if(prev&&prev.kind==='text'&&g.prefix&&prev.v.slice(-g.prefix.length)===g.prefix){
+      it.pre=g.prefix;prev.v=prev.v.slice(0,-g.prefix.length);
+    }
+    if(next&&next.kind==='text'&&g.suffix&&next.v.slice(0,g.suffix.length)===g.suffix){
+      it.suf=g.suffix;next.v=next.v.slice(g.suffix.length);
+    }
+  });
+  var html='';
+  items.forEach(function(it){
+    if(it.kind==='text'){html+=esc(it.v);return;}
+    var g=it.g,inner='';
+    if(showNum) inner+=numHtml(g.num,mode==='result'&&!g.correct,mode==='result'&&!!g.correct);
+    inner+=esc(it.pre)+groupHtml(g,mode,opts)+esc(it.suf);
+    html+='<span class="word-unit">'+inner+'</span>';
+  });
+  return html;
+}
+
+function seedDemo(){
+  var text = 'Cognition and consciousness are pivotal subjects in the exploration and study of the human mind. Cognition involves the mental mechanisms for acquiring and comprehending knowledge, encompassing perception and decision-making. Conversely, consciousness refers to self-awareness and the ability to reflect on thoughts and environments.';
+  var targets = [['involves',3],['mechanisms',4],['comprehending',4],['encompassing',4],['decision',4],['consciousness',5],['awareness',4],['ability',4],['reflect',3],['environments',4]];
+  var sel = new Set(), cursor = 0;
+  targets.forEach(function(pair){
+    var w=pair[0],k=pair[1],idx=text.toLowerCase().indexOf(w,cursor);
+    if(idx<0) return;
+    cursor=idx+w.length;
+    for(var j=Math.max(idx,idx+w.length-k);j<idx+w.length;j++) if(/[A-Za-z]/.test(text[j])) sel.add(j);
+  });
+  return {id:uid(),title:'示例 · Cognition and consciousness',createdAt:Date.now(),tokens:buildTokens(text,sel),attempts:[],demo:true,starred:false,catId:''};
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){ var d=JSON.parse(raw); if(d && Array.isArray(d.exercises)){ if(!Array.isArray(d.categories)) d.categories=[]; return d; } }
+  }catch(e){}
+  /* 云端题库为空时保持空白，不再每次塞入本地示例 */
+  return {categories:[],exercises:[]};
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state))}
+  catch(e){toast('保存失败：浏览器存储空间不足')}
+  cloudPush();
+}
+
+/* ---------- 云端同步：所有人共享同一份题库 ---------- */
+var cloudTimer=null;
+function cloudPush(){
+  clearTimeout(cloudTimer);
+  cloudTimer=setTimeout(function(){
+    try{
+      fetch('/api/cloze',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({data:state,updatedAt:Date.now()})
+      }).catch(function(){});
+    }catch(e){}
+  },600);
+}
+function cloudLoad(silent){
+  fetch('/api/cloze').then(function(r){return r.json()}).then(function(j){
+    if(!j||!j.ok||!j.data)return;
+    var d=j.data;
+    if(!d||!Array.isArray(d.exercises))return;
+    state=d;
+    migrate();
+    renderSidebar();
+    renderDirectory();
+    if(!silent) toast('已同步云端题库');
+  }).catch(function(){});
+}
+function findEx(id){return state.exercises.filter(function(e){return e.id===id})[0]}
+var state = load();
+
+/* 旧版本按字母判分的记录，迁移为按单词判分 */
+function migrate(){
+  var changed=false;
+  if(!Array.isArray(state.categories)){state.categories=[];changed=true;}
+  var catIds={};state.categories.forEach(function(c){catIds[c.id]=1});
+  state.exercises.forEach(function(ex){
+    if(!Array.isArray(ex.attempts)){ex.attempts=[];changed=true;}
+    if(typeof ex.starred!=='boolean'){ex.starred=false;changed=true;}
+    if(typeof ex.catId!=='string'){ex.catId='';changed=true;}
+    if(ex.catId&&!catIds[ex.catId]){ex.catId='';changed=true;}
+    ex.attempts.forEach(function(a){
+      if(a.words) return;
+      var given=a.given||[],res=gradeAttempt(ex,given);
+      a.groupResults=res.groupResults;a.score=res.score;a.total=res.total;a.pct=res.pct;
+      a.words=res.built.groups.map(function(g,i){
+        return {num:g.num,word:g.word,givenWord:g.prefix+given.slice(g.start,g.start+g.answers.length).join('')+g.suffix,correct:res.groupResults[i]};
+      });
+      changed=true;
+    });
+  });
+  if(changed) save();
+}
+migrate();
+cloudLoad(true);
+
+/* ---------- 通用弹窗 ---------- */
+var overlay=$('#overlay'), addModal=$('#addModal'), doModal=$('#doModal'), reviewModal=$('#reviewModal');
+var confirmModal=$('#confirmModal'), sortModal=$('#sortModal');
+var activeModal=null, pendingConfirm=null;
+function showModal(el){
+  closeModal();
+  activeModal=el; el.hidden=false; overlay.hidden=false; document.body.classList.add('no-scroll');
+}
+function closeModal(){
+  if(activeModal) activeModal.hidden=true;
+  activeModal=null; pendingConfirm=null; overlay.hidden=true; document.body.classList.remove('no-scroll');
+}
+/* 只有 X / 取消 / 关闭等按钮能关闭弹窗：点击遮罩或弹窗外区域、按 Esc 都不关闭 */
+$$('[data-close]').forEach(function(b){b.addEventListener('click',closeModal)});
+
+/* 自定义居中删除确认，替代浏览器原生 confirm */
+function askConfirm(title,desc,okText,onOk){
+  $('#confirmTitle').textContent=title;
+  $('#confirmDesc').textContent=desc;
+  $('#confirmOk').textContent=okText||'确认删除';
+  showModal(confirmModal);
+  pendingConfirm=onOk;
+  setTimeout(function(){$('#confirmOk').focus()},60);
+}
+$('#confirmOk').addEventListener('click',function(){
+  var fn=pendingConfirm;
+  closeModal();
+  if(fn) fn();
+});
+
+var toastTimer;
+function toast(msg){
+  var el=$('#toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){el.classList.remove('show')},2300);
+}
+
+/* ---------- 调整题目顺序 ---------- */
+function openSort(focusId){
+  var all=state.exercises,total=all.length;
+  if(!total){toast('还没有题目可以排序');return;}
+  $('#sortTip').textContent='目录默认按添加时间从早到晚排列，新添加的文章排在最后。把目标位置改成 1 ~ '+total+' 之间的序号即可重新排序。';
+  $('#sortCount').textContent='共 '+total+' 题';
+  $('#sortList').innerHTML=all.map(function(ex,i){
+    return '<div class="sort-row'+(focusId&&ex.id===focusId?' focus-row':'')+'" data-id="'+esc(ex.id)+'">'+
+      '<span class="sort-cur">'+String(i+1).padStart(2,'0')+'</span>'+
+      '<span class="sort-name">'+esc(ex.title)+'</span>'+
+      '<span class="sort-arrow">→</span>'+
+      '<input class="sort-input" type="number" min="1" max="'+total+'" value="'+(i+1)+'" aria-label="'+esc(ex.title)+' 的目标位置">'+
+      '<span class="sort-unit">位</span></div>';
+  }).join('');
+  showModal(sortModal);
+  var target=focusId?$('#sortList .sort-row[data-id="'+focusId+'"] .sort-input'):$('#sortList .sort-input');
+  if(target) setTimeout(function(){target.focus();target.select()},60);
+}
+function applySort(){
+  var total=state.exercises.length,moves=[],bad=false;
+  $$('#sortList .sort-row').forEach(function(row,i){
+    var raw=row.querySelector('.sort-input').value.trim();
+    if(!/^\d+$/.test(raw)){bad=true;return;}
+    var v=parseInt(raw,10);
+    if(v<1||v>total){bad=true;return;}
+    if(v!==i+1) moves.push({id:row.dataset.id,target:v,cur:i+1});
+  });
+  if(bad){toast('请输入 1 ~ '+total+' 之间的位置序号');return;}
+  if(!moves.length){closeModal();toast('顺序没有变化');return;}
+  moves.sort(function(a,b){return a.target-b.target||a.cur-b.cur});
+  moves.forEach(function(m){
+    var idx=-1;
+    state.exercises.forEach(function(e,k){if(e.id===m.id)idx=k});
+    if(idx<0)return;
+    var ex=state.exercises.splice(idx,1)[0];
+    var pos=Math.min(Math.max(m.target-1,0),state.exercises.length);
+    state.exercises.splice(pos,0,ex);
+  });
+  save(); closeModal(); renderDirectory(); toast('题目顺序已更新');
+}
+$('#sortBtn').addEventListener('click',function(){openSort()});
+$('#sortSave').addEventListener('click',applySort);
+$('#sortList').addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('sort-input')){e.preventDefault();applySort();}
+});
+
+/* ---------- 左侧导航 / 目录 ---------- */
+var searchQuery='';
+var view={type:'all',catId:''};
+function matches(ex,q){
+  if(!q) return true;
+  var text=ex.tokens.map(function(t){return t.t==='text'?t.v:t.a}).join('');
+  return (ex.title+' '+text).toLowerCase().indexOf(q.toLowerCase())!==-1;
+}
+function viewMatches(ex){
+  if(view.type==='done') return ex.attempts.length>0;
+  if(view.type==='pending') return ex.attempts.length===0;
+  if(view.type==='star') return !!ex.starred;
+  if(view.type==='cat') return (ex.catId||'')===view.catId;
+  return true;
+}
+function catName(id){
+  var c=state.categories.filter(function(x){return x.id===id})[0];
+  return c?c.name:'未分类';
+}
+function catOptions(sel){
+  return '<option value="">未分类</option>'+state.categories.map(function(c){
+    return '<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(c.name)+'</option>';
+  }).join('');
+}
+function refreshCatSelects(){
+  var sel=$('#exCategory');
+  if(sel){var cur=sel.value;sel.innerHTML=catOptions(cur);}
+}
+function renderSidebar(){
+  var all=state.exercises;
+  $('#cntAll').textContent=all.length;
+  $('#cntDone').textContent=all.filter(function(e){return e.attempts.length>0}).length;
+  $('#cntPendingNav').textContent=all.filter(function(e){return e.attempts.length===0}).length;
+  $('#cntStar').textContent=all.filter(function(e){return e.starred}).length;
+  $$('#sideNav .side-item').forEach(function(b){
+    b.classList.toggle('active',view.type!=='cat'&&b.dataset.view===view.type);
+  });
+  var list=$('#catList');
+  list.innerHTML=state.categories.length?state.categories.map(function(c){
+    var n=all.filter(function(e){return e.catId===c.id}).length;
+    return '<div class="side-item'+(view.type==='cat'&&view.catId===c.id?' active':'')+'" data-cat="'+esc(c.id)+'" role="button" tabindex="0">'+
+      '<span class="ico">▢</span><span class="txt">'+esc(c.name)+'</span><span class="side-count">'+n+'</span>'+
+      '<button class="cat-del" data-del-cat="'+esc(c.id)+'" title="删除分类">×</button></div>';
+  }).join(''):'<div class="side-empty">还没有分类，点右上角 ＋ 新建一个吧。</div>';
+  refreshCatSelects();
+}
+function viewTitle(){
+  if(view.type==='done') return ['已完成题目','只看已经做过至少一次练习的题目。'];
+  if(view.type==='pending') return ['未完成题目','只看还没有做过练习的题目，做完会自动从这里移出。'];
+  if(view.type==='star') return ['标星题目','在题目卡片上点 ☆ 标星，重点题目会集中显示在这里。'];
+  if(view.type==='cat') return ['分类 · '+catName(view.catId),'只显示该分类下的题目；分类在添加题目时选择。'];
+  return ['我的填空题目录','点击「做题」开始练习，提交后按单词核对答案；「复习」可查看历史做题记录并重新做题。'];
+}
+function cardHtml(ex,i){
+  var words=buildGroups(ex).groups.length, letters=blankAnswers(ex).length;
+  var done=ex.attempts.length>0,last=ex.attempts[ex.attempts.length-1];
+  var score=last?'最近成绩 <b class="'+(last.score===last.total?'score-good':'score-bad')+'">'+last.score+'/'+last.total+'</b>':'还没有做题记录';
+  return '<article class="ex-card">'+
+    '<div class="ex-head">'+
+      '<span class="ex-num">'+String(i+1).padStart(2,'0')+'</span>'+
+      '<div class="ex-info"><h3 class="ex-title">'+esc(ex.title)+(ex.demo?'<span class="tag-demo">示例</span>':'')+'</h3>'+
+      '<div class="ex-meta">'+fmt(ex.createdAt)+' 创建 · '+words+' 个填空单词 / '+letters+' 个填空位 · '+ex.attempts.length+' 次记录</div></div>'+
+      '<span class="badge '+(done?'done':'undone')+'">'+(done?'已完成':'未完成')+'</span>'+
+    '</div>'+
+    '<div class="passage-box"><div class="passage preview-text">'+renderPassage(ex,'preview')+'</div></div>'+
+    '<div class="ex-foot"><div class="foot-left">'+
+      '<button class="sort-btn" data-act="sort" data-id="'+esc(ex.id)+'" title="调整这道题在目录中的位置">↕ 排序</button>'+
+      '<div class="last-score">'+score+'</div></div>'+
+      '<div class="ex-actions">'+
+        '<button class="star-btn'+(ex.starred?' on':'')+'" data-act="star" data-id="'+ex.id+'" title="'+(ex.starred?'取消标星':'标星这道题')+'">'+(ex.starred?'★':'☆')+'</button>'+
+        '<button class="btn ghost sm" data-act="do" data-id="'+ex.id+'">做题</button>'+
+        '<button class="btn soft sm" data-act="review" data-id="'+ex.id+'">复习</button>'+
+        '<button class="icon-btn" data-act="delete" data-id="'+ex.id+'" title="删除这道题">×</button>'+
+      '</div></div>'+
+  '</article>';
+}
+function renderDirectory(){
+  var all=state.exercises, list=all.filter(function(ex){return viewMatches(ex)&&matches(ex,searchQuery)});
+  var done=all.filter(function(e){return e.attempts.length>0}).length;
+  $('#statTotal').textContent=all.length;
+  $('#statDone').textContent=done;
+  $('#statPending').textContent=all.length-done;
+  $('#matchCount').textContent=searchQuery?('找到 '+list.length+' 题'):'';
+  $('#searchClear').hidden=!searchQuery;
+  var t=viewTitle();$('#pageTitle').textContent=t[0];$('#pageDesc').textContent=t[1];
+  renderSidebar();
+  var grid=$('#grid');
+  if(!list.length){
+    grid.classList.add('single');
+    var emptyHtml;
+    if(searchQuery){
+      emptyHtml='<div class="empty"><div class="empty-mark">⌕</div><h3>没有找到匹配的题目</h3><p>试试其他关键词，或清空搜索查看全部题目。</p>'+
+        '<button class="btn primary" data-act="clear-search">清空搜索</button></div>';
+    }else if(view.type==='done'){
+      emptyHtml='<div class="empty"><div class="empty-mark">✓</div><h3>还没有已完成的题目</h3><p>去「全部题目」做一次练习，完成后这里会自动收录。</p>'+
+        '<button class="btn primary" data-act="all">查看全部题目</button></div>';
+    }else if(view.type==='pending'){
+      emptyHtml='<div class="empty"><div class="empty-mark">○</div><h3>没有未完成的题目</h3><p>所有题目都练过了，去「全部题目」再复习一遍吧。</p>'+
+        '<button class="btn primary" data-act="all">查看全部题目</button></div>';
+    }else if(view.type==='star'){
+      emptyHtml='<div class="empty"><div class="empty-mark">★</div><h3>还没有标星题目</h3><p>在题目卡片上点 ☆ 标星，重点题目就会显示在这里。</p>'+
+        '<button class="btn primary" data-act="all">查看全部题目</button></div>';
+    }else if(view.type==='cat'){
+      emptyHtml='<div class="empty"><div class="empty-mark">▢</div><h3>「'+esc(catName(view.catId))+'」下还没有题目</h3><p>添加填空题时在「所属分类」里选择这个分类即可。</p>'+
+        '<button class="btn primary" data-act="all">查看全部题目</button></div>';
+    }else{
+      emptyHtml='<div class="empty"><div class="empty-mark">Aa</div><h3>还没有填空题</h3>'+
+        '<p>点击右上角「添加填空题」，粘贴原文并选择要挖空的字母即可开始。</p>'+
+        '<button class="btn primary" data-act="add">＋ 添加第一道题</button></div>';
+    }
+    grid.innerHTML=emptyHtml;
+  }else{
+    grid.classList.remove('single');
+    grid.innerHTML=list.map(cardHtml).join('');
+  }
+}
+$('#searchInput').addEventListener('input',function(e){
+  searchQuery=e.target.value.trim();renderDirectory();
+});
+$('#searchClear').addEventListener('click',function(){
+  searchQuery='';$('#searchInput').value='';renderDirectory();$('#searchInput').focus();
+});
+$('#grid').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]'); if(!b) return;
+  var act=b.dataset.act,id=b.dataset.id;
+  if(act==='add') openAdd();
+  else if(act==='do') openDo(id);
+  else if(act==='review') openReview(id);
+  else if(act==='delete') deleteEx(id);
+  else if(act==='star') toggleStar(id);
+  else if(act==='sort') openSort(id);
+  else if(act==='all'||act==='clear-search'){searchQuery='';$('#searchInput').value='';view={type:'all',catId:''};renderDirectory();}
+});
+$('#sideNav').addEventListener('click',function(e){
+  var b=e.target.closest('[data-view]'); if(!b) return;
+  view={type:b.dataset.view,catId:''};renderDirectory();
+});
+$('#catList').addEventListener('click',function(e){
+  var del=e.target.closest('[data-del-cat]');
+  if(del){deleteCategory(del.dataset.delCat);return;}
+  var c=e.target.closest('[data-cat]'); if(!c) return;
+  view={type:'cat',catId:c.dataset.cat};renderDirectory();
+});
+function toggleStar(id){
+  var ex=findEx(id); if(!ex) return;
+  ex.starred=!ex.starred; save(); renderDirectory();
+  toast(ex.starred?'已标星，可在左侧「标星题目」查看':'已取消标星');
+}
+function addCategory(name){
+  name=(name||'').trim();
+  if(!name){toast('请输入分类名称');return null;}
+  if(state.categories.some(function(c){return norm(c.name)===norm(name)})){toast('这个分类已存在');return null;}
+  var c={id:uid(),name:name};
+  state.categories.push(c); save(); renderDirectory();
+  toast('已添加分类「'+name+'」');
+  return c;
+}
+function deleteCategory(id){
+  var c=state.categories.filter(function(x){return x.id===id})[0]; if(!c) return;
+  askConfirm('删除这个分类？','确定删除分类「'+c.name+'」？该分类下的题目会变为「未分类」，题目本身不会删除。','确认删除',function(){
+    state.categories=state.categories.filter(function(x){return x.id!==id});
+    state.exercises.forEach(function(e){if(e.catId===id)e.catId=''});
+    if(view.type==='cat'&&view.catId===id) view={type:'all',catId:''};
+    save(); renderDirectory(); toast('分类已删除');
+  });
+}
+$('#addCatBtn').addEventListener('click',function(){
+  $('#catAdd').hidden=false;$('#catNameInput').value='';$('#catNameInput').focus();
+});
+$('#catAddCancel').addEventListener('click',function(){$('#catAdd').hidden=true});
+$('#catAdd').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(addCategory($('#catNameInput').value)){$('#catAdd').hidden=true;$('#catNameInput').value='';}
+});
+$('#newCatBtn').addEventListener('click',function(){
+  $('#exCatNew').hidden=false;$('#exCatName').value='';$('#exCatName').focus();
+});
+$('#exCatCancel').addEventListener('click',function(){$('#exCatNew').hidden=true});
+$('#exCatConfirm').addEventListener('click',function(){
+  var c=addCategory($('#exCatName').value);
+  if(c){$('#exCategory').value=c.id;$('#exCatNew').hidden=true;$('#exCatName').value='';}
+});
+$('#exCatName').addEventListener('keydown',function(e){
+  if(e.key==='Enter'){e.preventDefault();$('#exCatConfirm').click();}
+});
+function deleteEx(id){
+  var ex=findEx(id); if(!ex) return;
+  askConfirm('删除这道题？','确定删除「'+ex.title+'」？做题记录也会一并删除，且无法恢复。','确认删除',function(){
+    state.exercises=state.exercises.filter(function(e){return e.id!==id});
+    save(); renderDirectory(); toast('已删除这道题');
+  });
+}
+
+/* ---------- 添加填空题 ---------- */
+var addStep=1, sourceText='', selected=new Set(), draftTokens=[];
+function setAddStep(n){
+  addStep=n;
+  $$('.add-step',addModal).forEach(function(el){el.hidden=(+el.dataset.step!==n)});
+  $$('.step',addModal).forEach(function(el){
+    var s=+el.dataset.step;
+    el.classList.toggle('active',s===n);
+    el.classList.toggle('done',s<n);
+  });
+  $('#toStep2').hidden=n!==1;
+  $('#backToStep1').hidden=n!==2;
+  $('#backToStep2').hidden=n!==3;
+  $('#submitAdd').hidden=n!==3;
+  $('#addFootHint').textContent=['数据保存在当前浏览器','选择字母后点击「改为填空位置」','确认无误后提交保存'][n-1];
+  updateSelectionUI();
+}
+function updateSelectionUI(){
+  var n=selected.size;
+  $('#selCount').innerHTML='已选择 <b>'+n+'</b> 个字母 · 将生成 <b>'+n+'</b> 条横线';
+  $('#convertBtn').hidden=!(addStep===2&&n>0);
+  $('#clearSel').hidden=n===0;
+}
+function renderSelectableText(t){
+  var h='';
+  for(var i=0;i<t.length;i++){
+    var c=t[i];
+    if(/[A-Za-z\u00C0-\u024F]/.test(c)) h+='<span class="ch" data-i="'+i+'">'+esc(c)+'</span>';
+    else h+='<span class="ch plain">'+esc(c)+'</span>';
+  }
+  return h;
+}
+function openAdd(){
+  sourceText=''; selected=new Set(); draftTokens=[];
+  $('#sourceText').value=''; $('#exTitle').value=''; $('#charCount').textContent='0';
+  $('#toStep2').disabled=true; $('#selectText').innerHTML='';
+  refreshCatSelects(); $('#exCategory').value='';
+  $('#exCatNew').hidden=true; $('#exCatName').value='';
+  setAddStep(1);
+  showModal(addModal);
+  setTimeout(function(){$('#sourceText').focus()},60);
+}
+$('#addBtn').addEventListener('click',openAdd);
+$('#sourceText').addEventListener('input',function(e){
+  var t=e.target.value;
+  $('#charCount').textContent=t.length;
+  $('#toStep2').disabled=!t.trim();
+});
+$('#sourceText').addEventListener('keydown',function(e){
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!$('#toStep2').disabled) $('#toStep2').click();
+});
+$('#toStep2').addEventListener('click',function(){
+  sourceText=$('#sourceText').value;
+  if(!sourceText.trim()){toast('请先输入原文');return;}
+  selected=new Set();
+  $('#selectText').innerHTML=renderSelectableText(sourceText);
+  setAddStep(2);
+});
+var dragging=false, dragValue=true;
+var selBox=$('#selectText');
+function applySel(i,on){
+  var ch=selBox.querySelector('.ch[data-i="'+i+'"]'); if(!ch) return;
+  if(on) selected.add(i); else selected.delete(i);
+  ch.classList.toggle('selected',on);
+  updateSelectionUI();
+}
+selBox.addEventListener('pointerdown',function(e){
+  var ch=e.target.closest('.ch:not(.plain)'); if(!ch) return;
+  e.preventDefault();
+  var i=+ch.dataset.i;
+  dragValue=!selected.has(i); dragging=true; applySel(i,dragValue);
+});
+selBox.addEventListener('pointermove',function(e){
+  if(!dragging) return;
+  var el=document.elementFromPoint(e.clientX,e.clientY);
+  var ch=el&&el.closest?el.closest('.ch:not(.plain)'):null;
+  if(ch&&selBox.contains(ch)) applySel(+ch.dataset.i,dragValue);
+});
+window.addEventListener('pointerup',function(){dragging=false});
+$('#clearSel').addEventListener('click',function(){
+  selected=new Set();
+  $$('.ch.selected',selBox).forEach(function(c){c.classList.remove('selected')});
+  updateSelectionUI();
+});
+$('#convertBtn').addEventListener('click',function(){
+  if(!selected.size) return;
+  draftTokens=buildTokens(sourceText,selected);
+  var draft={tokens:draftTokens};
+  $('#draftCount').textContent=selected.size;
+  $('#draftWords').textContent=buildGroups(draft).groups.length;
+  $('#draftPreview').innerHTML=renderPassage(draft,'preview');
+  $('#exTitle').value=defaultTitle(sourceText);
+  setAddStep(3);
+});
+$('#backToStep1').addEventListener('click',function(){setAddStep(1)});
+$('#backToStep2').addEventListener('click',function(){setAddStep(2)});
+$('#submitAdd').addEventListener('click',function(){
+  if(!draftTokens.some(function(t){return t.t==='blank'})) return;
+  var title=($('#exTitle').value||'').trim()||defaultTitle(sourceText);
+  /* 按添加时间顺序追加到末尾，新文章排在目录后面 */
+  state.exercises.push({id:uid(),title:title,createdAt:Date.now(),tokens:draftTokens,attempts:[],demo:false,starred:false,catId:$('#exCategory').value||''});
+  save(); closeModal(); renderDirectory(); toast('填空题已添加');
+});
+
+/* ---------- 做题 ---------- */
+var doState={id:null,submitted:false};
+function openDo(id){
+  var ex=findEx(id); if(!ex) return;
+  doState={id:id,submitted:false};
+  $('#doTitle').textContent=ex.title;
+  var n=blankAnswers(ex).length,groups=buildGroups(ex).groups.length;
+  $('#doBody').innerHTML='<div class="input-note"><span class="dot"></span>仅支持英文键盘逐字输入 · 已禁用复制 / 粘贴 / 剪切 / 中文输入法</div>'+
+    '<div class="passage-box"><div class="passage" id="doPassage">'+renderPassage(ex,'do')+'</div></div>'+
+    '<p class="hint" id="doHint">每条横线填 1 个英文字母，填完自动跳到下一格；支持 ← → 移动、Backspace 回退。共 '+groups+' 个填空单词，提交后按单词核对。</p>'+
+    '<div id="doResult"></div>';
+  $('#doFoot').innerHTML='<div class="do-progress" id="doProgress">已填 <b>0</b> / '+n+'</div>'+
+    '<div class="foot-actions"><button class="btn ghost" data-do="close">关闭</button>'+
+    '<button class="btn primary" id="submitDo" disabled>提交答案</button></div>';
+  showModal(doModal);
+  updateDoProgress();
+  var first=$('#doPassage .slot-input'); if(first) first.focus();
+}
+function updateDoProgress(){
+  var inputs=$$('#doPassage .slot-input');
+  var filled=inputs.filter(function(i){return i.value.trim()}).length;
+  var p=$('#doProgress'); if(p) p.innerHTML='已填 <b>'+filled+'</b> / '+inputs.length;
+  var btn=$('#submitDo'); if(btn) btn.disabled=filled<inputs.length||doState.submitted;
+}
+/* ---------- 做题输入限制：只允许英文键盘逐字输入 ---------- */
+/* 与「可选为填空的字符」保持一致：拉丁字母（含重音字母），不含数字、标点、中文等 */
+var LETTER_RE=/^[A-Za-z\u00C0-\u024F]$/;
+var LETTER_ALL=/[A-Za-z\u00C0-\u024F]/g;
+var imeLock=false,imeUnlockTimer=null,rejectAt=0,nudgeTimer=null;
+var PASS_KEYS=['Backspace','Delete','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','Tab','Shift','Control','Alt','Meta','CapsLock','AltGraph','Escape','Dead','Process','Unidentified'];
+function isSlotInput(el){return el&&el.classList&&el.classList.contains('slot-input')}
+function rejectTyping(inp,msg){
+  if(inp&&inp.classList){
+    inp.classList.remove('rejected');
+    void inp.offsetWidth;
+    inp.classList.add('rejected');
+    clearTimeout(nudgeTimer);
+    nudgeTimer=setTimeout(function(){inp.classList.remove('rejected')},650);
+  }
+  var now=Date.now();
+  if(now-rejectAt>1800){rejectAt=now;toast(msg)}
+}
+function lockIme(){imeLock=true;clearTimeout(imeUnlockTimer)}
+function unlockIme(){clearTimeout(imeUnlockTimer);imeUnlockTimer=setTimeout(function(){imeLock=false},150)}
+
+$('#doBody').addEventListener('focusin',function(e){
+  if(isSlotInput(e.target)) e.target.select();
+});
+
+/* 中文 / 日文等输入法的组合输入全程作废，切换成英文键盘才能填入 */
+$('#doBody').addEventListener('compositionstart',function(e){
+  if(!isSlotInput(e.target)) return;
+  lockIme();e.target.value='';updateDoProgress();
+  rejectTyping(e.target,'请切换到英文输入法后再填写');
+},true);
+$('#doBody').addEventListener('compositionupdate',function(e){
+  if(isSlotInput(e.target)) e.target.value='';
+},true);
+$('#doBody').addEventListener('compositionend',function(e){
+  if(!isSlotInput(e.target)) return;
+  e.target.value='';updateDoProgress();unlockIme();
+},true);
+
+/* 写入前拦截：只放行「插入单个拉丁字母」，其余（组合输入、粘贴、拖入、自动更正）一律拒绝 */
+$('#doBody').addEventListener('beforeinput',function(e){
+  var inp=e.target;
+  if(!isSlotInput(inp)||doState.submitted) return;
+  var t=e.inputType||'';
+  if(imeLock||e.isComposing){e.preventDefault();return}
+  if(t==='insertText'&&LETTER_RE.test(e.data||'')) return;
+  if(/^delete/.test(t)||t==='historyUndo'||t==='historyRedo') return;
+  e.preventDefault();
+  if(t.indexOf('Paste')>=0||t.indexOf('Drop')>=0||t.indexOf('Yank')>=0) rejectTyping(inp,'已禁用粘贴，请用键盘逐字输入');
+  else if(t.indexOf('Composition')>=0) rejectTyping(inp,'请切换到英文输入法后再填写');
+  else if(t.indexOf('insert')===0) rejectTyping(inp,'仅可输入英文字母 A–Z');
+});
+
+/* 兜底过滤：任何绕过 keydown / beforeinput 写入的非字母内容也会被清空 */
+$('#doBody').addEventListener('input',function(e){
+  var inp=e.target;
+  if(!isSlotInput(inp)) return;
+  if(doState.submitted){inp.value='';return}
+  if(imeLock||e.isComposing){
+    inp.value='';updateDoProgress();
+    rejectTyping(inp,'请切换到英文输入法后再填写');return;
+  }
+  var raw=inp.value||'',m=raw.match(LETTER_ALL);
+  if(raw&&(!m||raw!==m.join(''))){
+    inp.value='';updateDoProgress();
+    rejectTyping(inp,'仅可输入英文字母 A–Z');return;
+  }
+  inp.value=m?m[m.length-1]:'';
+  inp.classList.remove('rejected');
+  if(!inp.value){updateDoProgress();return}
+  var inputs=$$('#doPassage .slot-input');
+  var next=inputs[inputs.indexOf(inp)+1];
+  if(next){next.focus();next.select();}
+  updateDoProgress();
+});
+
+$('#doBody').addEventListener('keydown',function(e){
+  var inp=e.target;
+  if(!isSlotInput(inp)) return;
+  if(doState.submitted){e.preventDefault();return}
+  /* IME 组合状态下 keyCode 固定为 229 / isComposing，直接作废 */
+  if(e.isComposing||e.keyCode===229){
+    e.preventDefault();rejectTyping(inp,'请切换到英文输入法后再填写');return;
+  }
+  var k=e.key||'';
+  if(e.ctrlKey||e.metaKey||e.altKey){
+    var low=k.toLowerCase();
+    if(low==='c'||low==='x'||low==='v'||low==='a'){
+      e.preventDefault();rejectTyping(inp,'已禁用复制、剪切与粘贴');
+    }
+    return;
+  }
+  if(LETTER_RE.test(k)){imeLock=false;return}
+  var inputs=$$('#doPassage .slot-input'),idx=inputs.indexOf(inp);
+  if(k==='Backspace'&&!inp.value&&idx>0){e.preventDefault();inputs[idx-1].focus();inputs[idx-1].select();}
+  else if(k==='ArrowLeft'&&idx>0){e.preventDefault();inputs[idx-1].focus();inputs[idx-1].select();}
+  else if(k==='ArrowRight'&&idx<inputs.length-1){e.preventDefault();inputs[idx+1].focus();inputs[idx+1].select();}
+  else if(k==='Enter'){e.preventDefault();var b=$('#submitDo');if(b&&!b.disabled)submitDo();}
+  else if(PASS_KEYS.indexOf(k)<0){e.preventDefault();rejectTyping(inp,'仅可输入英文字母 A–Z')}
+});
+
+/* 整个做题弹窗内禁止复制 / 剪切 / 粘贴 / 拖入 */
+['copy','cut','paste'].forEach(function(type){
+  doModal.addEventListener(type,function(e){
+    e.preventDefault();
+    rejectTyping(isSlotInput(e.target)?e.target:null,
+      type==='paste'?'已禁用粘贴，请用键盘逐字输入':'已禁用复制与剪切');
+  });
+});
+['dragover','drop'].forEach(function(type){
+  doModal.addEventListener(type,function(e){
+    e.preventDefault();
+    if(type==='drop') rejectTyping(isSlotInput(e.target)?e.target:null,'已禁用拖入内容，请用键盘逐字输入');
+  });
+});
+doModal.addEventListener('contextmenu',function(e){
+  if(isSlotInput(e.target)) e.preventDefault();
+});
+doModal.addEventListener('click',function(e){
+  var b=e.target.closest('[data-do]');
+  if(b){
+    var a=b.dataset.do;
+    if(a==='close') closeModal();
+    else if(a==='redo') openDo(doState.id);
+    else if(a==='review') openReview(doState.id);
+    return;
+  }
+  if(e.target.closest('#submitDo')) submitDo();
+});
+/* 把选中的填空单词交给外层页面：站内 iframe → postMessage；单独打开 → 复制到剪贴板 */
+function sendWords(list){
+  list=(list||[]).map(function(s){return String(s||'').trim()}).filter(Boolean);
+  if(!list.length){toast('还没有可加入的单词');return;}
+  if(window.parent&&window.parent!==window){
+    try{ window.parent.postMessage({type:'vocal-cloze-words',words:list},location.origin); }catch(e){}
+    toast('已发送：'+list.length+' 个单词 → 加入词表');
+  }else{
+    try{ if(navigator.clipboard) navigator.clipboard.writeText(list.join('\n')); }catch(e){}
+    toast('已复制单词：'+list.join(', '));
+  }
+}
+function submitDo(){
+  if(doState.submitted) return;  var ex=findEx(doState.id); if(!ex) return;
+  var inputs=$$('#doPassage .slot-input');
+  if(inputs.some(function(i){return !i.value.trim()})){toast('请把所有横线填完再提交');return;}
+  var given=inputs.map(function(i){return i.value});
+  var res=gradeAttempt(ex,given);
+  var words=res.built.groups.map(function(g){
+    return {num:g.num,word:g.word,givenWord:g.prefix+given.slice(g.start,g.start+g.answers.length).join('')+g.suffix,correct:g.correct};
+  });
+  var wrong=words.filter(function(w){return !w.correct});
+  ex.attempts.push({id:uid(),at:Date.now(),given:given,groupResults:res.groupResults,score:res.score,total:res.total,pct:res.pct,words:words});
+  save();
+  doState.submitted=true;
+  $('#doPassage').innerHTML=renderPassage(ex,'result',{given:given,groupResults:res.groupResults});
+  $('#doHint').textContent='已按单词核对：原文中绿色为答对、红色为答错的填空，圆圈序号与下方正确答案一一对应。';
+  var banner='<div class="result-banner '+(res.score===res.total?'good':'bad')+'">'+
+    '<div class="big">'+res.pct+'%</div>'+
+    '<div>按单词核对：共 '+res.total+' 个填空单词，答对 <b>'+res.score+'</b> 个，答错 <b>'+wrong.length+'</b> 个'+(res.score===res.total?'，全部正确！':'。')+'</div></div>';
+  var panel;
+  panel='<section class="answer-panel"><div class="answer-panel-title">'+
+      '<span>填空单词 · 共 '+words.length+' 个'+(wrong.length?'（答错 '+wrong.length+' 个）':'')+'</span>'+
+      '<button class="btn soft sm" id="addAllWords" type="button">＋ 全部加入词表</button></div><div class="answer-list">'+
+      words.map(function(w){
+        return '<div class="answer-item'+(w.correct?' ok-item':'')+'">'+
+          numHtml(w.num,!w.correct)+'<b>'+esc(w.word)+'</b>'+
+          '<span class="muted">'+(w.correct?'✓ 答对':'你填：'+esc(w.givenWord||'—'))+'</span>'+
+          '<button class="btn ghost sm add-word" type="button" data-word="'+esc(w.word)+'">＋ 加入词表</button></div>';
+      }).join('')+'</div></section>';
+  $('#doResult').innerHTML=banner+panel;
+  /* 「加入词表」：把选中的单词交给外层页面（生词整理导入弹窗） */
+  var addAll=$('#addAllWords');
+  if(addAll) addAll.addEventListener('click',function(){
+    sendWords(words.map(function(w){return w.word}));
+  });
+  $$('#doResult .add-word').forEach(function(b){
+    b.addEventListener('click',function(){ sendWords([b.dataset.word]); });
+  });
+  $('#doFoot').innerHTML='<div class="do-progress">本次练习已完成</div>'+
+    '<div class="foot-actions"><button class="btn ghost" data-do="close">关闭</button>'+
+    '<button class="btn ghost" data-do="review">复习记录</button>'+
+    '<button class="btn primary" data-do="redo">重新做题</button></div>';
+  renderDirectory();
+  toast(res.score===res.total?'全部正确，太棒了！':'已提交，绿色答对 / 红色答错');
+}
+
+/* ---------- 复习 ---------- */
+var reviewId=null;
+function recordHtml(a,serial){
+  var pct=(a.pct!=null?a.pct:Math.round(a.score/Math.max(1,a.total)*100));
+  var words=a.words||[];
+  var chips=words.length?words.map(function(w){
+    return '<span class="chip '+(w.correct?'ok':'no')+'">'+numHtml(w.num,!w.correct)+' <b>'+esc(w.word)+'</b> '+
+      (w.correct?'✓':'✗ 你填 '+esc(w.givenWord||'—'))+'</span>';
+  }).join(''):(a.given||[]).map(function(g,i){return '<span class="chip">'+(i+1)+' <b>'+esc(g)+'</b></span>'}).join('');
+  return '<div class="record"><div class="record-top">'+
+    '<div><b>第 '+serial+' 次</b> <span class="muted">'+fmt(a.at)+'</span></div>'+
+    '<div class="record-score '+(a.score===a.total?'good':'bad')+'">'+a.score+' / '+a.total+' · '+pct+'%</div></div>'+
+    '<div class="bar"><i style="width:'+pct+'%"></i></div><div class="chips">'+chips+'</div></div>';
+}
+function openReview(id){
+  var ex=findEx(id); if(!ex) return;
+  reviewId=id;
+  $('#reviewTitle').textContent=ex.title;
+  var recs=ex.attempts.slice().reverse();
+  var recHtml=recs.length?recs.map(function(a,i){return recordHtml(a,recs.length-i)}).join('')
+    :'<div class="empty-small">还没有做题记录，先去「做题」完成一次吧。</div>';
+  $('#reviewBody').innerHTML='<div class="review-section">'+
+      '<div class="section-label"><span>正确答案</span><span class="muted">绿色为横线处应填内容，圆圈为填空单词序号</span></div>'+
+      '<div class="passage-box"><div class="passage">'+renderPassage(ex,'review')+'</div></div>'+
+    '</div><div class="review-section">'+
+      '<div class="section-label"><span>做题记录</span><span class="muted">共 '+recs.length+' 次 · 按单词核对</span></div>'+recHtml+
+    '</div>';
+  $('#reviewFoot').innerHTML='<div class="do-progress">状态：'+(ex.attempts.length?'已完成':'未完成')+'</div>'+
+    '<div class="foot-actions"><button class="btn ghost" data-review="close">关闭</button>'+
+    '<button class="btn primary" data-review="redo">重新做题</button></div>';
+  showModal(reviewModal);
+}
+reviewModal.addEventListener('click',function(e){
+  var b=e.target.closest('[data-review]'); if(!b) return;
+  if(b.dataset.review==='close') closeModal();
+  else if(b.dataset.review==='redo') openDo(reviewId);
+});
+
+renderDirectory();
+})();
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@ import pingHandler from "./api/ping";
 import lookupHandler from "./api/lookup";
 import translateHandler from "./api/translate";
 import voiceHandler from "./api/voice";
+import clozeHandler from "./api/cloze";
 
 /** 本地开发时把 /api/* 交给和 Vercel 相同的处理函数 */
 function localApiPlugin(): Plugin {
@@ -35,6 +36,9 @@ function localApiPlugin(): Plugin {
       });
       server.middlewares.use("/api/voice", (req, res) => {
         void voiceHandler(req as never, res as never);
+      });
+      server.middlewares.use("/api/cloze", (req, res) => {
+        void clozeHandler(req as never, res as never);
       });
     },
   };
