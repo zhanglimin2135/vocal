@@ -643,10 +643,10 @@ function save(){
 
 /* ---------- 云端同步：文章/分类共享，做题记录只留本地 ---------- */
 var cloudTimer=null;
-/* 上传前剥掉做题记录（attempts）：记录仅保存在当前浏览器 */
+/* 上传前剥掉「做题记录 + 标星」：这两项仅保存在当前浏览器 */
 function cloudDoc(){
   var d=JSON.parse(JSON.stringify(state||{}));
-  (d.exercises||[]).forEach(function(ex){ ex.attempts=[]; });
+  (d.exercises||[]).forEach(function(ex){ ex.attempts=[]; ex.starred=false; });
   return d;
 }
 function cloudPush(){
@@ -677,8 +677,9 @@ function cloudLoad(silent){
     d.exercises.forEach(function(ex,i){
       if(!ex||!ex.id)return;
       serverIds[ex.id]=1;
-      /* 云端只存文章，做题记录从本机补回来 */
+      /* 云端只存文章：做题记录与标星从本机补回来 */
       if(localAttempts[ex.id]&&localAttempts[ex.id].length) ex.attempts=localAttempts[ex.id];
+      ex.starred=!!(localEx[ex.id]&&localEx[ex.id].starred);
     });
     /* 本地还没同步上去的文章（离线新建）也保留，下次保存时随文档上传 */
     (state.exercises||[]).forEach(function(ex){
@@ -688,7 +689,7 @@ function cloudLoad(silent){
     migrate();
     renderSidebar();
     renderDirectory();
-    if(!silent) toast('已同步云端文章（做题记录仅保存在本机）');
+    if(!silent) toast('已同步云端文章（做题记录、标星仅保存在本机）');
   }).catch(function(){});
 }
 function findEx(id){return state.exercises.filter(function(e){return e.id===id})[0]}
