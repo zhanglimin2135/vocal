@@ -45,6 +45,7 @@ function send(res: ServerResponse, code: number, payload: unknown) {
 }
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
+  let stage = "init";
   const base = supabaseUrl();
   const key = supabaseKey();
   res.setHeader("Cache-Control", "no-store");
@@ -74,6 +75,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     }
 
     if (method === "POST") {
+      stage = "read-body";
       let payload: { data?: unknown; updatedAt?: unknown } = {};
       try {
         const raw = await readBody(req);
@@ -83,6 +85,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       } catch {
         throw new Error("bad json");
       }
+      stage = "validate";
       const data = payload.data;
       if (!data || typeof data !== "object") {
         send(res, 400, { ok: false, error: "data required" });
@@ -93,6 +96,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         data,
         updated_at: Number(payload.updatedAt) || Date.now(),
       };
+      stage = "upsert";
       const r = await fetch(table, {
         method: "POST",
         headers: headers({
@@ -101,13 +105,16 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         }),
         body: JSON.stringify(row),
       });
-      if (!r.ok) throw new Error("upstream " + r.status);
+      if (!r.ok) {
+        stage = "upsert-" + r.status + "-" + (await r.text()).slice(0, 200);
+        throw new Error("upstream " + r.status);
+      }
       send(res, 200, { ok: true });
       return;
     }
 
     send(res, 405, { ok: false, error: "method not allowed" });
-  } catch {
-    send(res, 502, { ok: false, error: "cloud unavailable" });
+  } catch (e) {
+    send(res, 502, { ok: false, error: "cloud unavailable", stage, detail: (e as Error).message });
   }
 }
