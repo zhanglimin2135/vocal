@@ -656,61 +656,113 @@ export default function ListeningPage() {
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-6xl gap-6 px-4 py-8 sm:px-6">
-        {/* 左侧导航：分类目录（与阅读填空目录页一致） */}
-        <aside className="hidden w-52 shrink-0 lg:block">
-          <div className="sticky top-[76px] rounded-2xl border border-slate-200/80 bg-white/85 p-4 shadow-sm backdrop-blur">
-            <p className="text-[13px] font-bold text-slate-700">精听导航</p>
-            <p className="mt-1 text-[11px] text-slate-400">按分类筛选</p>
-            <nav className="mt-4 space-y-1">
-              {LISTENING_CATEGORIES.map((c) => {
-                const count = entries.filter((e) => categoryOf(e) === c.id).length;
-                const active = c.id === activeCategory;
-                return (
-                  <button
-                    key={c.id}
-                    onClick={() => {
-                      setActiveCategory(c.id);
-                      setSearch('');
-                      setSelectedIds([]);
-                      setGroupRank('');
-                    }}
-                    className={cn(
-                      'flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[13px] transition',
-                      active
-                        ? 'bg-indigo-50 font-semibold text-indigo-700'
-                        : 'text-slate-600 hover:bg-slate-50',
-                    )}
-                  >
-                    <span className="truncate">{c.label}</span>
-                    <span
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+        {/* 整体面板：左侧导航与右侧目录同一圆角容器（与阅读填空目录页一致） */}
+        <div className="flex min-h-[calc(100vh-7rem)] rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]">
+          {/* 左侧导航：分类目录（整高浅灰，右侧带分隔线） */}
+          <aside className="hidden w-56 shrink-0 flex-col overflow-hidden rounded-l-3xl border-r border-slate-100 bg-slate-50/60 px-3 py-4 lg:flex">
+            <div className="flex items-center gap-2.5 px-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-100/70 text-indigo-600">
+                <ListMusic className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[13px] font-bold text-slate-700">精听导航</p>
+                <p className="text-[11px] text-slate-400">按分类筛选</p>
+              </div>
+            </div>
+
+            <div className="mt-5">
+              <p className="px-2 text-[11px] font-semibold tracking-wide text-slate-400">精听分类</p>
+              <nav className="mt-2 space-y-1">
+                {LISTENING_CATEGORIES.map((c) => {
+                  const count = entries.filter((e) => categoryOf(e) === c.id).length;
+                  const active = c.id === activeCategory;
+                  return (
+                    <button
+                      key={c.id}
+                      onClick={() => {
+                        setActiveCategory(c.id);
+                        setSearch('');
+                        setSelectedIds([]);
+                        setGroupRank('');
+                      }}
                       className={cn(
-                        'ml-2 shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-semibold',
-                        active ? 'bg-white text-indigo-600' : 'bg-slate-100 text-slate-500',
+                        'flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition',
+                        active
+                          ? 'bg-indigo-50/90 font-semibold text-indigo-700'
+                          : 'text-slate-600 hover:bg-white/80',
                       )}
                     >
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
-            </nav>
-            <p className="mt-4 rounded-xl bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-400">
+                      <span className="truncate">{c.label}</span>
+                      <span
+                        className={cn(
+                          'shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums',
+                          active ? 'bg-white text-indigo-600' : 'bg-slate-100 text-slate-500',
+                        )}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <p className="mt-auto rounded-xl bg-white/70 px-3 py-2 text-[11px] leading-relaxed text-slate-400">
               上传音频时选择分类，条目就会出现在对应目录下
             </p>
-          </div>
-        </aside>
+          </aside>
 
-        <div className="min-w-0 flex-1">
-        {/* 标题区 */}
-        <div className="mb-5">
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-800">
-            {categoryLabel(activeCategory)}
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            共 {categoryEntries.length} 个精听 · 点开即可逐句精听、查看释义
-          </p>
-        </div>
+          <section className="min-w-0 flex-1 px-5 py-5 sm:px-7">
+        {/* 内层头部：标题 + 工具条（与阅读填空目录页一致） */}
+        <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-blue-500 text-white shadow-sm shadow-indigo-200">
+              <Volume2 className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <h1 className="truncate text-xl font-extrabold tracking-tight text-slate-800">
+                {categoryLabel(activeCategory)}
+              </h1>
+              <p className="mt-0.5 text-[13px] text-slate-500">
+                共 {categoryEntries.length} 个精听 · 点开即可逐句精听、查看释义
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="搜索精听名称"
+                className="w-44 rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-8 text-[13px] text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100 sm:w-56"
+              />
+              {search && (
+                <button
+                  onClick={() => setSearch('')}
+                  title="清空搜索"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+            <span className="text-xs text-slate-400">
+              共 {categoryEntries.length} 条{keyword ? ` · 匹配 ${visibleEntries.length} 条` : ''}
+            </span>
+            {!sorting && categoryEntries.length > 1 && (
+              <button
+                onClick={() => requireUnlock(() => setSorting(true))}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 shadow-sm transition hover:border-indigo-200 hover:text-indigo-700"
+              >
+                <GripVertical className="h-3.5 w-3.5" />
+                排序
+              </button>
+            )}
+          </div>
+        </header>
         <input
           ref={htmlInputRef}
           type="file"
@@ -719,40 +771,6 @@ export default function ListeningPage() {
           className="hidden"
           onChange={(e) => handleHtmlFiles(e.target.files)}
         />
-
-        {/* 工具条：搜索 + 排序 */}
-        <div className="mb-4 flex flex-wrap items-center gap-2">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="搜索精听名称"
-              className="w-56 rounded-full border border-slate-200 bg-white py-2 pl-9 pr-8 text-sm text-slate-700 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
-            />
-            {search && (
-              <button
-                onClick={() => setSearch('')}
-                title="清空搜索"
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
-          <span className="text-xs text-slate-400">
-            共 {categoryEntries.length} 条{keyword ? ` · 匹配 ${visibleEntries.length} 条` : ''}
-          </span>
-          {!sorting && categoryEntries.length > 1 && (
-            <button
-              onClick={() => requireUnlock(() => setSorting(true))}
-              className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 shadow-sm transition hover:border-indigo-200 hover:text-indigo-700"
-            >
-              <GripVertical className="h-3.5 w-3.5" />
-              排序
-            </button>
-          )}
-        </div>
 
         {/* 排序提示条（吸顶，滚动时始终可见） */}
         {sorting && categoryEntries.length > 0 && (
@@ -1005,7 +1023,7 @@ export default function ListeningPage() {
           </div>
         )}
 
-        {/* 底部提示 */}
+          </section>
         </div>
       </div>
 
