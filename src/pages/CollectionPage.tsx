@@ -304,7 +304,7 @@ export default function CollectionPage() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setInputOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#234C3F] px-4 py-1.5 text-xs font-bold text-white shadow-sm transition hover:from-violet-600 hover:to-purple-600"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#234C3F] px-4 py-1.5 text-xs font-bold text-white shadow-sm transition hover:brightness-105"
           >
             <Plus className="h-3.5 w-3.5" /> 添加单词
           </button>
@@ -318,7 +318,7 @@ export default function CollectionPage() {
           <button
             onClick={exportAll}
             disabled={units.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#234C3F] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:from-indigo-600 hover:to-sky-600 disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#234C3F] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:brightness-105 disabled:opacity-40"
           >
             <Download className="h-3.5 w-3.5" /> 导出词表（xlsx）
           </button>
@@ -387,7 +387,7 @@ export default function CollectionPage() {
               <button
                 onClick={startImport}
                 disabled={loading || splitInput(inputRaw).length === 0}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#234C3F] px-5 py-2 text-sm font-bold text-white shadow-sm transition hover:from-violet-600 hover:to-purple-600 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#234C3F] px-5 py-2 text-sm font-bold text-white shadow-sm transition hover:brightness-105 disabled:opacity-50"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                 完成输入
@@ -572,7 +572,7 @@ export default function CollectionPage() {
       {quizPick && (
         <div className="fixed inset-0 z-[2147483647] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-md">
           <div className="w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl">
-            <div className="flex items-start gap-3 border-b border-slate-100 bg-[#234C3F] px-6 py-5">
+            <div className="flex items-start gap-3 border-b border-[#C7D5C0] bg-[#E8ECE3] px-6 py-5">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#234C3F] text-white shadow-lg shadow-[#C7D5C0]">
                 <Timer className="h-6 w-6" />
               </div>
@@ -613,7 +613,7 @@ export default function CollectionPage() {
         return (
           <div className="fixed inset-0 z-[2147483647] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-md">
             <div className="w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl">
-              <div className="flex items-start gap-3 border-b border-slate-100 bg-[#234C3F] px-6 py-5">
+              <div className="flex items-start gap-3 border-b border-[#C7D5C0] bg-[#E8ECE3] px-6 py-5">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#234C3F] text-white shadow-lg shadow-sky-200">
                   <SpellCheck className="h-6 w-6" />
                 </div>

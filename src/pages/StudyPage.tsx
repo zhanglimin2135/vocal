@@ -1626,7 +1626,7 @@ export default function StudyPage() {
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium shadow-sm transition-all',
                   hintVisible
-                    ? 'bg-[#234C3F] text-white hover:from-indigo-600 hover:to-blue-600'
+                    ? 'bg-[#234C3F] text-white hover:brightness-105'
                     : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 hover:text-[#234C3F]'
                 )}
               >
@@ -1659,7 +1659,7 @@ export default function StudyPage() {
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium shadow-sm transition-all',
                     allRevealed
-                      ? 'bg-[#234C3F] text-white hover:from-indigo-600 hover:to-blue-600'
+                      ? 'bg-[#234C3F] text-white hover:brightness-105'
                       : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 hover:text-[#234C3F]'
                   )}
                 >
@@ -1694,7 +1694,7 @@ export default function StudyPage() {
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium shadow-sm transition-all',
                     showStarredOnly
-                      ? 'bg-[#234C3F] text-white hover:from-amber-500 hover:to-orange-600 shadow-[#C7D5C0]'
+                      ? 'bg-[#234C3F] text-white hover:brightness-105 shadow-[#C7D5C0]'
                       : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 hover:text-amber-600'
                   )}
                 >
@@ -1743,7 +1743,7 @@ export default function StudyPage() {
                     'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium shadow-sm transition-all',
                     showStarredOnly && starredWords.length === 0
                       ? 'cursor-not-allowed bg-slate-100 text-slate-300 ring-1 ring-slate-200'
-                      : 'bg-[#234C3F] text-white hover:from-violet-600 hover:to-purple-600'
+                      : 'bg-[#234C3F] text-white hover:brightness-105'
                   )}
                 >
                   <Timer className="h-4 w-4" />
@@ -1801,7 +1801,7 @@ export default function StudyPage() {
                   )}
                 >
                   {/* 卡片头：渐变底条带，左侧序号徽标，中间单词表名，右侧标星按钮 */}
-                  <div className="flex items-center justify-between border-b border-slate-100 bg-[#234C3F] from-indigo-50/70/70 to-sky-50/70 px-4 py-2.5">
+                  <div className="flex items-center justify-between border-b border-[#C7D5C0] bg-[#E8ECE3] px-4 py-2.5">
                     <span className="inline-flex items-center gap-1.5 rounded-md bg-white/80 px-2 py-0.5 text-[11px] font-medium text-[#234C3F]">
                       <BookOpen className="h-3 w-3" />
                       {String(idx + 1).padStart(3, '0')}
@@ -2352,7 +2352,7 @@ export default function StudyPage() {
                     )}
                   >
                     {/* 卡片头：左侧耳机图标 + 序号，中间单词表名，右侧标星按钮 */}
-                    <div className="flex items-center justify-between border-b border-slate-100 bg-[#234C3F] from-indigo-50/70/70 to-sky-50/70 px-4 py-2.5">
+                    <div className="flex items-center justify-between border-b border-[#C7D5C0] bg-[#E8ECE3] px-4 py-2.5">
                       <span className="inline-flex items-center gap-1.5 rounded-md bg-white/80 px-2 py-0.5 text-[11px] font-medium text-[#234C3F]">
                         <Headphones className="h-3 w-3" />
                         {String(idx + 1).padStart(3, '0')}
@@ -3292,7 +3292,7 @@ function SpellingListUI(props: SpellingListUIProps) {
         />
       </div>
 
-      <div className="border-b border-slate-100 bg-[#234C3F] from-indigo-50/60/60 to-sky-50/60 px-6 py-4">
+      <div className="border-b border-[#C7D5C0] bg-[#E8ECE3] px-6 py-4">
         <div className="flex items-center">
           <div>
             <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
@@ -3527,7 +3527,7 @@ function SpellingListUI(props: SpellingListUIProps) {
         })}
       </div>
 
-      <div className="border-t border-slate-100 bg-[#234C3F] from-indigo-50/60/60 to-sky-50/60 px-6 py-4">
+      <div className="border-t border-[#C7D5C0] bg-[#E8ECE3] px-6 py-4">
         <button
           onClick={onSubmit}
           className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#234C3F] px-6 py-3 text-base font-bold text-white shadow-lg shadow-[#C7D5C0] transition-all hover:shadow-xl hover:shadow-[#C7D5C0] active:translate-y-0.5"

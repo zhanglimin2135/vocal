@@ -122,18 +122,10 @@ export default function UploadPage() {
   // useAppStore：从全局状态读取【设置当前选中词表】方法，进入学习前先选定词表
   const setCurrentBook = useAppStore((s) => s.setCurrentBook);
 
-  // 首屏渲染完成后，在浏览器空闲时开始分批加载内置词表（四级 → 高中/初中 → 托福）
+  // 首页不再主动加载内置词表（避免拖慢首屏）—— 用户点击固定词表卡片时才触发加载（openBuiltInBook 内 await loadBuiltInBooks）
   useEffect(() => {
-    const ric = (window as any).requestIdleCallback as
-      | ((cb: () => void, opts?: { timeout: number }) => number)
-      | undefined;
-    if (ric) {
-      const id = ric(() => { void loadBuiltInBooks(); }, { timeout: 2500 });
-      return () => (window as any).cancelIdleCallback?.(id);
-    }
-    const timer = window.setTimeout(() => { void loadBuiltInBooks(); }, 300);
-    return () => window.clearTimeout(timer);
-  }, [loadBuiltInBooks]);
+    // 首页完全不主动加载，等用户点击时再拉
+  }, []);
 
   // 进入内置词表：若数据还没加载完，先等它准备好再跳转，避免选择页空白
   const openBuiltInBook = useCallback(
@@ -325,16 +317,16 @@ export default function UploadPage() {
             </div>
 
             <div className="flex gap-4 items-stretch">
-              {/* 初中 —— 墨绿 */}
+              {/* 初中 —— 白底鼠尾草边框 */}
               <div
                 onClick={() => { void openBuiltInBook('built-in-junior'); }}
-                className="group flex-1 cursor-pointer overflow-hidden rounded-2xl bg-[#234C3F] px-5 py-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                className="group flex-1 cursor-pointer overflow-hidden rounded-2xl border border-[#D5E0D0] bg-white px-5 py-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B8C9B0] hover:shadow-md"
               >
                 <div className="flex items-baseline gap-2">
-                  <span className="text-[20px] font-bold text-white leading-none tracking-[0.15em]">初中</span>
-                  <span className="text-[13px] text-white/80 tracking-[0.08em]">词汇</span>
+                  <span className="text-[20px] font-bold text-[#234C3F] leading-none tracking-[0.15em]">初中</span>
+                  <span className="text-[13px] text-[#5A6B60] tracking-[0.08em]">词汇</span>
                 </div>
-                <div className="mt-3 text-[11px] text-white/60 tracking-wide">
+                <div className="mt-3 text-[11px] text-[#9AA59E] tracking-wide">
                   {juniorBook ? `${juniorBook.sheets.length}单元${juniorBook.sheets.reduce((s, sh) => s + sh.wordCount, 0)}词` : '加载中…'}
                 </div>
               </div>

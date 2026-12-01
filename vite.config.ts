@@ -48,6 +48,36 @@ function localApiPlugin(): Plugin {
 export default defineConfig({
   build: {
     sourcemap: 'hidden',
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          // React/ReactDOM：公共依赖，单独 chunk 便于缓存
+          if (id.includes('node_modules/react-dom') || id.includes('node_modules/react/')) {
+            return 'react-vendor';
+          }
+          // zustand + zustand-persist：全局状态
+          if (id.includes('node_modules/zustand')) {
+            return 'zustand-vendor';
+          }
+          // lucide-react：图标库，大但全站用
+          if (id.includes('node_modules/lucide-react')) {
+            return 'lucide-vendor';
+          }
+          // xlsx：Excel 解析库，很大但只有上传页/Collection 页用
+          if (id.includes('node_modules/xlsx')) {
+            return 'xlsx-vendor';
+          }
+          // 内置词表数据文件（超大，确保独立 chunk 且仅按需加载）
+          if (id.includes('/data/') && id.includes('Embedded')) {
+            return 'embedded-books';
+          }
+          // react-router-dom
+          if (id.includes('node_modules/react-router')) {
+            return 'router-vendor';
+          }
+        },
+      },
+    },
   },
   plugins: [
     react({

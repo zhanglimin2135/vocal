@@ -125,7 +125,7 @@ export default function ReadingUploadPage() {
   // Render
   // ================================
   return (
-    <div className="min-h-screen bg-[#234C3F]">
+    <div className="min-h-screen bg-[#FAF8F2]">
       {/* ========== 顶部导航 ========== */}
       <header className="sticky top-0 z-10 border-b border-white/60 bg-white/70 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
@@ -210,7 +210,7 @@ export default function ReadingUploadPage() {
                       <div className="flex shrink-0 items-center gap-1">
                         <button
                           onClick={() => goPractice(p.id)}
-                          className="inline-flex items-center gap-1 rounded-full bg-[#234C3F] px-3 py-1.5 text-xs font-semibold text-white shadow transition hover:from-emerald-600 hover:to-teal-600"
+                          className="inline-flex items-center gap-1 rounded-full bg-[#234C3F] px-3 py-1.5 text-xs font-semibold text-white shadow transition hover:brightness-105"
                           title="开始练习"
                         >
                           <PlayCircle className="h-3.5 w-3.5" />

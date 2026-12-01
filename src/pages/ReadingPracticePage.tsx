@@ -325,7 +325,7 @@ export default function ReadingPracticePage() {
   // Render：页面主体
   // ==================================================
   return (
-    <div className="relative min-h-screen bg-[#234C3F]">
+    <div className="relative min-h-screen bg-[#FAF8F2]">
       {/* ========== 顶部导航条 ========== */}
       <header className="sticky top-0 z-20 border-b border-white/60 bg-white/80 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
@@ -493,7 +493,7 @@ export default function ReadingPracticePage() {
               {/* ====== 文章卡片 ====== */}
               <article className="overflow-hidden rounded-3xl border border-white/70 bg-white/90 shadow-xl backdrop-blur">
                 {/* 文章标题条 */}
-                <div className="relative border-b border-slate-100 bg-[#234C3F] px-6 py-5 sm:px-8">
+                <div className="relative border-b border-[#C7D5C0] bg-[#E8ECE3] px-6 py-5 sm:px-8">
                   <div className="absolute inset-x-0 top-0 h-1 bg-[#234C3F]" />
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-xl font-extrabold tracking-tight text-slate-800 sm:text-2xl">
@@ -546,7 +546,7 @@ export default function ReadingPracticePage() {
               {result && (
                 <section className="mt-6 overflow-hidden rounded-3xl border border-white/70 bg-white/90 shadow-xl backdrop-blur">
                   {/* 得分大标题 */}
-                  <div className="relative border-b border-slate-100 bg-[#234C3F] px-6 py-5 sm:px-8">
+                  <div className="relative border-b border-[#C7D5C0] bg-[#E8ECE3] px-6 py-5 sm:px-8">
                     <div className="absolute inset-x-0 top-0 h-1 bg-[#234C3F]" />
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <h3 className="flex items-center gap-2 text-lg font-extrabold text-slate-800 sm:text-xl">
