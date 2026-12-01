@@ -1531,10 +1531,10 @@ export default function StudyPage() {
   // 单词为空时的加载占位（通常发生在初始化尚未完成时）
   if (words.length === 0) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-[#E8ECE3] to-[#E0E8DF]">
         <div className="text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-md">
-            <BookOpen className="h-8 w-8 animate-pulse text-indigo-500" />
+            <BookOpen className="h-8 w-8 animate-pulse #234C3F" />
           </div>
           <p className="text-slate-500">正在加载词表...</p>
         </div>
@@ -1563,7 +1563,7 @@ export default function StudyPage() {
         : Headphones;
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 pb-12">
+    <div className="relative min-h-screen bg-gradient-to-br from-slate-50 via-[#E8ECE3] to-[#E0E8DF] pb-12">
       
 
       {/* 顶部 Sticky 工具栏（滚动固定）：左侧返回，中间模式信息，右侧工具按钮 */}
@@ -1572,7 +1572,7 @@ export default function StudyPage() {
           {/* 左：返回选择页按钮 */}
           <button
             onClick={goBack}
-            className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-200 hover:text-indigo-700"
+            className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-200 hover:#234C3F"
           >
             <ArrowLeft className="h-4 w-4" />
             返回选择
@@ -1580,7 +1580,7 @@ export default function StudyPage() {
           {/* 中：模式图标 + 模式名称 + 词书信息（大屏显示完整，小屏仅显示徽标） */}
           <div className="flex min-w-0 items-center gap-2">
             {/* 彩色渐变图标 */}
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 shadow-md">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br #234C3F to-[#1E3A30] shadow-md">
               <TitleIcon className="h-4.5 w-4.5 text-white" />
             </div>
             {/* sm 及以上：显示模式名 + 词书名 + 单词总数（若开启筛选则显示 筛选/总数） */}
@@ -1600,7 +1600,7 @@ export default function StudyPage() {
               </p>
             </div>
             {/* sm 以下：显示精简的模式徽标 */}
-            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 sm:hidden">
+            <span className="inline-flex items-center gap-1 rounded-full #E0E8DF px-3 py-1 text-xs font-semibold #234C3F sm:hidden">
               <Sparkles className="h-3 w-3" />
               {titleModeLabel}
             </span>
@@ -1617,8 +1617,8 @@ export default function StudyPage() {
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium shadow-sm transition-all',
                   hintVisible
-                    ? 'bg-gradient-to-r from-indigo-500 to-blue-500 text-white hover:from-indigo-600 hover:to-blue-600'
-                    : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 hover:text-indigo-700'
+                    ? 'bg-gradient-to-r #234C3F to-[#234C3F] text-white hover:#234C3F hover:to-[#1E3A30]'
+                    : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 hover:#234C3F'
                 )}
               >
                 {hintVisible ? (
@@ -1650,8 +1650,8 @@ export default function StudyPage() {
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium shadow-sm transition-all',
                     allRevealed
-                      ? 'bg-gradient-to-r from-indigo-500 to-blue-500 text-white hover:from-indigo-600 hover:to-blue-600'
-                      : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 hover:text-indigo-700'
+                      ? 'bg-gradient-to-r #234C3F to-[#234C3F] text-white hover:#234C3F hover:to-[#1E3A30]'
+                      : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 hover:#234C3F'
                   )}
                 >
                   {allRevealed ? (
@@ -1734,7 +1734,7 @@ export default function StudyPage() {
                     'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium shadow-sm transition-all',
                     showStarredOnly && starredWords.length === 0
                       ? 'cursor-not-allowed bg-slate-100 text-slate-300 ring-1 ring-slate-200'
-                      : 'bg-gradient-to-r from-violet-500 to-purple-500 text-white hover:from-violet-600 hover:to-purple-600'
+                      : 'bg-gradient-to-r from-[#3D5A4C] to-purple-500 text-white hover:from-violet-600 hover:to-purple-600'
                   )}
                 >
                   <Timer className="h-4 w-4" />
@@ -1746,7 +1746,7 @@ export default function StudyPage() {
             <button
               onClick={wrappedDoShuffle}
               title="乱序排列"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50 hover:text-indigo-700"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50 hover:#234C3F"
             >
               <Shuffle className="h-4 w-4" />
               <span className="hidden sm:inline">乱序</span>
@@ -1771,7 +1771,7 @@ export default function StudyPage() {
               </p>
               <button
                 onClick={() => setShowStarredOnly(false)}
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition hover:shadow-xl"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r #234C3F to-[#1E3A30] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#C7D5C0] transition hover:shadow-xl"
               >
                 <BookOpen className="h-4 w-4" />
                 返回查看全部单词
@@ -1787,13 +1787,13 @@ export default function StudyPage() {
                   key={w.uid}
                   className={cn(
                     'group overflow-hidden rounded-2xl border bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg',
-                    revealed ? 'border-indigo-200' : 'border-slate-200/80',
+                    revealed ? 'border-[#C7D5C0]' : 'border-slate-200/80',
                     starred ? 'ring-2 ring-amber-300/70' : ''
                   )}
                 >
                   {/* 卡片头：渐变底条带，左侧序号徽标，中间单词表名，右侧标星按钮 */}
-                  <div className="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-indigo-50/70 via-blue-50/70 to-sky-50/70 px-4 py-2.5">
-                    <span className="inline-flex items-center gap-1.5 rounded-md bg-white/80 px-2 py-0.5 text-[11px] font-medium text-indigo-600">
+                  <div className="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-[#E8ECE3]/70 via-[#E8ECE3]/70 to-[#E8ECE3]/70 px-4 py-2.5">
+                    <span className="inline-flex items-center gap-1.5 rounded-md bg-white/80 px-2 py-0.5 text-[11px] font-medium #234C3F">
                       <BookOpen className="h-3 w-3" />
                       {String(idx + 1).padStart(3, '0')}
                     </span>
@@ -1847,7 +1847,7 @@ export default function StudyPage() {
                         <>
                           {/* ===== 识别背诵（原逻辑）：上方单词+发音，下方释义展开区 ===== */}
                           <div className="flex items-start justify-between gap-2">
-                            <p className="flex-1 break-words text-2xl font-bold tracking-tight text-slate-900 transition group-hover:text-indigo-700">
+                            <p className="flex-1 break-words text-2xl font-bold tracking-tight text-slate-900 transition group-hover:#234C3F">
                               {w.word}
                             </p>
                             <button
@@ -1859,7 +1859,7 @@ export default function StudyPage() {
                                 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all',
                                 playingUid === w.uid
                                   ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-orange-200 animate-pulse'
-                                  : 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100 hover:scale-105'
+                                  : '#E0E8DF #234C3F hover:#E0E8DF hover:scale-105'
                               )}
                               title="播放发音"
                             >
@@ -1882,7 +1882,7 @@ export default function StudyPage() {
                                 revealed
                                   ? // flex items-center 让释义在固定两行空间里垂直居中；
                                     // 超过两行时容器随内容撑高，flex 依然生效但高度刚好等于内容，视觉无影响
-                                    'flex items-center border border-indigo-300 bg-white opacity-100 shadow-sm min-h-[84px]'
+                                    'flex items-center border border-[#5A6B60] bg-white opacity-100 shadow-sm min-h-[84px]'
                                   : 'border-dashed border-slate-300 bg-slate-100/70 opacity-90 h-[84px]'
                               )}
                             >
@@ -1904,7 +1904,7 @@ export default function StudyPage() {
                         <>
                           {/* ===== 释义识别（新逻辑）：上方显示中文释义，下方展开英文单词+发音 ===== */}
                           <div className="min-h-[3.5rem] flex items-center">
-                            <p className="flex-1 break-words text-xl font-bold tracking-tight leading-snug text-slate-900 transition group-hover:text-indigo-700">
+                            <p className="flex-1 break-words text-xl font-bold tracking-tight leading-snug text-slate-900 transition group-hover:#234C3F">
                               {w.meaning}
                             </p>
                           </div>
@@ -1915,7 +1915,7 @@ export default function StudyPage() {
                                 'rounded-xl border p-4',
                                 'transition-[background,border-color,box-shadow,opacity] duration-300',
                                 revealed
-                                  ? 'border border-indigo-300 bg-white opacity-100 shadow-sm min-h-[84px]'
+                                  ? 'border border-[#5A6B60] bg-white opacity-100 shadow-sm min-h-[84px]'
                                   : 'border-dashed border-slate-300 bg-slate-100/70 opacity-90 h-[84px]'
                               )}
                             >
@@ -1933,7 +1933,7 @@ export default function StudyPage() {
                                       'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all',
                                       playingUid === w.uid
                                         ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-orange-200 animate-pulse'
-                                        : 'bg-white text-indigo-600 hover:bg-indigo-50 hover:scale-105 ring-1 ring-indigo-200'
+                                        : 'bg-white #234C3F hover:#E0E8DF hover:scale-105 ring-1 ring-[#C7D5C0]'
                                     )}
                                     title="播放发音"
                                   >
@@ -1988,7 +1988,7 @@ export default function StudyPage() {
                   className={cn(
                     'relative px-6 py-4 text-center text-white',
                     passed
-                      ? 'bg-gradient-to-br from-emerald-500 via-teal-500 to-sky-600'
+                      ? 'bg-gradient-to-br from-[#234C3F] via-[#3D5A4C] to-[#3D5A4C]'
                       : 'bg-gradient-to-br from-rose-500 via-orange-500 to-amber-500'
                   )}
                 >
@@ -2046,7 +2046,7 @@ export default function StudyPage() {
                         selectedSheetNames.map((n) => (
                           <span
                             key={n}
-                            className="inline-block truncate rounded-md bg-indigo-50 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-700 max-w-full"
+                            className="inline-block truncate rounded-md #E0E8DF px-1.5 py-0.5 text-[11px] font-semibold #234C3F max-w-full"
                           >
                             {n}
                           </span>
@@ -2158,7 +2158,7 @@ export default function StudyPage() {
                                     'flex h-7 w-7 shrink-0 cursor-help items-center justify-center rounded-lg transition',
                                     playingUid === rec.word.uid
                                       ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow animate-pulse'
-                                      : 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100'
+                                      : '#E0E8DF #234C3F hover:#E0E8DF'
                                   )}
                                   title="鼠标悬停到图标上播放发音；点击不发音"
                                 >
@@ -2219,7 +2219,7 @@ export default function StudyPage() {
                   </button>
                   <button
                     onClick={goBack}
-                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition hover:shadow-xl sm:w-1/2"
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r #234C3F via-[#1E3A30] to-[#3D5A4C] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-[#C7D5C0] transition hover:shadow-xl sm:w-1/2"
                   >
                     <ArrowLeft className="h-4 w-4" />
                     返回选择页
@@ -2320,7 +2320,7 @@ export default function StudyPage() {
               </p>
               <button
                 onClick={() => setShowStarredOnly(false)}
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition hover:shadow-xl"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r #234C3F to-[#1E3A30] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#C7D5C0] transition hover:shadow-xl"
               >
                 <Headphones className="h-4 w-4" />
                 返回查看全部单词
@@ -2336,13 +2336,13 @@ export default function StudyPage() {
                     key={w.uid}
                     className={cn(
                       'group overflow-hidden rounded-2xl border bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg',
-                      revealed ? 'border-indigo-200' : 'border-slate-200/80',
+                      revealed ? 'border-[#C7D5C0]' : 'border-slate-200/80',
                       starred ? 'ring-2 ring-amber-300/70' : ''
                     )}
                   >
                     {/* 卡片头：左侧耳机图标 + 序号，中间单词表名，右侧标星按钮 */}
-                    <div className="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-indigo-50/70 via-blue-50/70 to-sky-50/70 px-4 py-2.5">
-                      <span className="inline-flex items-center gap-1.5 rounded-md bg-white/80 px-2 py-0.5 text-[11px] font-medium text-indigo-600">
+                    <div className="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-[#E8ECE3]/70 via-[#E8ECE3]/70 to-[#E8ECE3]/70 px-4 py-2.5">
+                      <span className="inline-flex items-center gap-1.5 rounded-md bg-white/80 px-2 py-0.5 text-[11px] font-medium #234C3F">
                         <Headphones className="h-3 w-3" />
                         {String(idx + 1).padStart(3, '0')}
                       </span>
@@ -2379,7 +2379,7 @@ export default function StudyPage() {
                             'flex h-20 w-20 items-center justify-center rounded-3xl shadow-lg transition-all duration-200 hover:scale-105',
                             playingUid === w.uid
                               ? 'bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 text-white shadow-xl shadow-orange-200 animate-pulse'
-                              : 'bg-gradient-to-br from-indigo-500 via-blue-500 to-sky-500 text-white shadow-xl shadow-indigo-200 hover:shadow-2xl hover:shadow-indigo-300'
+                              : 'bg-gradient-to-br #234C3F via-[#234C3F] #C7D5C0 text-white shadow-xl shadow-[#C7D5C0] hover:shadow-2xl hover:shadow-[#5A6B60]'
                           )}
                           title="播放发音"
                         >
@@ -2395,7 +2395,7 @@ export default function StudyPage() {
                           className={cn(
                             'cursor-pointer overflow-hidden rounded-xl border transition-all duration-300',
                             revealed
-                              ? 'max-h-96 border-indigo-100 bg-gradient-to-br from-indigo-50 to-blue-50 p-4 opacity-100'
+                              ? 'max-h-96 border-[#E0E8DF] bg-gradient-to-br from-[#E8ECE3] to-[#E0E8DF] p-4 opacity-100'
                               : 'max-h-14 border-dashed border-slate-200 bg-slate-50/60 p-3 opacity-80'
                           )}
                         >
@@ -2404,7 +2404,7 @@ export default function StudyPage() {
                               <p className="text-2xl font-bold tracking-tight text-slate-900">
                                 {w.word}
                               </p>
-                              <div className="mx-auto h-px w-12 bg-indigo-200" />
+                              <div className="mx-auto h-px w-12 bg-[#C7D5C0]" />
                               <p className="text-sm leading-relaxed text-slate-700">{w.meaning}</p>
                             </div>
                           ) : (
@@ -2484,7 +2484,7 @@ export default function StudyPage() {
                       {/* 单元名称（只有多个单元时才显示分组标题） */}
                       {starredWordGroups.length > 1 && (
                         <h4 className="mb-1.5 flex items-center gap-2 text-xs font-bold text-slate-700">
-                          <span className="h-3.5 w-1 rounded-full bg-indigo-500" />
+                          <span className="h-3.5 w-1 rounded-full #234C3F" />
                           {group.name}
                         </h4>
                       )}
@@ -2527,7 +2527,7 @@ export default function StudyPage() {
                   'flex flex-1 items-center justify-center gap-2 rounded-2xl py-2.5 text-sm font-bold text-white shadow-lg transition-all',
                   starredWordItems.length === 0
                     ? 'cursor-not-allowed bg-slate-300 shadow-none'
-                    : 'bg-gradient-to-r from-indigo-500 to-violet-500 shadow-indigo-200 hover:shadow-xl hover:shadow-indigo-300 active:translate-y-0.5'
+                    : 'bg-gradient-to-r #234C3F to-[#3D5A4C] shadow-[#C7D5C0] hover:shadow-xl hover:shadow-[#5A6B60] active:translate-y-0.5'
                 )}
               >
                 <Copy className="h-4 w-4" />
@@ -2540,7 +2540,7 @@ export default function StudyPage() {
                   'flex flex-1 items-center justify-center gap-2 rounded-2xl py-2.5 text-sm font-bold text-white shadow-lg transition-all',
                   starredWordItems.length === 0
                     ? 'cursor-not-allowed bg-slate-300 shadow-none'
-                    : 'bg-gradient-to-r from-emerald-500 to-teal-500 shadow-emerald-200 hover:shadow-xl hover:shadow-emerald-300 active:translate-y-0.5'
+                    : 'bg-gradient-to-r from-[#234C3F] to-teal-500 shadow-emerald-200 hover:shadow-xl hover:shadow-emerald-300 active:translate-y-0.5'
                 )}
               >
                 <Download className="h-4 w-4" />
@@ -2577,7 +2577,7 @@ export default function StudyPage() {
             </button>
             {/* 头部：图标 + 标题 */}
             <div className="mb-5 flex items-center gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-purple-500 text-white shadow-lg shadow-purple-200">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#3D5A4C] to-purple-500 text-white shadow-lg shadow-purple-200">
                 <Timer className="h-6 w-6" />
               </div>
               <div>
@@ -2684,7 +2684,7 @@ export default function StudyPage() {
               {/* 顶部进度条 —— 圆头 + 平滑过渡（跟随换词一点点滑动，非瞬移） */}
               <div className="h-1.5 w-full rounded-full bg-slate-100">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-violet-500 to-purple-500 transition-[width] duration-700 ease-out"
+                  className="h-full rounded-full bg-gradient-to-r from-[#3D5A4C] to-purple-500 transition-[width] duration-700 ease-out"
                   style={{ width: `${barWidthPct}%` }}
                 />
               </div>
@@ -2816,7 +2816,7 @@ export default function StudyPage() {
                     {/* 上方：大号播放发音按钮 */}
                     <button
                       onClick={() => void playWordAudio(cur.word)}
-                      className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-purple-500 text-white shadow-lg shadow-purple-200 transition hover:scale-105"
+                      className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-[#3D5A4C] to-purple-500 text-white shadow-lg shadow-purple-200 transition hover:scale-105"
                       title="点击播放发音"
                     >
                       <Volume2 className="h-12 w-12" />
@@ -2859,7 +2859,7 @@ export default function StudyPage() {
                   <button
                     onClick={reciteRemember}
                     className={cn(
-                      'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3.5 text-base font-bold text-white shadow-lg shadow-emerald-200 transition-all hover:shadow-xl hover:shadow-emerald-300 active:translate-y-0.5',
+                      'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#234C3F] to-teal-500 py-3.5 text-base font-bold text-white shadow-lg shadow-emerald-200 transition-all hover:shadow-xl hover:shadow-emerald-300 active:translate-y-0.5',
                       reciteKeyPressed === 'remember' && 'scale-95 brightness-110 shadow-inner translate-y-0.5'
                     )}
                   >
@@ -3240,7 +3240,7 @@ function SpellingListUI(props: SpellingListUIProps) {
             <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
               当前进度
             </p>
-            <p className="font-mono text-lg font-extrabold text-indigo-600">
+            <p className="font-mono text-lg font-extrabold #234C3F">
               {currentIndex} / {words.length}
             </p>
           </div>
@@ -3249,7 +3249,7 @@ function SpellingListUI(props: SpellingListUIProps) {
             <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
               总用时
             </p>
-            <p className="font-mono text-lg font-extrabold text-indigo-600">
+            <p className="font-mono text-lg font-extrabold #234C3F">
               {formatTotalTime(totalElapsedMs)}
             </p>
           </div>
@@ -3266,7 +3266,7 @@ function SpellingListUI(props: SpellingListUIProps) {
             </div>
             <div className="text-center">
               <p className="text-xs font-medium text-slate-500">准确率</p>
-              <p className="font-mono text-lg font-bold text-indigo-600">
+              <p className="font-mono text-lg font-bold #234C3F">
                 {stats.correct + stats.wrong > 0 ? Math.round((stats.correct / (stats.correct + stats.wrong)) * 100) : 0}%
               </p>
             </div>
@@ -3276,19 +3276,19 @@ function SpellingListUI(props: SpellingListUIProps) {
 
       <div className="h-1.5 w-full bg-slate-100">
         <div
-          className="h-full bg-gradient-to-r from-indigo-500 via-blue-500 to-sky-500 transition-all"
+          className="h-full bg-gradient-to-r #234C3F via-[#234C3F] #C7D5C0 transition-all"
           style={{ width: `${(currentIndex / Math.max(1, words.length)) * 100}%` }}
         />
       </div>
 
-      <div className="border-b border-slate-100 bg-gradient-to-r from-indigo-50/60 via-blue-50/60 to-sky-50/60 px-6 py-4">
+      <div className="border-b border-slate-100 bg-gradient-to-r from-[#E8ECE3]/60 via-[#E8ECE3]/60 to-[#E8ECE3]/60 px-6 py-4">
         <div className="flex items-center">
           <div>
             <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
               单词拼写模式
             </p>
             <p className="mt-0.5 text-lg font-extrabold tabular-nums text-slate-800">
-              共 <span className="text-indigo-600">{words.length}</span> 个单词
+              共 <span className="#234C3F">{words.length}</span> 个单词
             </p>
           </div>
         </div>
@@ -3312,7 +3312,7 @@ function SpellingListUI(props: SpellingListUIProps) {
               key={word.uid}
               className={cn(
                 'px-6 py-5 transition-all',
-                isCurrent ? 'bg-indigo-50/30' : '',
+                isCurrent ? '#E0E8DF/30' : '',
                 isLocked && nowCorrect ? 'bg-emerald-50/30' : '',
                 isLocked && nowWrong ? 'bg-rose-50/30' : ''
               )}
@@ -3320,7 +3320,7 @@ function SpellingListUI(props: SpellingListUIProps) {
               <div className="flex items-center gap-2 mb-3">
                 <span className={cn(
                   'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold',
-                  isCurrent ? 'bg-indigo-100 text-indigo-700' :
+                  isCurrent ? '#E0E8DF #234C3F' :
                   nowCorrect ? 'bg-emerald-100 text-emerald-700' :
                   nowWrong ? 'bg-rose-100 text-rose-700' :
                   'bg-slate-100 text-slate-600'
@@ -3359,7 +3359,7 @@ function SpellingListUI(props: SpellingListUIProps) {
                     )}
                     {hintVisible && (
                       <>
-                        <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-mono font-bold text-indigo-700">
+                        <span className="inline-flex items-center gap-1.5 rounded-md #E0E8DF px-2.5 py-1 text-xs font-mono font-bold #234C3F">
                           <span>首字母：{firstLetter}</span>
                         </span>
                         <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
@@ -3407,7 +3407,7 @@ function SpellingListUI(props: SpellingListUIProps) {
                         'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition',
                         playingUid === word.uid
                           ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white animate-pulse'
-                          : 'bg-indigo-100 text-indigo-600 hover:bg-indigo-200'
+                          : '#E0E8DF #234C3F hover:bg-[#C7D5C0]'
                       )}
                       title="点击播放发音"
                     >
@@ -3415,7 +3415,7 @@ function SpellingListUI(props: SpellingListUIProps) {
                     </button>
                     {hintVisible && (
                       <>
-                        <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-mono font-bold text-indigo-700">
+                        <span className="inline-flex items-center gap-1.5 rounded-md #E0E8DF px-2.5 py-1 text-xs font-mono font-bold #234C3F">
                           首字母：{firstLetter}
                         </span>
                         <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
@@ -3476,7 +3476,7 @@ function SpellingListUI(props: SpellingListUIProps) {
                         ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
                         : 'border-rose-300 bg-rose-50 text-rose-800'
                       : isCurrent
-                        ? 'border-indigo-300 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100'
+                        ? 'border-[#5A6B60] bg-white focus:border-[#234C3F] focus:ring-2 focus:ring-[#C7D5C0]/50'
                         : 'border-slate-200 bg-slate-50/50 text-slate-800'
                   )}
                 />
@@ -3516,10 +3516,10 @@ function SpellingListUI(props: SpellingListUIProps) {
         })}
       </div>
 
-      <div className="border-t border-slate-100 bg-gradient-to-r from-indigo-50/60 via-blue-50/60 to-sky-50/60 px-6 py-4">
+      <div className="border-t border-slate-100 bg-gradient-to-r from-[#E8ECE3]/60 via-[#E8ECE3]/60 to-[#E8ECE3]/60 px-6 py-4">
         <button
           onClick={onSubmit}
-          className="w-full flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-600 px-6 py-3 text-base font-bold text-white shadow-lg shadow-indigo-200 transition-all hover:shadow-xl hover:shadow-indigo-300 active:translate-y-0.5"
+          className="w-full flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r #234C3F via-[#1E3A30] to-[#3D5A4C] px-6 py-3 text-base font-bold text-white shadow-lg shadow-[#C7D5C0] transition-all hover:shadow-xl hover:shadow-[#5A6B60] active:translate-y-0.5"
         >
           <Send className="h-5 w-5" />
           提交答案

@@ -267,7 +267,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
                 window.setTimeout(() => setCopied(false), 1500);
                 if (!ok) alert('复制失败，请手动选择内容');
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#C7D5C0] bg-[#E8ECE3] px-4 py-2 text-sm font-semibold text-[#1E3A30] transition hover:bg-[#E0E8DF]"
             >
               <Copy className="h-4 w-4" />
               {copied ? '已复制' : '一键复制'}
@@ -352,7 +352,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
           {/* 进度条 */}
           <div className="h-1.5 w-full rounded-full bg-slate-100">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-violet-500 to-purple-500 transition-[width] duration-700 ease-out"
+              className="h-full rounded-full bg-gradient-to-r from-[#3D5A4C] to-purple-500 transition-[width] duration-700 ease-out"
               style={{ width: `${barWidth}%` }}
             />
           </div>
@@ -434,7 +434,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
               <div className="text-center">
                 <button
                   onClick={play}
-                  className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-purple-500 text-white shadow-lg shadow-purple-200 transition hover:scale-105"
+                  className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-[#3D5A4C] to-purple-500 text-white shadow-lg shadow-purple-200 transition hover:scale-105"
                   title="点击播放发音"
                 >
                   <Volume2 className="h-12 w-12" />
@@ -472,7 +472,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
               <button
                 onClick={remember}
                 className={cn(
-                  'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3.5 text-base font-bold text-white shadow-lg shadow-emerald-200 transition-all hover:shadow-xl hover:shadow-emerald-300 active:translate-y-0.5',
+                  'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#234C3F] to-teal-500 py-3.5 text-base font-bold text-white shadow-lg shadow-emerald-200 transition-all hover:shadow-xl hover:shadow-emerald-300 active:translate-y-0.5',
                   keyPressed === 'remember' && 'translate-y-0.5 scale-95 brightness-110 shadow-inner',
                 )}
               >

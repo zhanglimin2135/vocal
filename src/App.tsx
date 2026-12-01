@@ -26,7 +26,7 @@ import { useAppStore } from '@/store/appStore';
 function PageFallback() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-white">
-      <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-indigo-500 border-t-transparent" />
+      <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-[#234C3F] border-t-transparent" />
     </div>
   );
 }

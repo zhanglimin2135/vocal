@@ -14,7 +14,7 @@ export default function CET4Page() {
   []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-indigo-50/30 to-violet-50/40">
+    <div className="min-h-screen bg-gradient-to-br from-white via-[#E8ECE3]/30 to-violet-50/40">
       {/* 顶部固定栏 */}
       <div className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-3">

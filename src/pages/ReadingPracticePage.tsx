@@ -178,7 +178,7 @@ export default function ReadingPracticePage() {
       // 做题中
       baseCls = cn(
         baseCls,
-        'border-indigo-300 bg-indigo-50/60 text-indigo-700 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200'
+        'border-indigo-300 bg-[#E8ECE3]/60 text-indigo-700 focus:border-[#234C3F] focus:bg-white focus:ring-2 focus:ring-indigo-200'
       );
     } else if (br?.isCorrect) {
       baseCls = cn(
@@ -325,7 +325,7 @@ export default function ReadingPracticePage() {
   // Render：页面主体
   // ==================================================
   return (
-    <div className="relative min-h-screen bg-gradient-to-br from-sky-50 via-indigo-50 to-violet-100">
+    <div className="relative min-h-screen bg-gradient-to-br from-[#E8ECE3] via-indigo-50 to-violet-100">
       {/* ========== 顶部导航条 ========== */}
       <header className="sticky top-0 z-20 border-b border-white/60 bg-white/80 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
@@ -398,7 +398,7 @@ export default function ReadingPracticePage() {
           <div className="flex h-full flex-col p-4 sm:p-5">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-base font-bold text-slate-800">
-                <BookText className="h-5 w-5 text-indigo-500" />
+                <BookText className="h-5 w-5 text-[#234C3F]" />
                 文章目录
               </h2>
               <button
@@ -426,7 +426,7 @@ export default function ReadingPracticePage() {
                       className={cn(
                         'w-full rounded-2xl border p-3 text-left transition-all',
                         active
-                          ? 'border-indigo-300 bg-indigo-50/80 shadow-sm ring-2 ring-indigo-200'
+                          ? 'border-indigo-300 bg-[#E8ECE3]/80 shadow-sm ring-2 ring-indigo-200'
                           : 'border-slate-200/70 bg-white hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-sm'
                       )}
                     >
@@ -435,7 +435,7 @@ export default function ReadingPracticePage() {
                           className={cn(
                             'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold',
                             active
-                              ? 'bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow'
+                              ? 'bg-gradient-to-br from-[#234C3F] to-violet-600 text-white shadow'
                               : 'bg-slate-100 text-slate-600'
                           )}
                         >
@@ -494,7 +494,7 @@ export default function ReadingPracticePage() {
               <article className="overflow-hidden rounded-3xl border border-white/70 bg-white/90 shadow-xl backdrop-blur">
                 {/* 文章标题条 */}
                 <div className="relative border-b border-slate-100 bg-gradient-to-r from-indigo-50 via-violet-50 to-purple-50 px-6 py-5 sm:px-8">
-                  <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500" />
+                  <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#234C3F] via-violet-500 to-purple-500" />
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-xl font-extrabold tracking-tight text-slate-800 sm:text-2xl">
                       {current.title}
@@ -657,7 +657,7 @@ export default function ReadingPracticePage() {
           className={cn(
             'fixed left-2 top-1/2 z-10 -translate-y-1/2 flex h-16 w-10 sm:h-20 sm:w-14 items-center justify-center rounded-2xl shadow-xl transition-all duration-200 lg:left-4 lg:h-24 lg:w-16',
             hasPrev
-              ? 'group bg-gradient-to-b from-indigo-500 to-violet-600 text-white hover:scale-110 hover:shadow-2xl active:scale-95'
+              ? 'group bg-gradient-to-b from-[#234C3F] to-violet-600 text-white hover:scale-110 hover:shadow-2xl active:scale-95'
               : 'cursor-not-allowed bg-slate-200 text-slate-400 shadow-none'
           )}
         >

@@ -212,7 +212,7 @@ export default function ClozePage() {
   };
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-gradient-to-br from-sky-50 via-white to-indigo-50">
+    <div className="flex h-screen flex-col overflow-hidden bg-gradient-to-br #FAF8F2">
       {/* 顶部栏：风格与听/阅读类页面一致 */}
       <div className="z-20 flex-none border-b border-slate-200/80 bg-white/80 backdrop-blur">
         <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-3">
@@ -223,7 +223,7 @@ export default function ClozePage() {
             <ArrowLeft className="h-4 w-4" />
             返回首页
           </button>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 px-3 py-1 text-xs font-semibold text-white shadow-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r #234C3F px-3 py-1 text-xs font-semibold text-white shadow-sm">
             <BookOpen className="h-3.5 w-3.5" />
             阅读填空
           </span>
@@ -234,7 +234,7 @@ export default function ClozePage() {
             href={CLOZE_URL}
             target="_blank"
             rel="noreferrer"
-            className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-indigo-200 bg-white px-3 py-1.5 text-xs font-medium text-indigo-700 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50"
+            className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border #C7D5C0 bg-white px-3 py-1.5 text-xs font-medium #234C3F shadow-sm transition #B8C9B0 hover:bg-[#E0E8DF]"
           >
             <ExternalLink className="h-3.5 w-3.5" />
             在新标签打开
@@ -262,7 +262,7 @@ export default function ClozePage() {
             <div className="flex flex-none items-start justify-between gap-3 border-b border-slate-100 px-6 py-4">
               <div>
                 <h3 className="flex items-center gap-2 text-base font-bold text-slate-800">
-                  <BookOpen className="h-4 w-4 text-indigo-500" />
+                  <BookOpen className="h-4 w-4 #234C3F" />
                   加入生词表
                 </h3>
                 <p className="mt-1 text-xs text-slate-400">
@@ -279,7 +279,7 @@ export default function ClozePage() {
 
             <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
               {loading && (
-                <div className="mb-3 flex items-center gap-2 rounded-xl bg-indigo-50/70 px-3 py-2 text-xs text-indigo-600">
+                <div className="mb-3 flex items-center gap-2 rounded-xl #E0E8DF px-3 py-2 text-xs #234C3F">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   正在获取音标与释义 {progress}
                 </div>
@@ -302,7 +302,7 @@ export default function ClozePage() {
                             <button
                               onClick={() => play(r.us)}
                               title="美音"
-                              className="rounded-full p-0.5 text-indigo-400 transition hover:bg-indigo-50 hover:text-indigo-600"
+                              className="rounded-full p-0.5 #5A6B60 transition hover:bg-[#E0E8DF] hover:#234C3F"
                             >
                               <Volume2 className="h-3.5 w-3.5" />
                             </button>
@@ -331,7 +331,7 @@ export default function ClozePage() {
                       type="radio"
                       checked={mode === 'new'}
                       onChange={() => setMode('new')}
-                      className="accent-indigo-600"
+                      className="accent-[#234C3F]"
                     />
                     新建词表
                   </label>
@@ -345,7 +345,7 @@ export default function ClozePage() {
                       checked={mode === 'merge'}
                       disabled={!units.length}
                       onChange={() => setMode('merge')}
-                      className="accent-indigo-600"
+                      className="accent-[#234C3F]"
                     />
                     合并到已有词表
                   </label>
@@ -357,13 +357,13 @@ export default function ClozePage() {
                       value={newName}
                       onChange={(e) => setNewName(e.target.value)}
                       placeholder="新词表名称（默认为文章标题）"
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-indigo-400"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-[#3D5A4C]"
                     />
                   ) : (
                     <select
                       value={mergeId}
                       onChange={(e) => setMergeId(e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-indigo-400"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-[#3D5A4C]"
                     >
                       {units.map((u) => (
                         <option key={u.id} value={u.id}>
@@ -387,7 +387,7 @@ export default function ClozePage() {
                   <button
                     onClick={confirmImport}
                     disabled={loading || !words.length}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r #234C3F px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-50"
                   >
                     <Check className="h-4 w-4" />
                     {mode === 'new' ? '导入为新词表' : '合并到该词表'}

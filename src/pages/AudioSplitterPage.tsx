@@ -82,7 +82,7 @@ export default function AudioSplitterPage() {
   return (
     <div
       ref={shellRef}
-      className="flex h-screen flex-col overflow-hidden bg-gradient-to-br from-sky-50 via-white to-indigo-50"
+      className="flex h-screen flex-col overflow-hidden bg-gradient-to-br from-[#E0E8DF] via-white to-[#E8ECE3]"
     >
       {/* 顶部栏：风格与听力精听目录页一致 */}
       <div className="z-20 flex-none border-b border-slate-200/80 bg-white/80 backdrop-blur">
@@ -94,7 +94,7 @@ export default function AudioSplitterPage() {
             <ArrowLeft className="h-4 w-4" />
             返回精听目录
           </button>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 px-3 py-1 text-xs font-semibold text-white shadow-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#234C3F] to-[#1E3A30] px-3 py-1 text-xs font-semibold text-white shadow-sm">
             <Volume2 className="h-3.5 w-3.5" />
             添加音频
           </span>
@@ -103,7 +103,7 @@ export default function AudioSplitterPage() {
           </span>
           <button
             onClick={() => window.open(AUDIO_SPLITTER_URL, '_blank', 'noopener,noreferrer')}
-            className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-indigo-200 bg-white px-3 py-1.5 text-xs font-medium text-indigo-700 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50"
+            className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#C7D5C0] bg-white px-3 py-1.5 text-xs font-medium text-[#1E3A30] shadow-sm transition hover:border-[#5A6B60] hover:bg-[#E8ECE3]"
           >
             <ExternalLink className="h-3.5 w-3.5" />
             在新标签打开
@@ -124,7 +124,7 @@ export default function AudioSplitterPage() {
           />
           {!loaded && !slow && (
             <div className="pointer-events-none absolute right-4 top-3 z-10 flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] text-slate-400 shadow-sm">
-              <span className="h-2.5 w-2.5 animate-spin rounded-full border-[1.5px] border-indigo-400 border-t-transparent" />
+              <span className="h-2.5 w-2.5 animate-spin rounded-full border-[1.5px] border-[#3D5A4C] border-t-transparent" />
               加载中…
             </div>
           )}

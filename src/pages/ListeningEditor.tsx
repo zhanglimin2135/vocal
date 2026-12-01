@@ -520,14 +520,14 @@ export default function ListeningEditor({
           </button>
           <div className="flex items-center gap-3 text-sm">
             <span className="inline-flex items-center gap-1.5 text-slate-700 font-medium truncate max-w-[240px]">
-              <Volume2 className="h-4 w-4 text-indigo-500" />
+              <Volume2 className="h-4 w-4 #234C3F" />
               {fileName}
             </span>
             <span className="text-slate-400">·</span>
             <span className="font-mono text-slate-500">{fmt(currentTime)} / {fmt(audioDuration)}</span>
           </div>
           <button onClick={onSave}
-            className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-4 py-1.5 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700">
+            className="inline-flex items-center gap-1.5 rounded-full #234C3F px-4 py-1.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#1E3A30]">
             <Save className="h-3.5 w-3.5" />保存
           </button>
         </div>
@@ -538,7 +538,7 @@ export default function ListeningEditor({
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button onClick={togglePlay}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md transition hover:shadow-lg">
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br #234C3F to-violet-600 text-white shadow-md transition hover:shadow-lg">
               {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
             </button>
             <span className="text-xs text-slate-500">空格 = 播放/暂停</span>
@@ -554,7 +554,7 @@ export default function ListeningEditor({
             </button>
             <input type="range" min={1} max={6} step={1} value={zoom}
               onChange={(e) => setZoom(Number(e.target.value))}
-              className="w-28 accent-indigo-500 ml-2" />
+              className="w-28 accent-[#234C3F] ml-2" />
             <span className="font-mono text-xs text-slate-500 w-7 text-right">{zoom}x</span>
           </div>
         </div>
@@ -612,10 +612,10 @@ export default function ListeningEditor({
             const isCurrent = isPlaying && activeSegmentIdx === idx;
             return (
               <div key={seg.id} className={`rounded-xl border bg-white p-4 transition ${
-                isCurrent ? 'border-indigo-400 ring-2 ring-indigo-100' : 'border-slate-200'}`}>
+                isCurrent ? 'border-[#3D5A4C] ring-2 ring-[#C7D5C0]/50' : 'border-slate-200'}`}>
                 <div className="flex items-start gap-3">
                   <div className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                    isCurrent ? 'bg-indigo-500 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                    isCurrent ? '#234C3F text-white' : 'bg-slate-100 text-slate-600'}`}>
                     {idx + 1}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -627,7 +627,7 @@ export default function ListeningEditor({
                   <div className="flex shrink-0 items-center gap-1">
                     <button onClick={() => playSegment(idx)}
                       className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition ${
-                        isCurrent ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'}`}>
+                        isCurrent ? '#234C3F text-white' : '#E0E8DF #234C3F hover:#E0E8DF'}`}>
                       {isCurrent ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
                       {isCurrent ? '暂停' : '播放'}
                     </button>

@@ -273,7 +273,7 @@ export default function ReadingUploadPage() {
               {/* 文章内容 */}
               <label className="flex flex-col">
                 <span className="mb-2 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700">
-                  <BookText className="h-4 w-4 text-indigo-500" />
+                  <BookText className="h-4 w-4 text-[#234C3F]" />
                   文章内容
                   <span className="text-[11px] font-normal text-slate-400">
                     （需要填的字母用 _ 代替，第一行可写 Title: 标题）
