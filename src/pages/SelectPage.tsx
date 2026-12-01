@@ -302,21 +302,21 @@ export default function SelectPage() {
   };
 
   return (
-    // 页面最外层容器：渐变背景 + 底部预留 160 空间，避免内容被底部固定栏遮挡
-    <div className="min-h-screen bg-[#234C3F] pb-40">
+    // 页面最外层容器：米白背景 + 底部预留空间，避免内容被底部固定栏遮挡
+    <div className="min-h-screen bg-[#FAF8F2] pb-40">
       {/* 主内容区：居中容器，最大宽度 4xl，水平内边距 6，垂直 8 */}
       <div className="mx-auto max-w-4xl px-6 py-8">
         {/* 顶部工具栏：左侧返回按钮 + 右侧当前步骤提示 */}
         <div className="mb-6 flex items-center justify-between">
           <button
             onClick={goBack}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-slate-600 shadow-sm backdrop-blur transition hover:bg-white hover:text-[#234C3F]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-medium text-slate-600 shadow-sm transition hover:text-[#234C3F]"
           >
             <ArrowLeft className="h-4 w-4" />
             返回首页
           </button>
           {/* 步骤进度徽章：显示当前为第 2 步 */}
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-4 py-1.5 text-xs font-medium text-[#234C3F] shadow-sm backdrop-blur">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-medium text-[#234C3F] shadow-sm backdrop-blur">
             <BookOpen className="h-3.5 w-3.5" />
             第 2 步 · 选择单元与学习模式
           </div>
@@ -324,15 +324,15 @@ export default function SelectPage() {
 
         {/* 页面标题区：渐变文字标题 + 词汇书文件名 + 单元总数 */}
         <header className="mb-8">
-          <h1 className="bg-[#234C3F] bg-clip-text text-3xl font-extrabold tracking-tight text-[#234C3F]">
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#234C3F]">
             选择词表单元
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-600">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-white/80 px-3 py-1 shadow-sm">
-              <FileSpreadsheet className="h-4 w-4 text-white" />
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-white px-3 py-1 shadow-sm">
+              <FileSpreadsheet className="h-4 w-4 text-[#234C3F]" />
               {currentBook.fileName}
             </span>
-            <span className="rounded-md bg-white/80 px-3 py-1 shadow-sm">
+            <span className="rounded-md bg-white px-3 py-1 shadow-sm">
               共 {currentBook.sheets.length} 个单元
             </span>
           </div>
@@ -355,7 +355,7 @@ export default function SelectPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="搜索单元…"
-              className="w-full rounded-full border border-slate-200 bg-white/90 py-2 pl-9 pr-9 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+              className="w-full rounded-full border border-slate-200 bg-white py-2 pl-9 pr-9 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#234C3F] focus:ring-2 focus:ring-[#E0E8DF]"
             />
             {searchQuery && (
               <button
@@ -395,7 +395,7 @@ export default function SelectPage() {
 
           if (q && filteredSheets.length === 0) {
             return (
-              <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-white/60 py-16 text-center text-sm text-slate-500">
+              <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-white py-16 text-center text-sm text-slate-500">
                 未找到包含 <span className="font-semibold text-[#234C3F]">「{searchQuery}」</span> 的单元
               </div>
             );
@@ -412,7 +412,7 @@ export default function SelectPage() {
                 key={sheet.id}
                 onClick={() => toggleSelectedSheetId(sheet.id)}
                 className={cn(
-                  'group flex cursor-pointer items-center gap-4 rounded-2xl border-2 bg-white/90 p-5 shadow-sm transition-all duration-200 hover:shadow-lg',
+                  'group flex cursor-pointer items-center gap-4 rounded-2xl border-2 bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-lg',
                   checked
                     ? 'border-[#234C3F] bg-[#234C3F] shadow-[#E0E8DF]'
                     : 'border-slate-200/70 hover:border-[#C7D5C0]'
@@ -444,7 +444,7 @@ export default function SelectPage() {
                   className={cn(
                     'shrink-0 rounded-full px-3 py-1 text-xs font-medium transition',
                     checked
-                      ? 'bg-indigo-600 text-white'
+                      ? 'bg-[#234C3F] text-white'
                       : 'bg-slate-100 text-slate-500 group-hover:bg-[#E0E8DF] group-hover:text-[#234C3F]'
                   )}
                 >
