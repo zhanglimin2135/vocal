@@ -267,7 +267,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
                 window.setTimeout(() => setCopied(false), 1500);
                 if (!ok) alert('复制失败，请手动选择内容');
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#C7D5C0] bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#C7D5C0] bg-[#E8ECE3] px-4 py-2 text-sm font-semibold text-[#234C3F] transition hover:bg-[#E0E8DF]"
             >
               <Copy className="h-4 w-4" />
               {copied ? '已复制' : '一键复制'}
@@ -336,7 +336,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
                 <span className="ml-1 font-normal text-slate-400">·</span>
                 <span className="ml-1 text-amber-600">标星<span className="font-bold">{starredCount}</span>个</span>
                 <span className="ml-1 font-normal text-slate-400">·</span>
-                <span className={cn('ml-1 font-bold', accNow >= 90 ? 'text-emerald-600' : 'text-rose-500')}>
+                <span className={cn('ml-1 font-bold', accNow >= 90 ? 'text-emerald-600' : 'text-[#8B3A2E]')}>
                   准确率<span>{accNow}</span>%
                 </span>
               </span>
@@ -404,7 +404,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
                 <div className="mx-auto my-4 h-px w-16 bg-violet-200" />
                 <button
                   onClick={play}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-violet-50 px-4 py-2 text-sm font-medium text-violet-600 transition-all hover:scale-105 hover:bg-violet-100"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-violet-50 px-4 py-2 text-sm font-medium text-violet-600 transition-all hover:scale-105 hover:bg-[#E0E8DF]"
                   title="播放发音"
                 >
                   <Volume2 className="h-4 w-4" />

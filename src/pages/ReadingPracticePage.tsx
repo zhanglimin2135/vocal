@@ -178,12 +178,12 @@ export default function ReadingPracticePage() {
       // 做题中
       baseCls = cn(
         baseCls,
-        'border-[#5A6B60] bg-indigo-50/60 text-indigo-700 focus:border-[#234C3F] focus:bg-white focus:ring-2 focus:ring-indigo-200'
+        'border-[#5A6B60] bg-[#E8ECE3]/60 text-[#234C3F] focus:border-[#234C3F] focus:bg-white focus:ring-2 focus:ring-indigo-200'
       );
     } else if (br?.isCorrect) {
       baseCls = cn(
         baseCls,
-        'border-emerald-400 bg-emerald-100 text-emerald-700 shadow-inner'
+        'border-emerald-400 bg-[#E0E8DF] text-[#234C3F] shadow-inner'
       );
     } else {
       // 错 / 未填
@@ -332,7 +332,7 @@ export default function ReadingPracticePage() {
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               onClick={() => navigate('/reading-upload')}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1.5 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-white hover:text-emerald-700 sm:px-3 sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1.5 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-white hover:text-[#234C3F] sm:px-3 sm:text-sm"
             >
               <ArrowLeftCircle className="h-4 w-4" />
               <span className="hidden sm:inline">返回上传/目录页</span>
@@ -340,7 +340,7 @@ export default function ReadingPracticePage() {
             </button>
             <button
               onClick={() => navigate('/')}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-sm text-slate-500 shadow-sm transition hover:bg-white hover:text-indigo-700"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-sm text-slate-500 shadow-sm transition hover:bg-white hover:text-[#234C3F]"
             >
               <Home className="h-4 w-4" />
               首页
@@ -354,14 +354,14 @@ export default function ReadingPracticePage() {
           {/* 进度 + 得分 */}
           <div className="flex items-center gap-2 sm:gap-3">
             <span className="hidden rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 sm:inline-block">
-              第 <span className="font-bold text-indigo-600">{readingPassages.length > 0 ? currentIdx + 1 : 0}</span> / {readingPassages.length} 篇
+              第 <span className="font-bold text-[#234C3F]">{readingPassages.length > 0 ? currentIdx + 1 : 0}</span> / {readingPassages.length} 篇
             </span>
             {result && current && (
               <span
                 className={cn(
                   'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold sm:text-sm',
                   result.accuracy >= 0.8
-                    ? 'bg-emerald-100 text-emerald-700'
+                    ? 'bg-[#E0E8DF] text-[#234C3F]'
                     : result.accuracy >= 0.5
                     ? 'bg-amber-100 text-amber-700'
                     : 'bg-red-100 text-red-700'
@@ -398,7 +398,7 @@ export default function ReadingPracticePage() {
           <div className="flex h-full flex-col p-4 sm:p-5">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-base font-bold text-slate-800">
-                <BookText className="h-5 w-5 text-indigo-500" />
+                <BookText className="h-5 w-5 text-white" />
                 文章目录
               </h2>
               <button
@@ -426,7 +426,7 @@ export default function ReadingPracticePage() {
                       className={cn(
                         'w-full rounded-2xl border p-3 text-left transition-all',
                         active
-                          ? 'border-[#5A6B60] bg-indigo-50/80 shadow-sm ring-2 ring-indigo-200'
+                          ? 'border-[#5A6B60] bg-[#E8ECE3]/80 shadow-sm ring-2 ring-indigo-200'
                           : 'border-slate-200/70 bg-white hover:-translate-y-0.5 hover:border-[#C7D5C0] hover:shadow-sm'
                       )}
                     >
@@ -500,7 +500,7 @@ export default function ReadingPracticePage() {
                       {current.title}
                     </h2>
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="rounded-full bg-white/80 px-3 py-1 font-medium text-indigo-600 shadow-sm">
+                      <span className="rounded-full bg-white/80 px-3 py-1 font-medium text-[#234C3F] shadow-sm">
                         {current.blankWords.length} 个单词
                       </span>
                       <span className="rounded-full bg-white/80 px-3 py-1 font-medium text-violet-600 shadow-sm">
@@ -554,7 +554,7 @@ export default function ReadingPracticePage() {
                         正确答案
                       </h3>
                       <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 font-semibold text-emerald-700">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#E0E8DF] px-3 py-1 font-semibold text-[#234C3F]">
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           对 {result.correctCount}
                         </span>
@@ -615,7 +615,7 @@ export default function ReadingPracticePage() {
                             <span
                               className={cn(
                                 'text-[11px] font-bold',
-                                allRight ? 'text-emerald-700' : 'text-red-700'
+                                allRight ? 'text-[#234C3F]' : 'text-red-700'
                               )}
                             >
                               {allRight
@@ -633,7 +633,7 @@ export default function ReadingPracticePage() {
                           {/* 正确答案 */}
                           <div className="text-sm text-slate-500">
                             正确答案：
-                            <span className="font-mono text-lg font-bold text-emerald-700">
+                            <span className="font-mono text-lg font-bold text-[#234C3F]">
                               {bw.correctWord || '—'}
                             </span>
                           </div>

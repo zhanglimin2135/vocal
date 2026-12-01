@@ -93,19 +93,19 @@ export default function ListeningUpload({ onAudioReady, onStartSplit, hasAudio }
       {/* 上：音频（窄居中） */}
       <div className="mx-auto max-w-xl mb-8">
         <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700">
-          <Music2 className="h-4 w-4 text-indigo-500" />音频文件
+          <Music2 className="h-4 w-4 text-white" />音频文件
         </label>
         <div
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) void handleAudioFile(f); }}
           onClick={() => audioInputRef.current?.click()}
           className={`cursor-pointer rounded-2xl border-2 border-dashed p-6 text-center transition ${
-            audioName ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white hover:border-indigo-300'
+            audioName ? 'border-[#C7D5C0] bg-emerald-50/40' : 'border-slate-200 bg-white hover:border-indigo-300'
           }`}
         >
           {audioName ? (
             <div className="space-y-1">
-              <p className="font-medium text-indigo-700">{audioName}</p>
+              <p className="font-medium text-[#234C3F]">{audioName}</p>
               <p className="text-xs text-slate-500">时长 {audioDuration.toFixed(2)} 秒</p>
               <p className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-600">✓ 音频就绪</p>
             </div>
@@ -138,7 +138,7 @@ export default function ListeningUpload({ onAudioReady, onStartSplit, hasAudio }
           <input ref={textInputRef} type="file" accept=".txt" className="hidden"
             onChange={(e) => { const f = e.target.files?.[0]; if (f) void f.text().then(setRawText); }} />
           <button onClick={() => textInputRef.current?.click()}
-            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-600 transition hover:border-emerald-300 hover:text-emerald-600">
+            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-600 transition hover:border-[#C7D5C0] hover:text-emerald-600">
             <Upload className="h-3 w-3" />上传 .txt
           </button>
           {rawText && <span className="text-xs text-slate-500">{splitByLines(rawText).length} 行（= {splitByLines(rawText).length} 个分句）</span>}

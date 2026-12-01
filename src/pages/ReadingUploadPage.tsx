@@ -132,7 +132,7 @@ export default function ReadingUploadPage() {
           <div className="flex items-center gap-3">
           <button
             onClick={() => navigate('/')}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-sm font-medium text-slate-600 shadow-sm transition hover:bg-white hover:text-indigo-700"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-sm font-medium text-slate-600 shadow-sm transition hover:bg-white hover:text-[#234C3F]"
           >
             <Home className="h-4 w-4" />
             返回首页
@@ -143,7 +143,7 @@ export default function ReadingUploadPage() {
           </div>
         </div>
         <div className="text-right text-xs text-slate-500">
-          已添加 <span className="font-semibold text-emerald-700">{readingPassages.length}</span> 篇文章
+          已添加 <span className="font-semibold text-[#234C3F]">{readingPassages.length}</span> 篇文章
         </div>
       </div>
       </header>
@@ -158,7 +158,7 @@ export default function ReadingUploadPage() {
                 <BookText className="h-5 w-5 text-emerald-600" />
                 文章目录
               </h2>
-              <span className="rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-semibold text-emerald-700">
+              <span className="rounded-full bg-[#E0E8DF] px-3 py-0.5 text-xs font-semibold text-[#234C3F]">
                 {readingPassages.length} 篇
               </span>
             </div>
@@ -255,7 +255,7 @@ export default function ReadingUploadPage() {
               <div className="flex gap-2">
                 <button
                   onClick={handleFillSample}
-                  className="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-50"
+                  className="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-medium text-[#234C3F] transition hover:bg-emerald-50"
                 >
                   填充示例
                 </button>
@@ -273,7 +273,7 @@ export default function ReadingUploadPage() {
               {/* 文章内容 */}
               <label className="flex flex-col">
                 <span className="mb-2 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700">
-                  <BookText className="h-4 w-4 text-indigo-500" />
+                  <BookText className="h-4 w-4 text-white" />
                   文章内容
                   <span className="text-[11px] font-normal text-slate-400">
                     （需要填的字母用 _ 代替，第一行可写 Title: 标题）
@@ -312,7 +312,7 @@ export default function ReadingUploadPage() {
             {/* 状态提示条 */}
             <div className="mt-4 h-8">
               {status === 'success' && (
-                <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-4 py-1.5 text-sm font-medium text-emerald-700">
+                <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-4 py-1.5 text-sm font-medium text-[#234C3F]">
                   <CheckCircle2 className="h-4 w-4" />
                   {statusMsg}
                 </p>
