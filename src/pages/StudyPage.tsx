@@ -951,6 +951,15 @@ export default function StudyPage() {
     if (mode !== 'spelling') return;
     if (words.length === 0) return;
     
+    // 结果页显示时彻底停止计时
+    if (spellingIndex >= words.length) {
+      if (totalTimerRef.current !== null) {
+        window.clearInterval(totalTimerRef.current);
+        totalTimerRef.current = null;
+      }
+      return;
+    }
+    
     const checkAndTick = () => {
       const allLocked = locked.length > 0 && locked.every(l => l);
       if (!allLocked) {
@@ -965,7 +974,7 @@ export default function StudyPage() {
         totalTimerRef.current = null;
       }
     };
-  }, [mode, words.length, locked]);
+  }, [mode, words.length, locked, spellingIndex]);
 
   /**
    * 使用 useRef 保存 lockSpellingWord 的最新引用，避免计时器因依赖变化而中断
@@ -1965,6 +1974,7 @@ export default function StudyPage() {
               // —— 全部做完：结果总结页面 ——
               (() => {
                 // ====== 派生数据：准确率 / 是否达标 / 检查时间 / 模式文案 ======
+                // 准确率 = 统计正确数 / 总词数（stats.correct 来自 results 里 true 的计数）
                 const accuracyVal =
                   words.length === 0 ? 0 : (stats.correct / words.length) * 100;
                 // 取整规则：小数部分 ≥0.8 进一位，否则舍去（例如 98.8%→99%，98.7%→98%）
@@ -1983,13 +1993,13 @@ export default function StudyPage() {
                   spellingSubMode === 'meaning-spelling' ? '释义拼写' : '单词拼写';
                 return (
               <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl">
-                {/* —— 顶部祝贺/鼓励横幅（按准确率 ≥90 切换） —— */}
+                {/* —— 顶部祝贺/鼓励横幅（按准确率 ≥90 切换：绿色=合格，深红=不合格） —— */}
                 <div
                   className={cn(
                     'relative px-6 py-4 text-center text-white',
                     passed
                       ? 'bg-[#234C3F]'
-                      : 'bg-[#234C3F]'
+                      : 'bg-[#8B3A2E]'
                   )}
                 >
                   <div className="mx-auto flex items-center justify-center gap-2">
@@ -2274,33 +2284,48 @@ export default function StudyPage() {
                 totalElapsedMs={totalElapsedMs}
                 formatTotalTime={formatTotalTime}
                 onSubmit={() => {
-                  // 提交时：把所有尚未锁定且没有答案的单词标记为错误（跳过/未作答）
-                  // 统计数据由 useEffect 从 results/wrongRecords 派生，不再用 setTimeout 延迟计算
-                  // 避免闭包中 results/wrongRecords 过期导致的统计不一致
+                  // 提交时：所有尚未锁定的单词统一判分（有答案按实际比对，无答案记为错）
+                  // 统计数据由 useEffect 从 results/wrongRecords 派生，React 18 自动批处理
                   for (let i = 0; i < words.length; i++) {
-                    if (!locked[i] && !answers[i].trim()) {
-                      setLocked((prev) => {
-                        const next = [...prev];
-                        next[i] = true;
-                        return next;
-                      });
-                      setResults((prev) => {
-                        const next = [...prev];
-                        next[i] = false;
-                        return next;
-                      });
-                      setWrongRecords((prev) => [
-                        ...prev,
-                        {
-                          word: words[i],
-                          userAnswer: '',
+                    if (locked[i]) continue;
+                    
+                    const cur = words[i];
+                    const userAns = normalizeSpelling(answers[i] || '');
+                    const rightAns = normalizeSpelling(cur.word);
+                    const usedChinese = !!chineseInputFlags[i];
+                    
+                    let correct: boolean;
+                    if (!answers[i].trim()) {
+                      // 空答案：直接判错
+                      correct = false;
+                    } else {
+                      // 有答案：按实际比对（中文输入法一律判错）
+                      correct = userAns === rightAns && !usedChinese;
+                    }
+                    
+                    setLocked((prev) => {
+                      const next = [...prev];
+                      next[i] = true;
+                      return next;
+                    });
+                    setResults((prev) => {
+                      const next = [...prev];
+                      next[i] = correct;
+                      return next;
+                    });
+                    
+                    if (!correct) {
+                      setWrongRecords((prev) => {
+                        if (prev.some(r => r.word.uid === cur.uid)) return prev;
+                        return [...prev, {
+                          word: cur,
+                          userAnswer: answers[i] || '',
                           isTimeout: false,
-                        },
-                      ]);
+                          isChinese: usedChinese,
+                        }];
+                      });
                     }
                   }
-                  // 直接触发结果页：上述状态更新会被 React 18 自动批处理，
-                  // useEffect 会在渲染后根据最新 results/wrongRecords 重新计算 stats
                   setSpellingIndex(words.length);
                 }}
               />
