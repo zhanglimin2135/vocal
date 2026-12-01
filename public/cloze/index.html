@@ -443,11 +443,11 @@ body{
     <div class="add-step" data-step="1">
       <div class="field-label"><span>原文内容</span><span class="muted"><span id="charCount">0</span> 字</span></div>
       <textarea class="textarea" id="sourceText" placeholder="在这里粘贴或输入一段英文原文…"></textarea>
-      <p class="hint">支持换行与标点。下一步可以逐个点击字母，也可以按住鼠标拖动连续选择；空格和标点会自动保留，只有字母能被挖空。</p>
+      <p class="hint">支持换行与标点。下一步可以逐个点击字母，也可以按住鼠标拖动连续选择；空格和标点会自动保留，只有字母能被挖空。<br />批量添加：每篇标题单独一行并以 # 开头（如 # Rainforests），标题下一行起为文章；可连续粘贴多篇，下一步会依次为每篇选择挖空字母。</p>
     </div>
 
     <div class="add-step" data-step="2" hidden>
-      <div class="field-label"><span>选择要改成填空的字母</span><span class="muted">点击切换选中 · 拖动可连续选择</span></div>
+      <div class="field-label"><span id="selLabel">选择要改成填空的字母</span><span class="muted">点击切换选中 · 拖动可连续选择</span></div>
       <div class="select-box"><div class="select-text" id="selectText"></div></div>
       <div class="sel-bar">
         <div id="selCount">已选择 <b>0</b> 个字母 · 将生成 <b>0</b> 条横线</div>
@@ -457,8 +457,10 @@ body{
     </div>
 
     <div class="add-step" data-step="3" hidden>
-      <div class="field-label"><span>题目名称（可选）</span><span class="muted">留空自动取原文开头</span></div>
-      <input class="input" id="exTitle" placeholder="给这道题起个名字" />
+      <div id="titleField">
+        <div class="field-label"><span>题目名称（可选）</span><span class="muted">留空自动取原文开头</span></div>
+        <input class="input" id="exTitle" placeholder="给这道题起个名字" />
+      </div>
       <div class="field-label" style="margin-top:16px"><span>所属分类</span><span class="muted">可在左侧导航栏新建与管理分类</span></div>
       <div class="cat-row">
         <select class="input" id="exCategory" aria-label="所属分类"></select>
@@ -469,9 +471,10 @@ body{
         <button class="btn primary sm" id="exCatConfirm" type="button">添加</button>
         <button class="btn ghost sm" id="exCatCancel" type="button">取消</button>
       </div>
-      <div class="field-label" style="margin-top:20px"><span>填空预览</span><span class="muted">共 <b id="draftCount">0</b> 个填空位 · <b id="draftWords">0</b> 个填空单词</span></div>
-      <div class="passage-box"><div class="passage" id="draftPreview"></div></div>
-      <p class="hint">被挖掉的字母就是标准答案；提交做题时按「填空单词」核对，一个单词全对才算对。</p>
+      <div id="previewLabel" class="field-label" style="margin-top:20px"><span>填空预览</span><span class="muted">共 <b id="draftCount">0</b> 个填空位 · <b id="draftWords">0</b> 个填空单词</span></div>
+      <div class="passage-box" id="previewBox"><div class="passage" id="draftPreview"></div></div>
+      <p class="hint" id="previewHint">被挖掉的字母就是标准答案；提交做题时按「填空单词」核对，一个单词全对才算对。</p>
+      <div id="batchSummary" hidden></div>
     </div>
   </div>
   <div class="modal-foot">
@@ -1282,6 +1285,8 @@ function deleteEx(id){
 
 /* ---------- 添加填空题 ---------- */
 var addStep=1, sourceText='', selected=new Set(), draftTokens=[];
+/* 批量添加：# 标题一行 + 文章若干行，按 # 拆成多篇后逐篇选字母 */
+var batchMode=false, batchList=[], batchIdx=0, batchDrafts=[];
 function setAddStep(n){
   addStep=n;
   $$('.add-step',addModal).forEach(function(el){el.hidden=(+el.dataset.step!==n)});
@@ -1314,13 +1319,63 @@ function renderSelectableText(t){
 }
 function openAdd(){
   sourceText=''; selected=new Set(); draftTokens=[];
+  batchMode=false; batchList=[]; batchIdx=0; batchDrafts=[];
   $('#sourceText').value=''; $('#exTitle').value=''; $('#charCount').textContent='0';
   $('#toStep2').disabled=true; $('#selectText').innerHTML='';
+  $('#selLabel').textContent='选择要改成填空的字母';
+  $('#convertBtn').textContent='改为填空位置';
+  $('#submitAdd').textContent='提交';
+  $('#titleField').hidden=false; $('#previewLabel').hidden=false;
+  $('#previewBox').hidden=false; $('#previewHint').hidden=false;
+  $('#batchSummary').hidden=true; $('#batchSummary').innerHTML='';
   refreshCatSelects(); $('#exCategory').value='';
   $('#exCatNew').hidden=true; $('#exCatName').value='';
   setAddStep(1);
   showModal(addModal);
   setTimeout(function(){$('#sourceText').focus()},60);
+}
+/* 解析批量文本：# 开头为标题，直到下一个 # 之前都是这篇的文章 */
+function parseBatchEntries(text){
+  var lines=String(text).split(/\r?\n/),entries=[],cur=null;
+  lines.forEach(function(raw){
+    var m=raw.match(/^\s*#\s*(.*)$/);
+    if(m){
+      if(cur) entries.push(cur);
+      cur={title:(m[1]||'').trim(),lines:[]};
+    }else if(cur){
+      cur.lines.push(raw);
+    }
+  });
+  if(cur) entries.push(cur);
+  return entries.map(function(e){
+    var body=e.lines.join('\n').replace(/^\s+|\s+$/g,'');
+    return {title:e.title||defaultTitle(body),body:body};
+  }).filter(function(e){return !!e.body;});
+}
+/* 载入第 i 篇进入「选择字母」步骤 */
+function loadBatchEntry(i){
+  batchIdx=i;
+  sourceText=batchList[i].body;
+  selected=new Set(); draftTokens=[];
+  $('#selectText').innerHTML=renderSelectableText(sourceText);
+  $('#selLabel').textContent='第 '+(i+1)+' / '+batchList.length+' 篇「'+batchList[i].title+'」· 选择要挖空的字母';
+  $('#convertBtn').textContent=(i===batchList.length-1)?'完成选择，预览提交':'记录本篇，继续下一篇';
+  setAddStep(2);
+}
+/* 批量最后一步：列出即将生成的题目 */
+function renderBatchSummary(){
+  $('#titleField').hidden=true;
+  $('#previewLabel').hidden=true; $('#previewBox').hidden=true; $('#previewHint').hidden=true;
+  var rows=batchDrafts.map(function(d,i){
+    var groups=buildGroups({tokens:d.tokens}).groups.length;
+    return '<div class="sort-row"><span class="sort-cur">'+String(i+1).padStart(2,'0')+'</span>'+
+      '<span class="sort-name">'+esc(d.title)+'</span>'+
+      '<span class="sort-unit">'+d.tokens.filter(function(t){return t.t==='blank'}).length+' 个填空位 · '+groups+' 个单词</span></div>';
+  }).join('');
+  $('#batchSummary').innerHTML='<div class="field-label" style="margin-top:20px"><span>即将生成 '+batchDrafts.length+' 道填空题</span><span class="muted">确认后一次性提交</span></div>'+
+    '<div class="sort-list">'+rows+'</div>';
+  $('#batchSummary').hidden=false;
+  $('#submitAdd').textContent='提交 '+batchDrafts.length+' 篇';
 }
 $('#addBtn').addEventListener('click',function(){requireAdmin(openAdd)});
 $('#sourceText').addEventListener('input',function(e){
@@ -1334,6 +1389,14 @@ $('#sourceText').addEventListener('keydown',function(e){
 $('#toStep2').addEventListener('click',function(){
   sourceText=$('#sourceText').value;
   if(!sourceText.trim()){toast('请先输入原文');return;}
+  var parsed=parseBatchEntries(sourceText);
+  if(parsed.length){
+    /* 批量模式：按 # 拆成多篇，逐篇选择挖空字母 */
+    batchMode=true; batchList=parsed; batchIdx=0; batchDrafts=[];
+    loadBatchEntry(0);
+    return;
+  }
+  batchMode=false;
   selected=new Set();
   $('#selectText').innerHTML=renderSelectableText(sourceText);
   setAddStep(2);
@@ -1367,6 +1430,19 @@ $('#clearSel').addEventListener('click',function(){
 $('#convertBtn').addEventListener('click',function(){
   if(!selected.size) return;
   draftTokens=buildTokens(sourceText,selected);
+  if(batchMode){
+    batchDrafts.push({title:batchList[batchIdx].title||defaultTitle(sourceText),tokens:draftTokens});
+    if(batchIdx<batchList.length-1){
+      var done=batchDrafts.length;
+      loadBatchEntry(batchIdx+1);
+      toast('第 '+done+' 篇已记录，继续选择下一篇');
+      return;
+    }
+    renderBatchSummary();
+    setAddStep(3);
+    $('#addFootHint').textContent='确认无误后一次性提交 '+batchDrafts.length+' 篇';
+    return;
+  }
   var draft={tokens:draftTokens};
   $('#draftCount').textContent=selected.size;
   $('#draftWords').textContent=buildGroups(draft).groups.length;
@@ -1374,9 +1450,32 @@ $('#convertBtn').addEventListener('click',function(){
   $('#exTitle').value=defaultTitle(sourceText);
   setAddStep(3);
 });
-$('#backToStep1').addEventListener('click',function(){setAddStep(1)});
-$('#backToStep2').addEventListener('click',function(){setAddStep(2)});
+$('#backToStep1').addEventListener('click',function(){
+  batchMode=false; batchList=[]; batchIdx=0; batchDrafts=[];
+  $('#selLabel').textContent='选择要改成填空的字母';
+  $('#convertBtn').textContent='改为填空位置';
+  setAddStep(1);
+});
+$('#backToStep2').addEventListener('click',function(){
+  if(batchMode){
+    /* 回到上一篇重新选择 */
+    if(batchDrafts.length) batchDrafts.pop();
+    loadBatchEntry(batchList.length-1);
+    return;
+  }
+  setAddStep(2);
+});
 $('#submitAdd').addEventListener('click',function(){
+  if(batchMode){
+    if(!batchDrafts.length) return;
+    var catId=$('#exCategory').value||'';
+    batchDrafts.forEach(function(d){
+      state.exercises.push({id:uid(),title:d.title,createdAt:Date.now(),tokens:d.tokens,attempts:[],demo:false,starred:false,catId:catId});
+    });
+    var count=batchDrafts.length;
+    save(); closeModal(); renderDirectory(); toast('已添加 '+count+' 道填空题');
+    return;
+  }
   if(!draftTokens.some(function(t){return t.t==='blank'})) return;
   var title=($('#exTitle').value||'').trim()||defaultTitle(sourceText);
   /* 按添加时间顺序追加到末尾，新文章排在目录后面 */
