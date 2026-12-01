@@ -653,14 +653,14 @@ function numHtml(num,wrong,correct){return '<span class="num-badge'+(wrong?' wro
 /* mode: preview / do / result / review */
 function groupHtml(g,mode,opts){
   var inner='';
-  if(mode==='review'){
+  if(mode==='review'&&!opts.given){
     inner='<span class="slot-answer">'+esc(g.answer)+'</span>';
   }else{
     g.answers.forEach(function(a,k){
       var idx=g.start+k;
       if(mode==='preview') inner+='<span class="slot preview-slot">&nbsp;</span>';
       else if(mode==='do') inner+='<span class="slot-wrap"><input class="slot-input" type="text" maxlength="1" lang="en" inputmode="text" pattern="[A-Za-z]" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-idx="'+idx+'" aria-label="第 '+(idx+1)+' 个填空位，仅可输入英文字母"></span>';
-      else if(mode==='result') inner+='<span class="slot filled-slot '+(g.correct?'ok-slot':'bad-slot')+'">'+esc(opts.given&&opts.given[idx]?opts.given[idx]:'')+'</span>';
+      else inner+='<span class="slot filled-slot '+(g.correct?'ok-slot':'bad-slot')+'">'+esc(opts.given&&opts.given[idx]?opts.given[idx]:'')+'</span>';
     });
   }
   return '<span class="blank-group">'+inner+'</span>';
@@ -668,7 +668,8 @@ function groupHtml(g,mode,opts){
 function renderPassage(ex,mode,opts){
   opts=opts||{};
   var built=buildGroups(ex);
-  if(mode==='result'&&opts.groupResults) built.groups.forEach(function(g,i){g.correct=opts.groupResults[i]});
+  if((mode==='result'||mode==='review')&&opts.groupResults) built.groups.forEach(function(g,i){g.correct=opts.groupResults[i]});
+  var graded=(mode==='result'||mode==='review')&&!!opts.groupResults;
   var showNum=(mode==='result'||mode==='review');
   /* 把相邻文本里的单词前缀 / 后缀切出来，与横线一起绑成不可换行的整体 */
   var items=built.parts.map(function(p){
@@ -688,7 +689,7 @@ function renderPassage(ex,mode,opts){
   items.forEach(function(it){
     if(it.kind==='text'){html+=esc(it.v);return;}
     var g=it.g,inner='';
-    if(showNum) inner+=numHtml(g.num,mode==='result'&&!g.correct,mode==='result'&&!!g.correct);
+    if(showNum) inner+=numHtml(g.num,graded&&!g.correct,graded&&!!g.correct);
     inner+=esc(it.pre)+groupHtml(g,mode,opts)+esc(it.suf);
     html+='<span class="word-unit">'+inner+'</span>';
   });
@@ -1798,11 +1799,16 @@ function openReview(id){
   reviewId=id;
   $('#reviewTitle').textContent=ex.title;
   var recs=ex.attempts.slice().reverse();
+  var last=ex.attempts[ex.attempts.length-1];
+  var hasGiven=!!(last&&last.given&&last.given.length);
+  var labelHtml=hasGiven
+    ? '<div class="section-label"><span>最近一次做题</span><span class="muted">绿色为最近一次答对、红色为答错，显示当时填写的内容</span></div>'
+    : '<div class="section-label"><span>正确答案</span><span class="muted">绿色为横线处应填内容，圆圈为填空单词序号</span></div>';
   var recHtml=recs.length?recs.map(function(a,i){return recordHtml(a,recs.length-i)}).join('')
     :'<div class="empty-small">还没有做题记录，先去「做题」完成一次吧。</div>';
   $('#reviewBody').innerHTML='<div class="review-section">'+
-      '<div class="section-label"><span>正确答案</span><span class="muted">绿色为横线处应填内容，圆圈为填空单词序号</span></div>'+
-      '<div class="passage-box"><div class="passage">'+renderPassage(ex,'review')+'</div></div>'+
+      labelHtml+
+      '<div class="passage-box"><div class="passage">'+renderPassage(ex,'review',hasGiven?{given:last.given,groupResults:last.groupResults}:{})+'</div></div>'+
     '</div><div class="review-section">'+
       '<div class="section-label"><span>做题记录</span><span class="muted">共 '+recs.length+' 次 · 按单词核对</span></div>'+recHtml+
     '</div>';
