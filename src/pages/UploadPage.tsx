@@ -256,47 +256,47 @@ export default function UploadPage() {
   // Render：页面主体渲染部分
   // ============================================
   return (
-    <div className="min-h-screen bg-[#F7F8FA]">
+    <div className="min-h-screen bg-[#FAF8F2]">
       <div className="mx-auto flex max-w-[1440px] min-h-screen">
 
         {/* ======== 左侧侧边栏 ======== */}
-        <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col bg-[#FAFBFD] border-r border-[#ECEEF2]">
-          {/* Logo 图片 - 变小居中，下移到与单词板块上下居中 */}
-          <div className="flex items-center justify-center pt-2 pb-0">
+        <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col bg-[#FAF8F2] border-r border-[#EDE8DC]">
+          {/* Logo - 与右侧 Hello 大标题顶部平行 */}
+          <div className="flex items-center justify-center pt-16 pb-6">
             <img src="/logo.png" alt="尚远国际" className="w-[140px]" />
           </div>
 
           {/* 模块列表 */}
-          <nav className="mt-12 flex flex-col gap-1 px-4">
+          <nav className="flex flex-col gap-1 px-4">
             {/* 单词板块 - 当前页高亮 */}
-            <button className="group flex items-center gap-3 rounded-xl bg-[#4F6EF7] px-4 py-3 text-left shadow-sm transition">
+            <button className="group flex items-center gap-3 rounded-xl bg-[#234C3F] px-4 py-3 text-left shadow-sm transition">
               <LayoutGrid className="h-[18px] w-[18px] text-white" />
               <span className="text-[15px] font-semibold tracking-wide text-white">单词板块</span>
             </button>
             <button
               onClick={() => navigate('/listening')}
-              className="group flex items-center gap-3 rounded-xl px-4 py-3 text-left text-[#5A6377] hover:bg-[#EEF0F5] hover:text-[#2D3748] transition"
+              className="group flex items-center gap-3 rounded-xl px-4 py-3 text-left text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F] transition"
             >
               <Volume2 className="h-[18px] w-[18px]" />
               <span className="text-[15px] tracking-wide">听力精听</span>
             </button>
             <button
               onClick={() => navigate('/cloze')}
-              className="group flex items-center gap-3 rounded-xl px-4 py-3 text-left text-[#5A6377] hover:bg-[#EEF0F5] hover:text-[#2D3748] transition"
+              className="group flex items-center gap-3 rounded-xl px-4 py-3 text-left text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F] transition"
             >
               <PenLine className="h-[18px] w-[18px]" />
               <span className="text-[15px] tracking-wide">阅读填空</span>
             </button>
             <button
               onClick={() => window.location.href = '/background-handbook.html'}
-              className="group flex items-center gap-3 rounded-xl px-4 py-3 text-left text-[#5A6377] hover:bg-[#EEF0F5] hover:text-[#2D3748] transition"
+              className="group flex items-center gap-3 rounded-xl px-4 py-3 text-left text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F] transition"
             >
               <Globe2 className="h-[18px] w-[18px]" />
               <span className="text-[15px] tracking-wide">背景知识</span>
             </button>
             <button
               onClick={() => window.location.href = '/reading-shelf.html'}
-              className="group flex items-center gap-3 rounded-xl px-4 py-3 text-left text-[#5A6377] hover:bg-[#EEF0F5] hover:text-[#2D3748] transition"
+              className="group flex items-center gap-3 rounded-xl px-4 py-3 text-left text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F] transition"
             >
               <BookMarked className="h-[18px] w-[18px]" />
               <span className="text-[15px] tracking-wide">阅读推荐</span>
@@ -305,115 +305,113 @@ export default function UploadPage() {
         </aside>
 
         {/* ======== 主内容区 ======== */}
-        <main className="min-w-0 flex-1 px-12 pt-16 pb-16">
+        <main className="min-w-0 flex-1 px-14 pt-16 pb-16">
 
           {/* ======== Welcome 欢迎区 ======== */}
-          <div className="mb-12 pt-4">
-            <h1 className="font-bold text-[40px] leading-none text-[#1A202C]" style={{ fontFamily: '"Times New Roman", Georgia, serif' }}>
+          <div className="mb-14">
+            <h1 className="font-bold text-[40px] leading-none text-[#234C3F]" style={{ fontFamily: '"Times New Roman", Georgia, serif' }}>
               Hello! Everyone
             </h1>
-            <p className="mt-3 text-[14px] text-[#8B95A7] tracking-wide">
+            <p className="mt-3 text-[14px] text-[#8A968E] tracking-wide">
               盛年不重来，一日难再晨。及时当勉励，岁月不待人。
             </p>
           </div>
 
-          {/* ======== 固定词表：彩色横排卡片 ======== */}
+          {/* ======== 固定词表 ======== */}
           <section className="mb-16">
             <div className="mb-6 flex items-baseline gap-3">
-              <h3 className="text-[16px] font-semibold text-[#1A202C]">固定词表</h3>
-              <span className="text-[12px] text-[#A0A8B8]">单词为背诵、检查时选择对应模式即可</span>
+              <h3 className="text-[16px] font-semibold text-[#234C3F]">固定词表</h3>
+              <span className="text-[12px] text-[#9AA59E]">单词为背诵、检查时选择对应模式即可</span>
             </div>
 
-            {/* 前 4 个等宽等距 + 第 5 个更宽且与第 4 个间距更大 */}
             <div className="flex gap-4 items-stretch">
-              {/* 初中词汇 —— 蓝色 */}
+              {/* 初中 —— 墨绿 */}
               <div
                 onClick={() => { void openBuiltInBook('built-in-junior'); }}
-                className="group flex-1 cursor-pointer overflow-hidden rounded-2xl bg-gradient-to-br from-[#7B8EEA] to-[#6B7FE5] px-5 py-6 shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+                className="group flex-1 cursor-pointer overflow-hidden rounded-2xl bg-[#234C3F] px-5 py-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div className="text-[22px] font-bold text-white leading-none tracking-[0.2em]">初中</div>
-                <div className="mt-2 text-[13px] text-white/85 tracking-[0.1em]">词汇</div>
-                <div className="mt-6 text-[11px] text-white/70 tracking-wide">
+                <div className="mt-2 text-[13px] text-white/80 tracking-[0.1em]">词汇</div>
+                <div className="mt-6 text-[11px] text-white/60 tracking-wide">
                   {juniorBook ? `${juniorBook.sheets.length}单元${juniorBook.sheets.reduce((s, sh) => s + sh.wordCount, 0)}词` : '加载中…'}
                 </div>
               </div>
 
-              {/* 高中词汇 —— 白色 */}
+              {/* 高中 —— 白底鼠尾草边框 */}
               <div
                 onClick={() => { void openBuiltInBook('built-in-senior'); }}
-                className="group flex-1 cursor-pointer overflow-hidden rounded-2xl border border-[#E8EAEE] bg-white px-5 py-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D0D4DC] hover:shadow-md"
+                className="group flex-1 cursor-pointer overflow-hidden rounded-2xl border border-[#D5E0D0] bg-white px-5 py-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B8C9B0] hover:shadow-md"
               >
-                <div className="text-[22px] font-bold text-[#1A202C] leading-none tracking-[0.2em]">高中</div>
-                <div className="mt-2 text-[13px] text-[#5A6377] tracking-[0.1em]">词汇</div>
-                <div className="mt-6 text-[11px] text-[#A0A8B8] tracking-wide">
+                <div className="text-[22px] font-bold text-[#234C3F] leading-none tracking-[0.2em]">高中</div>
+                <div className="mt-2 text-[13px] text-[#5A6B60] tracking-[0.1em]">词汇</div>
+                <div className="mt-6 text-[11px] text-[#9AA59E] tracking-wide">
                   {seniorBook ? `${seniorBook.sheets.length}单元${seniorBook.sheets.reduce((s, sh) => s + sh.wordCount, 0)}词` : '加载中…'}
                 </div>
               </div>
 
-              {/* 四级词汇 —— 白色 */}
+              {/* 四级 —— 白底鼠尾草边框 */}
               <div
                 onClick={() => { void openBuiltInBook('built-in-cet4'); }}
-                className="group flex-1 cursor-pointer overflow-hidden rounded-2xl border border-[#E8EAEE] bg-white px-5 py-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D0D4DC] hover:shadow-md"
+                className="group flex-1 cursor-pointer overflow-hidden rounded-2xl border border-[#D5E0D0] bg-white px-5 py-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B8C9B0] hover:shadow-md"
               >
-                <div className="text-[22px] font-bold text-[#1A202C] leading-none tracking-[0.2em]">四级</div>
-                <div className="mt-2 text-[13px] text-[#5A6377] tracking-[0.1em]">词汇</div>
-                <div className="mt-6 text-[11px] text-[#A0A8B8] tracking-wide">
+                <div className="text-[22px] font-bold text-[#234C3F] leading-none tracking-[0.2em]">四级</div>
+                <div className="mt-2 text-[13px] text-[#5A6B60] tracking-[0.1em]">词汇</div>
+                <div className="mt-6 text-[11px] text-[#9AA59E] tracking-wide">
                   {builtInBooks[0] ? `${builtInBooks[0].sheets.length}单元${builtInBooks[0].sheets.reduce((s, sh) => s + sh.wordCount, 0)}词` : '加载中…'}
                 </div>
               </div>
 
-              {/* 托福词汇 —— 粉色 */}
+              {/* 托福 —— 鼠尾草绿 */}
               <div
                 onClick={() => { void openBuiltInBook('built-in-toefl'); }}
-                className="group flex-1 cursor-pointer overflow-hidden rounded-2xl bg-gradient-to-br from-[#F4A3A3] to-[#EB8A8A] px-5 py-6 shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+                className="group flex-1 cursor-pointer overflow-hidden rounded-2xl bg-[#C7D5C0] px-5 py-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
               >
-                <div className="text-[22px] font-bold text-white leading-none tracking-[0.2em]">托福</div>
-                <div className="mt-2 text-[13px] text-white/85 tracking-[0.1em]">词汇</div>
-                <div className="mt-6 text-[11px] text-white/70 tracking-wide">
+                <div className="text-[22px] font-bold text-[#234C3F] leading-none tracking-[0.2em]">托福</div>
+                <div className="mt-2 text-[13px] text-[#3D5A4C] tracking-[0.1em]">词汇</div>
+                <div className="mt-6 text-[11px] text-[#5A6B60] tracking-wide">
                   {toeflBook ? `${toeflBook.sheets.length}单元${toeflBook.sheets.reduce((s, sh) => s + sh.wordCount, 0)}词` : '加载中…'}
                 </div>
               </div>
 
-              {/* 自己整理词汇 —— 黄色宽卡 + 更大间距 */}
+              {/* 自己整理 —— 米色宽卡 */}
               <div className="w-6" />
               <div
                 onClick={() => { navigate('/collection'); }}
-                className="group flex-[1.4] cursor-pointer overflow-hidden rounded-2xl bg-gradient-to-br from-[#F5C843] to-[#EDB93A] px-5 py-6 shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+                className="group flex-[1.4] cursor-pointer overflow-hidden rounded-2xl bg-[#E8E4D8] px-5 py-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
               >
-                <div className="text-[22px] font-bold text-[#1A202C] leading-none tracking-[0.15em]">自己整理</div>
-                <div className="mt-2 text-[13px] text-[#2D3748] tracking-[0.1em]">词汇</div>
-                <div className="mt-6 text-[11px] text-[#1A202C]/60 tracking-wide">自己的生词表</div>
+                <div className="text-[22px] font-bold text-[#234C3F] leading-none tracking-[0.15em]">自己整理</div>
+                <div className="mt-2 text-[13px] text-[#5A6B60] tracking-[0.1em]">词汇</div>
+                <div className="mt-6 text-[11px] text-[#7A8680] tracking-wide">自己的生词表</div>
               </div>
             </div>
           </section>
 
           {/* ======== 自由上传词表 ======== */}
           <section>
-            {/* 列表标题栏：左侧标题 + 右侧搜索/添加按钮 */}
             <div className="mb-5 flex items-center justify-between gap-4 flex-wrap">
               <div>
-                <h3 className="text-[16px] font-semibold text-[#1A202C]">自由上传词表</h3>
-                <p className="mt-1 text-[12px] text-[#A0A8B8]">
+                <h3 className="text-[16px] font-semibold text-[#234C3F]">自由上传词表</h3>
+                <p className="mt-1 text-[12px] text-[#9AA59E]">
                   共 {vocabularyBooks.length} 个词表，点击卡片进入选择 Sheet 与学习模式
                 </p>
               </div>
               <div className="flex items-center gap-3">
                 {/* 搜索框 */}
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A0A8B8]" />
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9AA59E]" />
                   <input
                     type="text"
                     value={bookSearch}
                     onChange={(e) => setBookSearch(e.target.value)}
                     placeholder="搜索上传词表"
-                    className="h-10 w-52 rounded-full border border-[#E0E4EC] bg-white pl-10 pr-4 text-[13px] text-[#2D3748] placeholder:text-[#A0A8B8] outline-none transition focus:border-[#4F6EF7] focus:ring-2 focus:ring-indigo-100"
+                    className="h-10 w-52 rounded-full border border-[#D5D0C4] bg-white pl-10 pr-4 text-[13px] text-[#3D4A44] placeholder:text-[#9AA59E] outline-none transition focus:border-[#234C3F] focus:ring-2 focus:ring-[#C7D5C0]/50"
                   />
                 </div>
                 {/* 添加词表按钮 */}
                 <button
                   type="button"
                   onClick={() => inputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#4F6EF7] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#3B5BDB]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#234C3F] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#1B3D32]"
                 >
                   <Plus className="h-4 w-4" />
                   添加词表
@@ -421,13 +419,13 @@ export default function UploadPage() {
               </div>
             </div>
 
-            {/* 上传状态提示条（loading/success/error） */}
+            {/* 上传状态提示条 */}
             {(status !== 'idle') && (
               <div className={cn(
                 'mb-5 flex items-center gap-2 rounded-xl px-5 py-3 text-[13px] font-medium',
-                status === 'loading' && 'bg-blue-50 text-blue-600',
-                status === 'success' && 'bg-emerald-50 text-emerald-600',
-                status === 'error' && 'bg-red-50 text-red-600',
+                status === 'loading' && 'bg-[#E0E8DF] text-[#234C3F]',
+                status === 'success' && 'bg-[#E0E8DF] text-[#234C3F]',
+                status === 'error' && 'bg-[#FBE8E4] text-[#8B3A2E]',
               )}>
                 {status === 'loading' && <Loader2 className="h-4 w-4 animate-spin" />}
                 {status === 'success' && <CheckCircle2 className="h-4 w-4" />}
@@ -438,7 +436,6 @@ export default function UploadPage() {
               </div>
             )}
 
-            {/* 隐藏的原生文件选择 input */}
             <input
               ref={inputRef}
               type="file"
@@ -447,7 +444,6 @@ export default function UploadPage() {
               onChange={onFileInputChange}
             />
 
-            {/* 空状态：词表数量为 0 时显示提示 */}
             {vocabularyBooks.length === 0 ? (
               <div
                 onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
@@ -457,41 +453,39 @@ export default function UploadPage() {
                 className={cn(
                   'cursor-pointer rounded-2xl border-2 border-dashed px-8 py-14 text-center transition-all',
                   dragActive
-                    ? 'border-[#4F6EF7] bg-indigo-50/40'
-                    : 'border-[#E0E4EC] bg-white hover:border-[#4F6EF7]/50',
+                    ? 'border-[#234C3F] bg-[#EDE8DC]'
+                    : 'border-[#D5D0C4] bg-white hover:border-[#234C3F]/50',
                 )}
               >
-                <CloudUpload className="mx-auto mb-3 h-10 w-10 text-[#C8CCD4]" />
-                <p className="text-[14px] text-[#5A6377]">点击或拖拽 Excel 文件到此处添加词表</p>
-                <p className="mt-1.5 text-[12px] text-[#A0A8B8]">支持 .xlsx / .xls 格式</p>
+                <CloudUpload className="mx-auto mb-3 h-10 w-10 text-[#C4C0B4]" />
+                <p className="text-[14px] text-[#5A6B60]">点击或拖拽 Excel 文件到此处添加词表</p>
+                <p className="mt-1.5 text-[12px] text-[#9AA59E]">支持 .xlsx / .xls 格式</p>
               </div>
             ) : filteredBooks.length === 0 ? (
-              <div className="rounded-2xl border border-[#ECEEF2] bg-white px-8 py-12 text-center">
-                <FileSpreadsheet className="mx-auto mb-3 h-10 w-10 text-[#C8CCD4]" />
-                <p className="text-[14px] text-[#A0A8B8]">没有找到匹配的词表</p>
+              <div className="rounded-2xl border border-[#EDE8DC] bg-white px-8 py-12 text-center">
+                <FileSpreadsheet className="mx-auto mb-3 h-10 w-10 text-[#C4C0B4]" />
+                <p className="text-[14px] text-[#9AA59E]">没有找到匹配的词表</p>
               </div>
             ) : (
-              // 词表列表：区分度更强的卡片
               <div className="space-y-3">
                 {filteredBooks.map((book) => {
                   const totalWords = book.sheets.reduce((s, sh) => s + sh.wordCount, 0);
                   return (
                     <div
                       key={book.id}
-                      className="group relative flex items-center gap-5 rounded-2xl border border-[#ECEEF2] bg-white px-6 py-4 shadow-[0_1px_2px_rgba(26,32,44,0.04)] transition-all hover:border-[#D0D4DC] hover:shadow-[0_4px_16px_rgba(26,32,44,0.06)]"
+                      className="group relative flex items-center gap-5 rounded-2xl border border-[#EDE8DC] bg-white px-6 py-4 transition-all hover:border-[#D5D0C4] hover:shadow-[0_4px_16px_rgba(35,76,63,0.06)]"
                     >
                       {/* 左侧图标 */}
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F1F3F7]">
-                        <FileSpreadsheet className="h-[22px] w-[22px] text-[#4F6EF7]" />
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F0EDE4]">
+                        <FileSpreadsheet className="h-[22px] w-[22px] text-[#234C3F]" />
                       </div>
-                      {/* 中间信息 */}
                       <div className="min-w-0 flex-1">
-                        <h4 className="truncate text-[14px] font-semibold text-[#1A202C]">{book.fileName}</h4>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] text-[#8B95A7]">
+                        <h4 className="truncate text-[14px] font-semibold text-[#234C3F]">{book.fileName}</h4>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] text-[#8A968E]">
                           <span>{book.sheets.length} 个单元</span>
-                          <span className="text-[#D0D4DC]">·</span>
+                          <span className="text-[#D5D0C4]">·</span>
                           <span>{totalWords} 个单词</span>
-                          <span className="text-[#D0D4DC]">·</span>
+                          <span className="text-[#D5D0C4]">·</span>
                           <span>上传于 {formatDate(book.uploadedAt)}</span>
                         </div>
                       </div>
@@ -501,14 +495,14 @@ export default function UploadPage() {
                           e.stopPropagation();
                           removeVocabularyBook(book.id);
                         }}
-                        className="shrink-0 rounded-full p-2 text-[#C8CCD4] opacity-0 transition-all hover:bg-red-50 hover:text-red-500 group-hover:opacity-100"
+                        className="shrink-0 rounded-full p-2 text-[#C4C0B4] opacity-0 transition-all hover:bg-red-50 hover:text-red-500 group-hover:opacity-100"
                         title="删除词表"
                       >
                         <Trash2 className="h-[18px] w-[18px]" />
                       </button>
                       <button
                         onClick={() => goSelect(book.id)}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#4F6EF7] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#3B5BDB]"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#234C3F] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#1B3D32]"
                       >
                         进入选择
                         <ChevronRight className="h-4 w-4" />
