@@ -261,13 +261,13 @@ export default function UploadPage() {
 
         {/* ======== 左侧侧边栏 ======== */}
         <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col bg-[#FAFBFD] border-r border-[#ECEEF2]">
-          {/* Logo 图片 - 变小居中 */}
-          <div className="flex items-center justify-center pt-8 pb-4">
+          {/* Logo 图片 - 变小居中，下移到与单词板块上下居中 */}
+          <div className="flex items-center justify-center pt-2 pb-0">
             <img src="/logo.png" alt="尚远国际" className="w-[140px]" />
           </div>
 
-          {/* 模块列表 - 下移，第一个与固定词表标题平行 */}
-          <nav className="mt-16 flex flex-col gap-1 px-4">
+          {/* 模块列表 */}
+          <nav className="mt-12 flex flex-col gap-1 px-4">
             {/* 单词板块 - 当前页高亮 */}
             <button className="group flex items-center gap-3 rounded-xl bg-[#4F6EF7] px-4 py-3 text-left shadow-sm transition">
               <LayoutGrid className="h-[18px] w-[18px] text-white" />
@@ -331,9 +331,9 @@ export default function UploadPage() {
                 onClick={() => { void openBuiltInBook('built-in-junior'); }}
                 className="group flex-1 cursor-pointer overflow-hidden rounded-2xl bg-gradient-to-br from-[#7B8EEA] to-[#6B7FE5] px-5 py-6 shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
               >
-                <div className="text-[22px] font-bold text-white leading-none">初中</div>
-                <div className="mt-1 text-[15px] text-white/85">词汇</div>
-                <div className="mt-5 text-[11px] text-white/70">
+                <div className="text-[22px] font-bold text-white leading-none tracking-[0.2em]">初中</div>
+                <div className="mt-2 text-[13px] text-white/85 tracking-[0.1em]">词汇</div>
+                <div className="mt-6 text-[11px] text-white/70 tracking-wide">
                   {juniorBook ? `${juniorBook.sheets.length}单元${juniorBook.sheets.reduce((s, sh) => s + sh.wordCount, 0)}词` : '加载中…'}
                 </div>
               </div>
@@ -343,9 +343,9 @@ export default function UploadPage() {
                 onClick={() => { void openBuiltInBook('built-in-senior'); }}
                 className="group flex-1 cursor-pointer overflow-hidden rounded-2xl border border-[#E8EAEE] bg-white px-5 py-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D0D4DC] hover:shadow-md"
               >
-                <div className="text-[22px] font-bold text-[#1A202C] leading-none">高中</div>
-                <div className="mt-1 text-[15px] text-[#5A6377]">词汇</div>
-                <div className="mt-5 text-[11px] text-[#A0A8B8]">
+                <div className="text-[22px] font-bold text-[#1A202C] leading-none tracking-[0.2em]">高中</div>
+                <div className="mt-2 text-[13px] text-[#5A6377] tracking-[0.1em]">词汇</div>
+                <div className="mt-6 text-[11px] text-[#A0A8B8] tracking-wide">
                   {seniorBook ? `${seniorBook.sheets.length}单元${seniorBook.sheets.reduce((s, sh) => s + sh.wordCount, 0)}词` : '加载中…'}
                 </div>
               </div>
@@ -355,9 +355,9 @@ export default function UploadPage() {
                 onClick={() => { void openBuiltInBook('built-in-cet4'); }}
                 className="group flex-1 cursor-pointer overflow-hidden rounded-2xl border border-[#E8EAEE] bg-white px-5 py-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D0D4DC] hover:shadow-md"
               >
-                <div className="text-[22px] font-bold text-[#1A202C] leading-none">四级</div>
-                <div className="mt-1 text-[15px] text-[#5A6377]">词汇</div>
-                <div className="mt-5 text-[11px] text-[#A0A8B8]">
+                <div className="text-[22px] font-bold text-[#1A202C] leading-none tracking-[0.2em]">四级</div>
+                <div className="mt-2 text-[13px] text-[#5A6377] tracking-[0.1em]">词汇</div>
+                <div className="mt-6 text-[11px] text-[#A0A8B8] tracking-wide">
                   {builtInBooks[0] ? `${builtInBooks[0].sheets.length}单元${builtInBooks[0].sheets.reduce((s, sh) => s + sh.wordCount, 0)}词` : '加载中…'}
                 </div>
               </div>
@@ -367,9 +367,9 @@ export default function UploadPage() {
                 onClick={() => { void openBuiltInBook('built-in-toefl'); }}
                 className="group flex-1 cursor-pointer overflow-hidden rounded-2xl bg-gradient-to-br from-[#F4A3A3] to-[#EB8A8A] px-5 py-6 shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
               >
-                <div className="text-[22px] font-bold text-white leading-none">托福</div>
-                <div className="mt-1 text-[15px] text-white/85">词汇</div>
-                <div className="mt-5 text-[11px] text-white/70">
+                <div className="text-[22px] font-bold text-white leading-none tracking-[0.2em]">托福</div>
+                <div className="mt-2 text-[13px] text-white/85 tracking-[0.1em]">词汇</div>
+                <div className="mt-6 text-[11px] text-white/70 tracking-wide">
                   {toeflBook ? `${toeflBook.sheets.length}单元${toeflBook.sheets.reduce((s, sh) => s + sh.wordCount, 0)}词` : '加载中…'}
                 </div>
               </div>
@@ -380,9 +380,9 @@ export default function UploadPage() {
                 onClick={() => { navigate('/collection'); }}
                 className="group flex-[1.4] cursor-pointer overflow-hidden rounded-2xl bg-gradient-to-br from-[#F5C843] to-[#EDB93A] px-5 py-6 shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
               >
-                <div className="text-[22px] font-bold text-[#1A202C] leading-none">自己整理</div>
-                <div className="mt-1 text-[15px] text-[#2D3748]">词汇</div>
-                <div className="mt-5 text-[11px] text-[#1A202C]/60">自己的生词表</div>
+                <div className="text-[22px] font-bold text-[#1A202C] leading-none tracking-[0.15em]">自己整理</div>
+                <div className="mt-2 text-[13px] text-[#2D3748] tracking-[0.1em]">词汇</div>
+                <div className="mt-6 text-[11px] text-[#1A202C]/60 tracking-wide">自己的生词表</div>
               </div>
             </div>
           </section>
