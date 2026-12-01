@@ -260,14 +260,14 @@ export default function UploadPage() {
       <div className="mx-auto flex max-w-[1440px] min-h-screen">
 
         {/* ======== 左侧侧边栏 ======== */}
-        <aside className="sticky top-0 flex h-screen w-[260px] shrink-0 flex-col bg-[#FAFBFD] border-r border-[#ECEEF2]">
-          {/* Logo 图片 */}
-          <div className="px-6 pt-8 pb-6">
-            <img src="/logo.png" alt="尚远国际" className="w-full max-w-[180px]" />
+        <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col bg-[#FAFBFD] border-r border-[#ECEEF2]">
+          {/* Logo 图片 - 变小居中 */}
+          <div className="flex items-center justify-center pt-8 pb-4">
+            <img src="/logo.png" alt="尚远国际" className="w-[140px]" />
           </div>
 
-          {/* 模块列表 - 整体下移 */}
-          <nav className="mt-8 flex flex-col gap-1 px-4">
+          {/* 模块列表 - 下移，第一个与固定词表标题平行 */}
+          <nav className="mt-16 flex flex-col gap-1 px-4">
             {/* 单词板块 - 当前页高亮 */}
             <button className="group flex items-center gap-3 rounded-xl bg-[#4F6EF7] px-4 py-3 text-left shadow-sm transition">
               <LayoutGrid className="h-[18px] w-[18px] text-white" />
@@ -287,24 +287,20 @@ export default function UploadPage() {
               <PenLine className="h-[18px] w-[18px]" />
               <span className="text-[15px] tracking-wide">阅读填空</span>
             </button>
-            <a
-              href="/background-handbook.html"
-              target="_blank"
-              rel="noreferrer"
+            <button
+              onClick={() => window.location.href = '/background-handbook.html'}
               className="group flex items-center gap-3 rounded-xl px-4 py-3 text-left text-[#5A6377] hover:bg-[#EEF0F5] hover:text-[#2D3748] transition"
             >
               <Globe2 className="h-[18px] w-[18px]" />
               <span className="text-[15px] tracking-wide">背景知识</span>
-            </a>
-            <a
-              href="/reading-shelf.html"
-              target="_blank"
-              rel="noreferrer"
+            </button>
+            <button
+              onClick={() => window.location.href = '/reading-shelf.html'}
               className="group flex items-center gap-3 rounded-xl px-4 py-3 text-left text-[#5A6377] hover:bg-[#EEF0F5] hover:text-[#2D3748] transition"
             >
               <BookMarked className="h-[18px] w-[18px]" />
               <span className="text-[15px] tracking-wide">阅读推荐</span>
-            </a>
+            </button>
           </nav>
         </aside>
 
@@ -330,73 +326,63 @@ export default function UploadPage() {
 
             {/* 前 4 个等宽等距 + 第 5 个更宽且与第 4 个间距更大 */}
             <div className="flex gap-4 items-stretch">
-              {/* 初中词汇 —— 蓝色窄卡 */}
+              {/* 初中词汇 —— 蓝色 */}
               <div
                 onClick={() => { void openBuiltInBook('built-in-junior'); }}
-                className="group flex-1 cursor-pointer overflow-hidden rounded-xl bg-gradient-to-br from-[#4F6EF7] to-[#3B5BDB] px-5 py-5 shadow-md shadow-indigo-200/40 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-300/50"
+                className="group flex-1 cursor-pointer overflow-hidden rounded-2xl bg-gradient-to-br from-[#7B8EEA] to-[#6B7FE5] px-5 py-6 shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
               >
-                <div className="text-[17px] font-bold text-white leading-tight">初中词汇</div>
-                <div className="mt-1 text-[11px] text-white/70">
+                <div className="text-[22px] font-bold text-white leading-none">初中</div>
+                <div className="mt-1 text-[15px] text-white/85">词汇</div>
+                <div className="mt-5 text-[11px] text-white/70">
                   {juniorBook ? `${juniorBook.sheets.length}单元${juniorBook.sheets.reduce((s, sh) => s + sh.wordCount, 0)}词` : '加载中…'}
                 </div>
-                <div className="mt-4 flex justify-center">
-                  <GraduationCap className="h-[22px] w-[22px] text-white/90" />
-                </div>
               </div>
 
-              {/* 高中词汇 —— 白色窄卡 */}
+              {/* 高中词汇 —— 白色 */}
               <div
                 onClick={() => { void openBuiltInBook('built-in-senior'); }}
-                className="group flex-1 cursor-pointer overflow-hidden rounded-xl border border-[#E8EAEE] bg-white px-5 py-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D0D4DC] hover:shadow-md"
+                className="group flex-1 cursor-pointer overflow-hidden rounded-2xl border border-[#E8EAEE] bg-white px-5 py-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D0D4DC] hover:shadow-md"
               >
-                <div className="text-[17px] font-bold text-[#1A202C] leading-tight">高中词汇</div>
-                <div className="mt-1 text-[11px] text-[#A0A8B8]">
+                <div className="text-[22px] font-bold text-[#1A202C] leading-none">高中</div>
+                <div className="mt-1 text-[15px] text-[#5A6377]">词汇</div>
+                <div className="mt-5 text-[11px] text-[#A0A8B8]">
                   {seniorBook ? `${seniorBook.sheets.length}单元${seniorBook.sheets.reduce((s, sh) => s + sh.wordCount, 0)}词` : '加载中…'}
                 </div>
-                <div className="mt-4 flex justify-center">
-                  <School className="h-[22px] w-[22px] text-[#8B95A7]" />
-                </div>
               </div>
 
-              {/* 四级词汇 —— 白色窄卡 */}
+              {/* 四级词汇 —— 白色 */}
               <div
                 onClick={() => { void openBuiltInBook('built-in-cet4'); }}
-                className="group flex-1 cursor-pointer overflow-hidden rounded-xl border border-[#E8EAEE] bg-white px-5 py-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D0D4DC] hover:shadow-md"
+                className="group flex-1 cursor-pointer overflow-hidden rounded-2xl border border-[#E8EAEE] bg-white px-5 py-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D0D4DC] hover:shadow-md"
               >
-                <div className="text-[17px] font-bold text-[#1A202C] leading-tight">四级词汇</div>
-                <div className="mt-1 text-[11px] text-[#A0A8B8]">
+                <div className="text-[22px] font-bold text-[#1A202C] leading-none">四级</div>
+                <div className="mt-1 text-[15px] text-[#5A6377]">词汇</div>
+                <div className="mt-5 text-[11px] text-[#A0A8B8]">
                   {builtInBooks[0] ? `${builtInBooks[0].sheets.length}单元${builtInBooks[0].sheets.reduce((s, sh) => s + sh.wordCount, 0)}词` : '加载中…'}
                 </div>
-                <div className="mt-4 flex justify-center">
-                  <Award className="h-[22px] w-[22px] text-[#8B95A7]" />
-                </div>
               </div>
 
-              {/* 托福词汇 —— 粉色窄卡 */}
+              {/* 托福词汇 —— 粉色 */}
               <div
                 onClick={() => { void openBuiltInBook('built-in-toefl'); }}
-                className="group flex-1 cursor-pointer overflow-hidden rounded-xl bg-gradient-to-br from-[#E879B4] to-[#D6336C] px-5 py-5 shadow-md shadow-pink-200/40 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-pink-300/50"
+                className="group flex-1 cursor-pointer overflow-hidden rounded-2xl bg-gradient-to-br from-[#F4A3A3] to-[#EB8A8A] px-5 py-6 shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
               >
-                <div className="text-[17px] font-bold text-white leading-tight">托福词汇</div>
-                <div className="mt-1 text-[11px] text-white/70">
+                <div className="text-[22px] font-bold text-white leading-none">托福</div>
+                <div className="mt-1 text-[15px] text-white/85">词汇</div>
+                <div className="mt-5 text-[11px] text-white/70">
                   {toeflBook ? `${toeflBook.sheets.length}单元${toeflBook.sheets.reduce((s, sh) => s + sh.wordCount, 0)}词` : '加载中…'}
-                </div>
-                <div className="mt-4 flex justify-center">
-                  <BookOpen className="h-[22px] w-[22px] text-white/90" />
                 </div>
               </div>
 
-              {/* 自己整理词汇 —— 宽卡 + 更大间距 */}
+              {/* 自己整理词汇 —— 黄色宽卡 + 更大间距 */}
               <div className="w-6" />
               <div
                 onClick={() => { navigate('/collection'); }}
-                className="group flex-[1.4] cursor-pointer overflow-hidden rounded-xl bg-gradient-to-br from-[#F5A623] to-[#E67E22] px-5 py-5 shadow-md shadow-amber-200/40 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-amber-300/50"
+                className="group flex-[1.4] cursor-pointer overflow-hidden rounded-2xl bg-gradient-to-br from-[#F5C843] to-[#EDB93A] px-5 py-6 shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
               >
-                <div className="text-[17px] font-bold text-white leading-tight">自己整理词汇</div>
-                <div className="mt-1 text-[11px] text-white/70">自己的生词表</div>
-                <div className="mt-4 flex justify-center">
-                  <Plus className="h-[22px] w-[22px] text-white/90" />
-                </div>
+                <div className="text-[22px] font-bold text-[#1A202C] leading-none">自己整理</div>
+                <div className="mt-1 text-[15px] text-[#2D3748]">词汇</div>
+                <div className="mt-5 text-[11px] text-[#1A202C]/60">自己的生词表</div>
               </div>
             </div>
           </section>
@@ -509,24 +495,23 @@ export default function UploadPage() {
                           <span>上传于 {formatDate(book.uploadedAt)}</span>
                         </div>
                       </div>
-                      {/* 右侧进入选择按钮 - 圆角 */}
+                      {/* 右侧：删除在前，进入选择在后 */}
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeVocabularyBook(book.id);
+                        }}
+                        className="shrink-0 rounded-full p-2 text-[#C8CCD4] opacity-0 transition-all hover:bg-red-50 hover:text-red-500 group-hover:opacity-100"
+                        title="删除词表"
+                      >
+                        <Trash2 className="h-[18px] w-[18px]" />
+                      </button>
                       <button
                         onClick={() => goSelect(book.id)}
                         className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#4F6EF7] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#3B5BDB]"
                       >
                         进入选择
                         <ChevronRight className="h-4 w-4" />
-                      </button>
-                      {/* 删除按钮 */}
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          removeVocabularyBook(book.id);
-                        }}
-                        className="ml-1 shrink-0 rounded-full p-2 text-[#C8CCD4] opacity-0 transition-all hover:bg-red-50 hover:text-red-500 group-hover:opacity-100"
-                        title="删除词表"
-                      >
-                        <Trash2 className="h-[18px] w-[18px]" />
                       </button>
                     </div>
                   );
