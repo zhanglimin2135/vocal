@@ -533,7 +533,7 @@ export default function UploadPage() {
             style={{ animation: welcomeClosing ? undefined : 'welcome-card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1)' }}
           >
             {/* 顶部装饰图标 */}
-            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[undef] shadow-lg shadow-[#C7D5C0]">
+            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#234C3F] shadow-lg shadow-[#C7D5C0]">
               <Sparkles className="h-8 w-8 text-white" />
             </div>
             {/* 欢迎大标题 */}
@@ -541,7 +541,7 @@ export default function UploadPage() {
               尚远国际 · 背单词助手
             </h2>
             {/* 分隔细线 */}
-            <div className="mx-auto mt-6 h-px w-24 bg-[undef]" />
+            <div className="mx-auto mt-6 h-px w-24 bg-[#234C3F]" />
             {/* 励志诗句（小字） */}
             <p className="mt-6 text-sm leading-relaxed tracking-wide text-slate-500">
               盛年不重来，一日难再晨。<br />

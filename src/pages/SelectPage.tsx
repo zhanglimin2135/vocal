@@ -303,7 +303,7 @@ export default function SelectPage() {
 
   return (
     // 页面最外层容器：渐变背景 + 底部预留 160 空间，避免内容被底部固定栏遮挡
-    <div className="min-h-screen bg-[undef] pb-40">
+    <div className="min-h-screen bg-[#234C3F] pb-40">
       {/* 主内容区：居中容器，最大宽度 4xl，水平内边距 6，垂直 8 */}
       <div className="mx-auto max-w-4xl px-6 py-8">
         {/* 顶部工具栏：左侧返回按钮 + 右侧当前步骤提示 */}
@@ -324,7 +324,7 @@ export default function SelectPage() {
 
         {/* 页面标题区：渐变文字标题 + 词汇书文件名 + 单元总数 */}
         <header className="mb-8">
-          <h1 className="bg-[undef] bg-clip-text text-3xl font-extrabold tracking-tight text-[#234C3F]">
+          <h1 className="bg-[#234C3F] bg-clip-text text-3xl font-extrabold tracking-tight text-[#234C3F]">
             选择词表单元
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-600">
@@ -414,7 +414,7 @@ export default function SelectPage() {
                 className={cn(
                   'group flex cursor-pointer items-center gap-4 rounded-2xl border-2 bg-white/90 p-5 shadow-sm transition-all duration-200 hover:shadow-lg',
                   checked
-                    ? 'border-[#234C3F] bg-[undef] shadow-[#E0E8DF]'
+                    ? 'border-[#234C3F] bg-[#234C3F] shadow-[#E0E8DF]'
                     : 'border-slate-200/70 hover:border-[#C7D5C0]'
                 )}
               >
@@ -473,7 +473,7 @@ export default function SelectPage() {
                 className={cn(
                   'flex items-center gap-3 rounded-2xl border-2 p-4 text-left transition-all duration-200',
                   mode === 'word-meaning'
-                    ? 'border-[#234C3F] bg-[undef] shadow-md shadow-[#E0E8DF]'
+                    ? 'border-[#234C3F] bg-[#234C3F] shadow-md shadow-[#E0E8DF]'
                     : 'border-slate-200 bg-white hover:border-[#C7D5C0] hover:bg-[#E8ECE3]/40'
                 )}
               >
@@ -481,7 +481,7 @@ export default function SelectPage() {
                   className={cn(
                     'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl',
                     mode === 'word-meaning'
-                      ? 'bg-[undef] text-white shadow-md'
+                      ? 'bg-[#234C3F] text-white shadow-md'
                       : 'bg-slate-100 text-slate-500'
                   )}
                 >
@@ -504,7 +504,7 @@ export default function SelectPage() {
                 className={cn(
                   'flex items-center gap-3 rounded-2xl border-2 p-4 text-left transition-all duration-200',
                   mode === 'audio-meaning'
-                    ? 'border-[#234C3F] bg-[undef] shadow-md shadow-[#E0E8DF]'
+                    ? 'border-[#234C3F] bg-[#234C3F] shadow-md shadow-[#E0E8DF]'
                     : 'border-slate-200 bg-white hover:border-[#C7D5C0] hover:bg-[#E8ECE3]/40'
                 )}
               >
@@ -512,7 +512,7 @@ export default function SelectPage() {
                   className={cn(
                     'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl',
                     mode === 'audio-meaning'
-                      ? 'bg-[undef] text-white shadow-md'
+                      ? 'bg-[#234C3F] text-white shadow-md'
                       : 'bg-slate-100 text-slate-500'
                   )}
                 >
@@ -531,7 +531,7 @@ export default function SelectPage() {
                 className={cn(
                   'flex items-center gap-3 rounded-2xl border-2 p-4 text-left transition-all duration-200',
                   mode === 'spelling'
-                    ? 'border-[#234C3F] bg-[undef] shadow-md shadow-[#E0E8DF]'
+                    ? 'border-[#234C3F] bg-[#234C3F] shadow-md shadow-[#E0E8DF]'
                     : 'border-slate-200 bg-white hover:border-[#C7D5C0] hover:bg-[#E8ECE3]/40'
                 )}
               >
@@ -539,7 +539,7 @@ export default function SelectPage() {
                   className={cn(
                     'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl',
                     mode === 'spelling'
-                      ? 'bg-[undef] text-white shadow-md'
+                      ? 'bg-[#234C3F] text-white shadow-md'
                       : 'bg-slate-100 text-slate-500'
                   )}
                 >
@@ -595,7 +595,7 @@ export default function SelectPage() {
             </button>
             {/* 弹窗标题：图标 + 标题 + 说明 */}
             <div className="mb-6">
-              <div className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[undef] text-white shadow-lg shadow-[#C7D5C0]">
+              <div className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#234C3F] text-white shadow-lg shadow-[#C7D5C0]">
                 <Eye className="h-7 w-7" />
               </div>
               <h3 className="text-xl font-extrabold text-slate-800">请选择练习形式</h3>
@@ -611,14 +611,14 @@ export default function SelectPage() {
                 className={cn(
                   'flex w-full items-center gap-4 rounded-2xl border-2 p-4 text-left transition-all duration-200 hover:shadow-lg',
                   studyConfig?.lookSubMode === 'word-meaning'
-                    ? 'border-[#234C3F] bg-[undef] shadow-[#E0E8DF]'
+                    ? 'border-[#234C3F] bg-[#234C3F] shadow-[#E0E8DF]'
                     : 'border-slate-200 bg-white hover:border-[#C7D5C0]'
                 )}
               >
                 <div className={cn(
                   'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl',
                   studyConfig?.lookSubMode === 'word-meaning'
-                    ? 'bg-[undef] text-white shadow-md'
+                    ? 'bg-[#234C3F] text-white shadow-md'
                     : 'bg-slate-100 text-slate-500'
                 )}>
                   <Eye className="h-6 w-6" />
@@ -636,14 +636,14 @@ export default function SelectPage() {
                 className={cn(
                   'flex w-full items-center gap-4 rounded-2xl border-2 p-4 text-left transition-all duration-200 hover:shadow-lg',
                   studyConfig?.lookSubMode === 'meaning-word'
-                    ? 'border-[#234C3F] bg-[undef] shadow-[#E0E8DF]'
+                    ? 'border-[#234C3F] bg-[#234C3F] shadow-[#E0E8DF]'
                     : 'border-slate-200 bg-white hover:border-[#C7D5C0]'
                 )}
               >
                 <div className={cn(
                   'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl',
                   studyConfig?.lookSubMode === 'meaning-word'
-                    ? 'bg-[undef] text-white shadow-md'
+                    ? 'bg-[#234C3F] text-white shadow-md'
                     : 'bg-slate-100 text-slate-500'
                 )}>
                   <MessageSquareText className="h-6 w-6" />
@@ -687,7 +687,7 @@ export default function SelectPage() {
             </button>
             {/* 弹窗标题：图标 + 标题 + 说明 */}
             <div className="mb-6">
-              <div className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[undef] text-white shadow-lg shadow-[#C7D5C0]">
+              <div className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#234C3F] text-white shadow-lg shadow-[#C7D5C0]">
                 <PencilLine className="h-7 w-7" />
               </div>
               <h3 className="text-xl font-extrabold text-slate-800">请选择拼写模式</h3>
@@ -703,14 +703,14 @@ export default function SelectPage() {
                 className={cn(
                   'flex w-full items-center gap-4 rounded-2xl border-2 p-4 text-left transition-all duration-200 hover:shadow-lg',
                   studyConfig?.spellingSubMode === 'meaning-spelling'
-                    ? 'border-[#234C3F] bg-[undef] shadow-[#E0E8DF]'
+                    ? 'border-[#234C3F] bg-[#234C3F] shadow-[#E0E8DF]'
                     : 'border-slate-200 bg-white hover:border-[#C7D5C0]'
                 )}
               >
                 <div className={cn(
                   'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl',
                   studyConfig?.spellingSubMode === 'meaning-spelling'
-                    ? 'bg-[undef] text-white shadow-md'
+                    ? 'bg-[#234C3F] text-white shadow-md'
                     : 'bg-slate-100 text-slate-500'
                 )}>
                   <MessageSquareText className="h-6 w-6" />
@@ -728,14 +728,14 @@ export default function SelectPage() {
                 className={cn(
                   'flex w-full items-center gap-4 rounded-2xl border-2 p-4 text-left transition-all duration-200 hover:shadow-lg',
                   studyConfig?.spellingSubMode === 'audio-spelling'
-                    ? 'border-[#234C3F] bg-[undef] shadow-[#E0E8DF]'
+                    ? 'border-[#234C3F] bg-[#234C3F] shadow-[#E0E8DF]'
                     : 'border-slate-200 bg-white hover:border-[#C7D5C0]'
                 )}
               >
                 <div className={cn(
                   'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl',
                   studyConfig?.spellingSubMode === 'audio-spelling'
-                    ? 'bg-[undef] text-white shadow-md'
+                    ? 'bg-[#234C3F] text-white shadow-md'
                     : 'bg-slate-100 text-slate-500'
                 )}>
                   <Volume2 className="h-6 w-6" />
@@ -779,7 +779,7 @@ export default function SelectPage() {
             </button>
             {/* 弹窗标题：图标 + 标题 + 说明 */}
             <div className="mb-6">
-              <div className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[undef] text-white shadow-lg shadow-[#C7D5C0]">
+              <div className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#234C3F] text-white shadow-lg shadow-[#C7D5C0]">
                 <PencilLine className="h-7 w-7" />
               </div>
               <h3 className="text-xl font-extrabold text-slate-800">请选择拼写范围</h3>
@@ -792,11 +792,8 @@ export default function SelectPage() {
               {/* 选项 1：整体拼写（点击直接进入拼写页，无需再点确认按钮） */}
               <button
                 onClick={startSpellingAll}
-                className="flex w-full items-center gap-4 rounded-2xl border-2 border-slate-200 bg-white p-4 text-left transition-all duration-200 hover:border-[#C7D5C0] hover:shadow-lg"
+                className="flex w-full items-center gap-4 rounded-2xl border-2 border-slate-200 bg-white px-5 py-4 text-left transition-all duration-200 hover:border-[#C7D5C0] hover:shadow-lg"
               >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition group-hover:bg-[#E0E8DF]">
-                  <Shuffle className="h-6 w-6" />
-                </div>
                 <div className="min-w-0 flex-1">
                   <h4 className="font-bold text-slate-800">整体拼写</h4>
                   <p className="mt-0.5 text-xs text-slate-500">
@@ -810,26 +807,16 @@ export default function SelectPage() {
                 className={cn(
                   'w-full cursor-pointer rounded-2xl border-2 p-4 text-left transition-all duration-200 hover:shadow-lg',
                   spellingFlowChoice === 'random'
-                    ? 'border-[#234C3F] bg-[undef] shadow-[#E0E8DF]'
+                    ? 'border-[#234C3F] bg-[#E8ECE3] shadow-[#E0E8DF]'
                     : 'border-slate-200 bg-white hover:border-[#C7D5C0]'
                 )}
               >
-                {/* 上半部分：图标 + 标题说明 */}
-                <div className="flex items-center gap-4">
-                  <div className={cn(
-                    'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl',
-                    spellingFlowChoice === 'random'
-                      ? 'bg-[undef] text-white shadow-md'
-                      : 'bg-slate-100 text-slate-500'
-                  )}>
-                    <Dices className="h-6 w-6" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h4 className="font-bold text-slate-800">随机抽测</h4>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      全部单词乱序后随机抽取部分检查，最少 5 个
-                    </p>
-                  </div>
+                {/* 上半部分：标题说明（已去掉图标） */}
+                <div className="min-w-0">
+                  <h4 className="font-bold text-slate-800">随机抽测</h4>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    全部单词乱序后随机抽取部分检查，最少 5 个
+                  </p>
                 </div>
                 {/* 下半部分：缩短的抽测数量输入框 + 确认按钮（同一行，确认按钮仅随机抽测使用） */}
                 <div className="mt-3 flex items-start gap-2">
@@ -869,10 +856,10 @@ export default function SelectPage() {
                     }}
                     disabled={!quizCountInput.trim()}
                     className={cn(
-                      'shrink-0 rounded-xl px-4 py-2 text-sm font-bold text-white transition-all duration-200',
+                      'shrink-0 rounded-xl px-4 py-2 text-sm font-bold transition-all duration-200',
                       !quizCountInput.trim()
-                        ? 'cursor-not-allowed bg-slate-300'
-                        : 'bg-[undef] shadow-md shadow-[#C7D5C0] hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0'
+                        ? 'cursor-not-allowed bg-slate-300 text-white'
+                        : 'bg-[#C7D5C0] text-[#234C3F] shadow-md hover:-translate-y-0.5 hover:brightness-95 hover:shadow-lg active:translate-y-0'
                     )}
                   >
                     确认

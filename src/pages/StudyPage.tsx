@@ -836,6 +836,8 @@ export default function StudyPage() {
         spellingInputRefs.current[nextIndex]?.focus();
       });
     } else {
+      // 最后一个单词确认 → 拼写流程已全部结束，自动进入结果页
+      setSpellingIndex(nextIndex);
       setPerWordTimers((prev) => {
         const next = [...prev];
         next[index] = 0;
@@ -899,6 +901,8 @@ export default function StudyPage() {
         spellingInputRefs.current[nextIndex]?.focus();
       });
     } else {
+      // 最后一个单词确认 → 拼写流程已全部结束，自动进入结果页
+      setSpellingIndex(nextIndex);
       setPerWordTimers((prev) => {
         const next = [...prev];
         next[index] = 0;
