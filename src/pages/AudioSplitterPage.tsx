@@ -82,7 +82,7 @@ export default function AudioSplitterPage() {
   return (
     <div
       ref={shellRef}
-      className="flex h-screen flex-col overflow-hidden bg-gradient-to-br from-[#E0E8DF] via-white to-[#E8ECE3]"
+      className="flex h-screen flex-col overflow-hidden bg-[#FAF8F2]"
     >
       {/* 顶部栏：风格与听力精听目录页一致 */}
       <div className="z-20 flex-none border-b border-slate-200/80 bg-white/80 backdrop-blur">
@@ -94,7 +94,7 @@ export default function AudioSplitterPage() {
             <ArrowLeft className="h-4 w-4" />
             返回精听目录
           </button>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#234C3F] to-[#1E3A30] px-3 py-1 text-xs font-semibold text-white shadow-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#234C3F] px-3 py-1 text-xs font-semibold text-white shadow-sm">
             <Volume2 className="h-3.5 w-3.5" />
             添加音频
           </span>

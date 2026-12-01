@@ -212,7 +212,7 @@ export default function ClozePage() {
   };
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-gradient-to-br #FAF8F2">
+    <div className="flex h-screen flex-col overflow-hidden bg-[#FAF8F2]">
       {/* 顶部栏：风格与听/阅读类页面一致 */}
       <div className="z-20 flex-none border-b border-slate-200/80 bg-white/80 backdrop-blur">
         <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-3">
@@ -223,7 +223,7 @@ export default function ClozePage() {
             <ArrowLeft className="h-4 w-4" />
             返回首页
           </button>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r #234C3F px-3 py-1 text-xs font-semibold text-white shadow-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#234C3F] px-3 py-1 text-xs font-semibold text-white shadow-sm">
             <BookOpen className="h-3.5 w-3.5" />
             阅读填空
           </span>
@@ -387,7 +387,7 @@ export default function ClozePage() {
                   <button
                     onClick={confirmImport}
                     disabled={loading || !words.length}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r #234C3F px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#234C3F] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-50"
                   >
                     <Check className="h-4 w-4" />
                     {mode === 'new' ? '导入为新词表' : '合并到该词表'}

@@ -538,7 +538,7 @@ export default function ListeningEditor({
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button onClick={togglePlay}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br #234C3F to-violet-600 text-white shadow-md transition hover:shadow-lg">
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#234C3F] to-violet-600 text-white shadow-md transition hover:shadow-lg">
               {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
             </button>
             <span className="text-xs text-slate-500">空格 = 播放/暂停</span>

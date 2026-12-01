@@ -14,7 +14,7 @@ export default function CET4Page() {
   []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-[#E8ECE3]/30 to-violet-50/40">
+    <div className="min-h-screen bg-[#FAF8F2]">
       {/* 顶部固定栏 */}
       <div className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-3">
@@ -23,7 +23,7 @@ export default function CET4Page() {
             <ArrowLeft className="h-4 w-4" />返回
           </button>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-3 py-1 text-xs font-semibold text-white shadow-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#234C3F] px-3 py-1 text-xs font-semibold text-white shadow-sm">
               <BookOpen className="h-3.5 w-3.5" />固定词表
             </span>
             <span className="text-sm font-semibold text-slate-700">四级词汇 List 09–15</span>

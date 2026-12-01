@@ -328,7 +328,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
 
         <div className="relative min-w-0 flex-1 select-none overflow-hidden rounded-3xl bg-white shadow-2xl">
           {/* 顶部统计 */}
-          <div className="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-violet-50/70 to-purple-50/70 px-6 py-4 sm:px-8">
+          <div className="flex items-center justify-between border-b border-slate-100 bg-[#E8ECE3] px-6 py-4 sm:px-8">
             <div className="flex items-center gap-2">
               <Timer className="h-4 w-4 text-violet-600" />
               <span className="text-sm font-bold text-slate-700">
@@ -352,7 +352,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
           {/* 进度条 */}
           <div className="h-1.5 w-full rounded-full bg-slate-100">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#3D5A4C] to-purple-500 transition-[width] duration-700 ease-out"
+              className="h-full rounded-full bg-[#234C3F] transition-[width] duration-700 ease-out"
               style={{ width: `${barWidth}%` }}
             />
           </div>
@@ -434,7 +434,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
               <div className="text-center">
                 <button
                   onClick={play}
-                  className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-[#3D5A4C] to-purple-500 text-white shadow-lg shadow-purple-200 transition hover:scale-105"
+                  className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-[#234C3F] text-white shadow-lg shadow-[#C7D5C0] transition hover:scale-105"
                   title="点击播放发音"
                 >
                   <Volume2 className="h-12 w-12" />
@@ -472,7 +472,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
               <button
                 onClick={remember}
                 className={cn(
-                  'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#234C3F] to-teal-500 py-3.5 text-base font-bold text-white shadow-lg shadow-emerald-200 transition-all hover:shadow-xl hover:shadow-emerald-300 active:translate-y-0.5',
+                  'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#234C3F] py-3.5 text-base font-bold text-white shadow-lg shadow-[#C7D5C0] transition-all hover:shadow-xl hover:shadow-emerald-300 active:translate-y-0.5',
                   keyPressed === 'remember' && 'translate-y-0.5 scale-95 brightness-110 shadow-inner',
                 )}
               >
@@ -482,7 +482,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
               <button
                 onClick={mark}
                 className={cn(
-                  'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 py-3.5 text-base font-bold text-white shadow-lg shadow-orange-200 transition-all hover:shadow-xl hover:shadow-orange-300 active:translate-y-0.5',
+                  'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#234C3F] py-3.5 text-base font-bold text-white shadow-lg shadow-[#C7D5C0] transition-all hover:shadow-xl hover:shadow-[#5A6B60] active:translate-y-0.5',
                   keyPressed === 'mark' && 'translate-y-0.5 scale-95 brightness-110 shadow-inner',
                 )}
               >

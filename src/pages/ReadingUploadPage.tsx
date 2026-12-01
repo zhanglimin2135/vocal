@@ -125,7 +125,7 @@ export default function ReadingUploadPage() {
   // Render
   // ================================
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-100">
+    <div className="min-h-screen bg-[#FAF8F2]">
       {/* ========== 顶部导航 ========== */}
       <header className="sticky top-0 z-10 border-b border-white/60 bg-white/70 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
@@ -137,7 +137,7 @@ export default function ReadingUploadPage() {
             <Home className="h-4 w-4" />
             返回首页
           </button>
-          <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-1.5 text-sm font-semibold text-white shadow-sm">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#234C3F] px-4 py-1.5 text-sm font-semibold text-white shadow-sm">
             <BookOpen className="h-4 w-4" />
             托福阅读补全单词
           </div>
@@ -183,10 +183,10 @@ export default function ReadingUploadPage() {
                     key={p.id}
                     className="group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md"
                   >
-                    <div className="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-emerald-500 to-teal-500" />
+                    <div className="absolute left-0 top-0 h-full w-1 bg-[#234C3F]" />
                     <div className="flex items-start gap-3 p-4 pl-5">
                       {/* 序号圆形标签 */}
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-sm font-bold text-white shadow-sm">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#234C3F] text-sm font-bold text-white shadow-sm">
                         {idx + 1}
                       </div>
                       {/* 文章信息 */}
@@ -210,7 +210,7 @@ export default function ReadingUploadPage() {
                       <div className="flex shrink-0 items-center gap-1">
                         <button
                           onClick={() => goPractice(p.id)}
-                          className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 px-3 py-1.5 text-xs font-semibold text-white shadow transition hover:from-emerald-600 hover:to-teal-600"
+                          className="inline-flex items-center gap-1 rounded-full bg-[#234C3F] px-3 py-1.5 text-xs font-semibold text-white shadow transition hover:bg-[#1E3A30] "
                           title="开始练习"
                         >
                           <PlayCircle className="h-3.5 w-3.5" />
@@ -333,7 +333,7 @@ export default function ReadingUploadPage() {
                 className={cn(
                   'inline-flex items-center gap-2 rounded-full px-8 py-3 text-sm font-semibold shadow-lg transition-all duration-200',
                   contentText.trim() && answerText.trim()
-                    ? 'bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white shadow-emerald-200 hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0'
+                    ? 'bg-[#234C3F] text-white shadow-[#C7D5C0] hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0'
                     : 'cursor-not-allowed bg-slate-200 text-slate-400 shadow-none'
                 )}
               >

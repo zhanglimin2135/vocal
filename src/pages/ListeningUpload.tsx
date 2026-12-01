@@ -153,7 +153,7 @@ export default function ListeningUpload({ onAudioReady, onStartSplit, hasAudio }
         <button
           onClick={startSplit}
           disabled={!audioName || !rawText.trim() || translating}
-          className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r #234C3F to-violet-600 px-8 py-3 text-base font-semibold text-white shadow-lg transition hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-2 rounded-full bg-[#234C3F] to-violet-600 px-8 py-3 text-base font-semibold text-white shadow-lg transition hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Play className="h-4 w-4" />
           {translating ? '正在翻译中…' : '开始拆分 →'}

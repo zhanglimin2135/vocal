@@ -325,7 +325,7 @@ export default function ReadingPracticePage() {
   // Render：页面主体
   // ==================================================
   return (
-    <div className="relative min-h-screen bg-gradient-to-br from-[#E8ECE3] via-indigo-50 to-violet-100">
+    <div className="relative min-h-screen bg-[#FAF8F2]">
       {/* ========== 顶部导航条 ========== */}
       <header className="sticky top-0 z-20 border-b border-white/60 bg-white/80 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
@@ -345,7 +345,7 @@ export default function ReadingPracticePage() {
               <Home className="h-4 w-4" />
               首页
             </button>
-            <h1 className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm sm:px-4 sm:text-sm">
+            <h1 className="inline-flex items-center gap-2 rounded-full bg-[#234C3F] px-3 py-1.5 text-xs font-semibold text-white shadow-sm sm:px-4 sm:text-sm">
               <BookText className="h-4 w-4" />
               <span className="hidden sm:inline">托福阅读补全单词 · 练习</span>
               <span className="sm:hidden">阅读练习</span>
@@ -435,7 +435,7 @@ export default function ReadingPracticePage() {
                           className={cn(
                             'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold',
                             active
-                              ? 'bg-gradient-to-br from-[#234C3F] to-violet-600 text-white shadow'
+                              ? 'bg-[#234C3F] text-white shadow'
                               : 'bg-slate-100 text-slate-600'
                           )}
                         >
@@ -482,7 +482,7 @@ export default function ReadingPracticePage() {
               </p>
               <button
                 onClick={() => navigate('/reading-upload')}
-                className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition hover:-translate-y-0.5 hover:shadow-xl"
+                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#234C3F] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#C7D5C0] transition hover:-translate-y-0.5 hover:shadow-xl"
               >
                 去添加文章
                 <ChevronRight className="h-4 w-4" />
@@ -493,8 +493,8 @@ export default function ReadingPracticePage() {
               {/* ====== 文章卡片 ====== */}
               <article className="overflow-hidden rounded-3xl border border-white/70 bg-white/90 shadow-xl backdrop-blur">
                 {/* 文章标题条 */}
-                <div className="relative border-b border-slate-100 bg-gradient-to-r from-indigo-50 via-violet-50 to-purple-50 px-6 py-5 sm:px-8">
-                  <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#234C3F] via-violet-500 to-purple-500" />
+                <div className="relative border-b border-slate-100 bg-[#E8ECE3] px-6 py-5 sm:px-8">
+                  <div className="absolute inset-x-0 top-0 h-1 bg-[#234C3F]" />
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-xl font-extrabold tracking-tight text-slate-800 sm:text-2xl">
                       {current.title}
@@ -525,7 +525,7 @@ export default function ReadingPracticePage() {
                   {!result ? (
                     <button
                       onClick={handleSubmit}
-                      className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 px-8 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 sm:text-base"
+                      className="group inline-flex items-center gap-2 rounded-full bg-[#234C3F] px-8 py-3 text-sm font-bold text-white shadow-lg shadow-[#C7D5C0] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 sm:text-base"
                     >
                       <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5 sm:h-5 sm:w-5" />
                       提交答案
@@ -533,7 +533,7 @@ export default function ReadingPracticePage() {
                   ) : (
                     <button
                       onClick={handleReset}
-                      className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-7 py-3 text-sm font-bold text-white shadow-lg shadow-amber-200 transition-all hover:-translate-y-0.5 hover:shadow-xl sm:text-base"
+                      className="group inline-flex items-center gap-2 rounded-full bg-[#234C3F] px-7 py-3 text-sm font-bold text-white shadow-lg shadow-amber-200 transition-all hover:-translate-y-0.5 hover:shadow-xl sm:text-base"
                     >
                       <RotateCcw className="h-4 w-4 transition-transform group-hover:-rotate-180 duration-500 sm:h-5 sm:w-5" />
                       重做本题
@@ -546,8 +546,8 @@ export default function ReadingPracticePage() {
               {result && (
                 <section className="mt-6 overflow-hidden rounded-3xl border border-white/70 bg-white/90 shadow-xl backdrop-blur">
                   {/* 得分大标题 */}
-                  <div className="relative border-b border-slate-100 bg-gradient-to-r from-emerald-50 via-teal-50 to-cyan-50 px-6 py-5 sm:px-8">
-                    <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500" />
+                  <div className="relative border-b border-slate-100 bg-[#E8ECE3] px-6 py-5 sm:px-8">
+                    <div className="absolute inset-x-0 top-0 h-1 bg-[#234C3F]" />
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <h3 className="flex items-center gap-2 text-lg font-extrabold text-slate-800 sm:text-xl">
                         <FileCheck className="h-5 w-5 text-emerald-600 sm:h-6 sm:w-6" />
@@ -566,10 +566,10 @@ export default function ReadingPracticePage() {
                           className={cn(
                             'inline-flex items-center gap-1 rounded-full px-3 py-1 font-bold',
                             result.accuracy >= 0.8
-                              ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white'
+                              ? 'bg-[#234C3F] text-white'
                               : result.accuracy >= 0.5
-                              ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white'
-                              : 'bg-gradient-to-r from-red-500 to-rose-500 text-white'
+                              ? 'bg-[#234C3F] text-white'
+                              : 'bg-[#8B3A2E] text-white'
                           )}
                         >
                           <Target className="h-3.5 w-3.5" />
@@ -657,7 +657,7 @@ export default function ReadingPracticePage() {
           className={cn(
             'fixed left-2 top-1/2 z-10 -translate-y-1/2 flex h-16 w-10 sm:h-20 sm:w-14 items-center justify-center rounded-2xl shadow-xl transition-all duration-200 lg:left-4 lg:h-24 lg:w-16',
             hasPrev
-              ? 'group bg-gradient-to-b from-[#234C3F] to-violet-600 text-white hover:scale-110 hover:shadow-2xl active:scale-95'
+              ? 'group bg-[#234C3F] text-white hover:scale-110 hover:shadow-2xl active:scale-95'
               : 'cursor-not-allowed bg-slate-200 text-slate-400 shadow-none'
           )}
         >
@@ -674,7 +674,7 @@ export default function ReadingPracticePage() {
           className={cn(
             'fixed right-2 top-1/2 z-10 -translate-y-1/2 flex h-16 w-10 sm:h-20 sm:w-14 items-center justify-center rounded-2xl shadow-xl transition-all duration-200 lg:right-4 lg:h-24 lg:w-16',
             hasNext
-              ? 'group bg-gradient-to-b from-violet-500 to-purple-600 text-white hover:scale-110 hover:shadow-2xl active:scale-95'
+              ? 'group bg-[#234C3F] text-white hover:scale-110 hover:shadow-2xl active:scale-95'
               : 'cursor-not-allowed bg-slate-200 text-slate-400 shadow-none'
           )}
         >

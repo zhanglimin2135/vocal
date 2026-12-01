@@ -549,7 +549,7 @@ export default function UploadPage() {
               尚远国际 · 背单词助手
             </h2>
             {/* 分隔细线 */}
-            <div className="mx-auto mt-6 h-px w-24 bg-gradient-to-r from-transparent via-[#C7D5C0] to-transparent" />
+            <div className="mx-auto mt-6 h-px w-24 bg-[#C7D5C0]" />
             {/* 励志诗句（小字） */}
             <p className="mt-6 text-sm leading-relaxed tracking-wide text-slate-500">
               盛年不重来，一日难再晨。<br />
