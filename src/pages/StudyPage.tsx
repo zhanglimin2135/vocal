@@ -2845,13 +2845,13 @@ export default function StudyPage() {
                         <button
                           onClick={toggleReveal}
                           title="点击收起（↑）"
-                          className="w-full cursor-pointer rounded-2xl bg-[#E8ECE3] px-6 py-6 focus:outline-none"
+                          className="w-full cursor-pointer focus:outline-none"
                         >
-                          <p className="break-words text-4xl font-black tracking-tight text-[#234C3F]">
+                          <p className="break-words text-4xl font-black tracking-tight text-slate-900">
                             {cur.word}
                           </p>
-                          <div className="mx-auto my-4 h-px w-16 bg-[#234C3F]/30" />
-                          <p className="break-words text-xl leading-relaxed text-slate-800">
+                          <div className="mx-auto my-4 h-px w-16 bg-slate-200" />
+                          <p className="break-words text-xl leading-relaxed text-slate-700">
                             {cur.meaning}
                           </p>
                         </button>

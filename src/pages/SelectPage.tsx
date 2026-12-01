@@ -414,11 +414,11 @@ export default function SelectPage() {
                 className={cn(
                   'group flex cursor-pointer items-center gap-4 rounded-2xl border-2 bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-lg',
                   checked
-                    ? 'border-[#234C3F] bg-[#234C3F] shadow-[#E0E8DF]'
+                    ? 'border-[#234C3F] shadow-[#E0E8DF]'
                     : 'border-slate-200/70 hover:border-[#C7D5C0]'
                 )}
               >
-                {/* 最左侧：复选框图标，已选=实色，未选=空心（hover 变蓝） */}
+                {/* 最左侧：复选框图标，已选=实色，未选=空心（hover 变深墨绿） */}
                 <div className="shrink-0">
                   {checked ? (
                     <CheckSquare className="h-6 w-6 text-[#234C3F]" />
@@ -439,12 +439,12 @@ export default function SelectPage() {
                     包含 {sheet.wordCount} 个单词 · Sheet 单元
                   </p>
                 </div>
-                {/* 右侧状态标签：已选=蓝底白字，未选=灰底灰字（hover 变蓝） */}
+                {/* 右侧状态标签：已选=鼠尾草绿底+墨绿字，未选=灰底灰字（hover 变深墨绿） */}
                 <div
                   className={cn(
                     'shrink-0 rounded-full px-3 py-1 text-xs font-medium transition',
                     checked
-                      ? 'bg-[#234C3F] text-white'
+                      ? 'bg-[#C7D5C0] text-[#234C3F]'
                       : 'bg-slate-100 text-slate-500 group-hover:bg-[#E0E8DF] group-hover:text-[#234C3F]'
                   )}
                 >
@@ -471,17 +471,17 @@ export default function SelectPage() {
               <button
                 onClick={() => setMode('word-meaning')}
                 className={cn(
-                  'flex items-center gap-3 rounded-2xl border-2 p-4 text-left transition-all duration-200',
+                  'flex items-center gap-3 rounded-2xl border-2 bg-white p-4 text-left transition-all duration-200',
                   mode === 'word-meaning'
-                    ? 'border-[#234C3F] bg-[#234C3F] shadow-md shadow-[#E0E8DF]'
-                    : 'border-slate-200 bg-white hover:border-[#C7D5C0] hover:bg-[#E8ECE3]/40'
+                    ? 'border-[#234C3F] shadow-md shadow-[#E0E8DF]'
+                    : 'border-slate-200 hover:border-[#C7D5C0]'
                 )}
               >
                 <div
                   className={cn(
                     'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl',
                     mode === 'word-meaning'
-                      ? 'bg-[#234C3F] text-white shadow-md'
+                      ? 'bg-[#C7D5C0] text-[#234C3F] shadow-md'
                       : 'bg-slate-100 text-slate-500'
                   )}
                 >
@@ -502,17 +502,17 @@ export default function SelectPage() {
               <button
                 onClick={() => setMode('audio-meaning')}
                 className={cn(
-                  'flex items-center gap-3 rounded-2xl border-2 p-4 text-left transition-all duration-200',
+                  'flex items-center gap-3 rounded-2xl border-2 bg-white p-4 text-left transition-all duration-200',
                   mode === 'audio-meaning'
-                    ? 'border-[#234C3F] bg-[#234C3F] shadow-md shadow-[#E0E8DF]'
-                    : 'border-slate-200 bg-white hover:border-[#C7D5C0] hover:bg-[#E8ECE3]/40'
+                    ? 'border-[#234C3F] shadow-md shadow-[#E0E8DF]'
+                    : 'border-slate-200 hover:border-[#C7D5C0]'
                 )}
               >
                 <div
                   className={cn(
                     'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl',
                     mode === 'audio-meaning'
-                      ? 'bg-[#234C3F] text-white shadow-md'
+                      ? 'bg-[#C7D5C0] text-[#234C3F] shadow-md'
                       : 'bg-slate-100 text-slate-500'
                   )}
                 >
@@ -529,17 +529,17 @@ export default function SelectPage() {
               <button
                 onClick={() => setMode('spelling')}
                 className={cn(
-                  'flex items-center gap-3 rounded-2xl border-2 p-4 text-left transition-all duration-200',
+                  'flex items-center gap-3 rounded-2xl border-2 bg-white p-4 text-left transition-all duration-200',
                   mode === 'spelling'
-                    ? 'border-[#234C3F] bg-[#234C3F] shadow-md shadow-[#E0E8DF]'
-                    : 'border-slate-200 bg-white hover:border-[#C7D5C0] hover:bg-[#E8ECE3]/40'
+                    ? 'border-[#234C3F] shadow-md shadow-[#E0E8DF]'
+                    : 'border-slate-200 hover:border-[#C7D5C0]'
                 )}
               >
                 <div
                   className={cn(
                     'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl',
                     mode === 'spelling'
-                      ? 'bg-[#234C3F] text-white shadow-md'
+                      ? 'bg-[#C7D5C0] text-[#234C3F] shadow-md'
                       : 'bg-slate-100 text-slate-500'
                   )}
                 >
