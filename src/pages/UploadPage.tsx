@@ -317,16 +317,16 @@ export default function UploadPage() {
             </div>
 
             <div className="flex gap-4 items-stretch">
-              {/* 初中 —— 白底鼠尾草边框 */}
+              {/* 初中 —— 墨绿（唯一一张深色卡） */}
               <div
                 onClick={() => { void openBuiltInBook('built-in-junior'); }}
-                className="group flex-1 cursor-pointer overflow-hidden rounded-2xl border border-[#D5E0D0] bg-white px-5 py-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B8C9B0] hover:shadow-md"
+                className="group flex-1 cursor-pointer overflow-hidden rounded-2xl bg-[#234C3F] px-5 py-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div className="flex items-baseline gap-2">
-                  <span className="text-[20px] font-bold text-[#234C3F] leading-none tracking-[0.15em]">初中</span>
-                  <span className="text-[13px] text-[#5A6B60] tracking-[0.08em]">词汇</span>
+                  <span className="text-[20px] font-bold text-white leading-none tracking-[0.15em]">初中</span>
+                  <span className="text-[13px] text-white/80 tracking-[0.08em]">词汇</span>
                 </div>
-                <div className="mt-3 text-[11px] text-[#9AA59E] tracking-wide">
+                <div className="mt-3 text-[11px] text-white/60 tracking-wide">
                   {juniorBook ? `${juniorBook.sheets.length}单元${juniorBook.sheets.reduce((s, sh) => s + sh.wordCount, 0)}词` : '加载中…'}
                 </div>
               </div>

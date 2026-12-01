@@ -2841,13 +2841,13 @@ export default function StudyPage() {
                         <button
                           onClick={toggleReveal}
                           title="点击收起（↑）"
-                          className="w-full cursor-pointer bg-transparent focus:outline-none"
+                          className="w-full cursor-pointer rounded-2xl bg-[#E8ECE3] px-6 py-6 focus:outline-none"
                         >
-                          <p className="break-words text-4xl font-black tracking-tight text-slate-900">
+                          <p className="break-words text-4xl font-black tracking-tight text-[#234C3F]">
                             {cur.word}
                           </p>
-                          <div className="mx-auto my-4 h-px w-16 bg-violet-200" />
-                          <p className="break-words text-xl leading-relaxed text-slate-900">
+                          <div className="mx-auto my-4 h-px w-16 bg-[#234C3F]/30" />
+                          <p className="break-words text-xl leading-relaxed text-slate-800">
                             {cur.meaning}
                           </p>
                         </button>
@@ -2870,8 +2870,8 @@ export default function StudyPage() {
                   <button
                     onClick={reciteRemember}
                     className={cn(
-                      'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#234C3F] py-3.5 text-base font-bold text-white shadow-lg shadow-[#C7D5C0] transition-all hover:shadow-xl hover:shadow-[#C7D5C0] active:translate-y-0.5',
-                      reciteKeyPressed === 'remember' && 'scale-95 brightness-110 shadow-inner translate-y-0.5'
+                      'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#C7D5C0] py-3.5 text-base font-bold text-[#234C3F] shadow-md transition-all hover:brightness-95 active:translate-y-0.5',
+                      reciteKeyPressed === 'remember' && 'scale-95 brightness-90 shadow-inner translate-y-0.5'
                     )}
                   >
                     <Check className="h-5 w-5" />
@@ -2880,8 +2880,8 @@ export default function StudyPage() {
                   <button
                     onClick={reciteMark}
                     className={cn(
-                      'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#234C3F] py-3.5 text-base font-bold text-white shadow-lg shadow-[#C7D5C0] transition-all hover:shadow-xl hover:shadow-[#C7D5C0] active:translate-y-0.5',
-                      reciteKeyPressed === 'mark' && 'scale-95 brightness-110 shadow-inner translate-y-0.5'
+                      'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#E8A54B] py-3.5 text-base font-bold text-white shadow-md transition-all hover:brightness-95 active:translate-y-0.5',
+                      reciteKeyPressed === 'mark' && 'scale-95 brightness-90 shadow-inner translate-y-0.5'
                     )}
                   >
                     <Star className="h-5 w-5" />

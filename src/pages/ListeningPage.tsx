@@ -690,7 +690,7 @@ export default function ListeningPage() {
                         'flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition',
                         active
                           ? 'bg-[#E8ECE3]/90 font-semibold text-[#234C3F]'
-                          : 'text-slate-600 hover:bg-white/80',
+                          : 'text-[#5A6B60] hover:bg-white/80 hover:text-[#234C3F]',
                       )}
                     >
                       <span className="truncate">{c.label}</span>
@@ -940,7 +940,7 @@ export default function ListeningPage() {
                   </span>
                   {/* 标题（视觉主体）+ 元信息 */}
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-[15px] font-bold leading-6 text-slate-800 transition group-hover:text-[#234C3F]">
+                    <h3 className="truncate text-[15px] font-bold leading-6 text-[#234C3F] transition group-hover:brightness-90">
                       {entry.title}
                     </h3>
                     <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400">

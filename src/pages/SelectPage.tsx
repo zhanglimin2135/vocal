@@ -423,11 +423,11 @@ export default function SelectPage() {
                   {checked ? (
                     <CheckSquare className="h-6 w-6 text-[#234C3F]" />
                   ) : (
-                    <Square className="h-6 w-6 text-slate-300 transition group-hover:text-indigo-400" />
+                    <Square className="h-6 w-6 text-slate-300 transition group-hover:text-[#234C3F]" />
                   )}
                 </div>
-                {/* 序号徽章：两位数字，蓝紫渐变背景 */}
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[undef] text-sm font-bold text-white shadow-md shadow-[#E0E8DF]">
+                {/* 序号徽章：两位数字，鼠尾草绿底 + 墨绿字 */}
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#C7D5C0] text-sm font-bold text-[#234C3F] shadow-md shadow-[#E0E8DF]">
                   {String(idx + 1).padStart(2, '0')}
                 </div>
                 {/* 单元信息：名称（截断） + 单词数量小字 */}
