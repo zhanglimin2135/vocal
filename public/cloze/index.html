@@ -450,7 +450,7 @@ body{
       <div class="field-label"><span id="selLabel">选择要改成填空的字母</span><span class="muted">点击切换选中 · 拖动可连续选择</span></div>
       <div class="select-box"><div class="select-text" id="selectText"></div></div>
       <div class="sel-bar">
-        <div id="selCount">已选择 <b>0</b> 个字母 · 将生成 <b>0</b> 条横线</div>
+        <div id="selCount">已选择 <b>0</b> 个字母 · 将生成 <b>0</b> 条横线 · 共 <b>0</b> 个单词</div>
         <div class="foot-actions"><button class="btn ghost sm" id="clearSel" hidden>清空选择</button></div>
       </div>
       <p class="hint">选中的字母会变成横线：选择几个字母，就出现几条横线。例如 they 挖空 ey，th 后面就只有 2 条横线。</p>
@@ -1305,7 +1305,9 @@ function setAddStep(n){
 }
 function updateSelectionUI(){
   var n=selected.size;
-  $('#selCount').innerHTML='已选择 <b>'+n+'</b> 个字母 · 将生成 <b>'+n+'</b> 条横线';
+  var words=0;
+  if(n&&sourceText) words=buildGroups({tokens:buildTokens(sourceText,selected)}).groups.length;
+  $('#selCount').innerHTML='已选择 <b>'+n+'</b> 个字母 · 将生成 <b>'+n+'</b> 条横线 · 共 <b>'+words+'</b> 个单词';
   $('#convertBtn').hidden=!(addStep===2&&n>0);
   $('#clearSel').hidden=n===0;
 }
