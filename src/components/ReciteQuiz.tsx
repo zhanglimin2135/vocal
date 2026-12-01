@@ -267,7 +267,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
                 window.setTimeout(() => setCopied(false), 1500);
                 if (!ok) alert('复制失败，请手动选择内容');
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#C7D5C0] bg-[#E8ECE3] px-4 py-2 text-sm font-semibold text-[#1E3A30] transition hover:bg-[#E0E8DF]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#C7D5C0] bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100"
             >
               <Copy className="h-4 w-4" />
               {copied ? '已复制' : '一键复制'}
@@ -328,7 +328,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
 
         <div className="relative min-w-0 flex-1 select-none overflow-hidden rounded-3xl bg-white shadow-2xl">
           {/* 顶部统计 */}
-          <div className="flex items-center justify-between border-b border-slate-100 bg-[#E8ECE3] px-6 py-4 sm:px-8">
+          <div className="flex items-center justify-between border-b border-slate-100 bg-[undef] px-6 py-4 sm:px-8">
             <div className="flex items-center gap-2">
               <Timer className="h-4 w-4 text-violet-600" />
               <span className="text-sm font-bold text-slate-700">
@@ -352,7 +352,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
           {/* 进度条 */}
           <div className="h-1.5 w-full rounded-full bg-slate-100">
             <div
-              className="h-full rounded-full bg-[#234C3F] transition-[width] duration-700 ease-out"
+              className="h-full rounded-full bg-[undef] transition-[width] duration-700 ease-out"
               style={{ width: `${barWidth}%` }}
             />
           </div>
@@ -434,7 +434,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
               <div className="text-center">
                 <button
                   onClick={play}
-                  className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-[#234C3F] text-white shadow-lg shadow-[#C7D5C0] transition hover:scale-105"
+                  className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-[undef] text-white shadow-lg shadow-[#C7D5C0] transition hover:scale-105"
                   title="点击播放发音"
                 >
                   <Volume2 className="h-12 w-12" />
@@ -472,7 +472,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
               <button
                 onClick={remember}
                 className={cn(
-                  'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#234C3F] py-3.5 text-base font-bold text-white shadow-lg shadow-[#C7D5C0] transition-all hover:shadow-xl hover:shadow-emerald-300 active:translate-y-0.5',
+                  'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[undef] py-3.5 text-base font-bold text-white shadow-lg shadow-[#C7D5C0] transition-all hover:shadow-xl hover:shadow-[#C7D5C0] active:translate-y-0.5',
                   keyPressed === 'remember' && 'translate-y-0.5 scale-95 brightness-110 shadow-inner',
                 )}
               >
@@ -482,7 +482,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
               <button
                 onClick={mark}
                 className={cn(
-                  'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#234C3F] py-3.5 text-base font-bold text-white shadow-lg shadow-[#C7D5C0] transition-all hover:shadow-xl hover:shadow-[#5A6B60] active:translate-y-0.5',
+                  'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[undef] py-3.5 text-base font-bold text-white shadow-lg shadow-[#C7D5C0] transition-all hover:shadow-xl hover:shadow-[#C7D5C0] active:translate-y-0.5',
                   keyPressed === 'mark' && 'translate-y-0.5 scale-95 brightness-110 shadow-inner',
                 )}
               >

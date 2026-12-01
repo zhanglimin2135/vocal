@@ -311,14 +311,14 @@ export default function CollectionPage() {
           <button
             onClick={copyAll}
             disabled={units.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#C7D5C0] #E0E8DF px-3.5 py-1.5 text-xs font-semibold #234C3F transition hover:#E0E8DF disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#C7D5C0] bg-indigo-50 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-40"
           >
             <Copy className="h-3.5 w-3.5" /> 一键复制全部单元
           </button>
           <button
             onClick={exportAll}
             disabled={units.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#234C3F] #C7D5C0 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1E3A30] disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#234C3F] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:from-indigo-600 hover:to-sky-600 disabled:opacity-40"
           >
             <Download className="h-3.5 w-3.5" /> 导出词表（xlsx）
           </button>
@@ -336,7 +336,7 @@ export default function CollectionPage() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
-            <BookMarked className="h-6 w-6 #234C3F" />
+            <BookMarked className="h-6 w-6 text-indigo-500" />
             生词整理
           </h1>
           <p className="mt-1 text-sm text-slate-500">
@@ -429,7 +429,7 @@ export default function CollectionPage() {
           <div className="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <Sparkles className="h-4 w-4 #234C3F" />
+                <Sparkles className="h-4 w-4 text-indigo-500" />
                 抓到 {parsedBatch.length} 个单词，加入到哪里？
               </h3>
               <button onClick={() => { setParsedBatch(null); }} className="rounded-full p-1 text-slate-400 hover:bg-slate-100"><X className="h-5 w-5" /></button>
@@ -450,10 +450,10 @@ export default function CollectionPage() {
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <button
                   onClick={() => { setModeConfirm('new'); setShowConfirm(true); }}
-                  className="rounded-xl border border-[#C7D5C0] #E0E8DF p-3 text-left hover:#E0E8DF"
+                  className="rounded-xl border border-[#C7D5C0] bg-indigo-50 p-3 text-left hover:bg-indigo-100"
                 >
-                  <div className="text-sm font-bold #234C3F">✦ 添加为新单元</div>
-                  <div className="mt-1 text-[11px] #234C3F">单元名 = 手动文字 + 添加时间（月日）</div>
+                  <div className="text-sm font-bold text-indigo-700">✦ 添加为新单元</div>
+                  <div className="mt-1 text-[11px] text-indigo-500">单元名 = 手动文字 + 添加时间（月日）</div>
                 </button>
                 <button
                   onClick={() => { setModeConfirm('append'); setShowConfirm(true); }}
@@ -482,11 +482,11 @@ export default function CollectionPage() {
               value={nameHint}
               onChange={(e) => setNameHint(e.target.value)}
               placeholder="真题2026 / 或其他出处"
-              className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-[#5A6B60] focus:bg-white focus:ring-2 focus:ring-[#C7D5C0]/50"
+              className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-[#5A6B60] focus:bg-white focus:ring-2 focus:ring-indigo-100"
             />
             <div className="mt-4 flex justify-end gap-2">
               <button onClick={() => setShowConfirm(false)} className="rounded-xl border border-slate-200 px-4 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-50">取消</button>
-              <button onClick={() => confirmImport()} className="rounded-xl #234C3F px-4 py-1.5 text-xs font-semibold text-white hover:#234C3F">确认添加</button>
+              <button onClick={() => confirmImport()} className="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500">确认添加</button>
             </div>
           </div>
         </div>
@@ -501,7 +501,7 @@ export default function CollectionPage() {
             </p>
             <div className="mt-4 flex justify-end gap-2">
               <button onClick={() => setShowConfirm(false)} className="rounded-xl border border-slate-200 px-4 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-50">取消</button>
-              <button onClick={() => confirmImport()} className="rounded-xl #234C3F px-4 py-1.5 text-xs font-semibold text-white hover:#234C3F">确认追加</button>
+              <button onClick={() => confirmImport()} className="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500">确认追加</button>
             </div>
           </div>
         </div>
@@ -528,13 +528,13 @@ export default function CollectionPage() {
             <div className="mt-4 flex justify-end gap-2">
               <button
                 onClick={() => { copyAll(); setLimitPopup(null); }}
-                className="rounded-xl border border-[#C7D5C0] #E0E8DF px-4 py-1.5 text-xs font-semibold #234C3F hover:#E0E8DF"
+                className="rounded-xl border border-[#C7D5C0] bg-indigo-50 px-4 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
               >
                 一键复制全部
               </button>
               <button
                 onClick={() => { exportAll(); setLimitPopup(null); }}
-                className="rounded-xl #234C3F px-4 py-1.5 text-xs font-semibold text-white hover:#234C3F"
+                className="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500"
               >
                 导出词表
               </button>
@@ -572,7 +572,7 @@ export default function CollectionPage() {
       {quizPick && (
         <div className="fixed inset-0 z-[2147483647] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-md">
           <div className="w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl">
-            <div className="flex items-start gap-3 border-b border-slate-100 bg-[#E8ECE3] px-6 py-5">
+            <div className="flex items-start gap-3 border-b border-slate-100 bg-[#234C3F] px-6 py-5">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#234C3F] text-white shadow-lg shadow-[#C7D5C0]">
                 <Timer className="h-6 w-6" />
               </div>
@@ -613,13 +613,13 @@ export default function CollectionPage() {
         return (
           <div className="fixed inset-0 z-[2147483647] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-md">
             <div className="w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl">
-              <div className="flex items-start gap-3 border-b border-slate-100 bg-[#E8ECE3] px-6 py-5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#234C3F] text-white shadow-lg shadow-[#C7D5C0]">
+              <div className="flex items-start gap-3 border-b border-slate-100 bg-[#234C3F] px-6 py-5">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#234C3F] text-white shadow-lg shadow-sky-200">
                   <SpellCheck className="h-6 w-6" />
                 </div>
                 <div className="min-w-0 flex-1 pt-0.5">
                   <h3 className="text-lg font-extrabold leading-tight text-slate-900">释义拼写</h3>
-                  <p className="mt-1 truncate text-[11px] text-[#C7D5C0]">{spellPick.title} · 共 {total} 词</p>
+                  <p className="mt-1 truncate text-[11px] text-sky-500">{spellPick.title} · 共 {total} 词</p>
                 </div>
                 <button
                   onClick={() => setSpellPick(null)}
@@ -631,13 +631,13 @@ export default function CollectionPage() {
               <div className="space-y-3 px-6 py-5">
                 <button
                   onClick={() => goSpell('all')}
-                  className="flex w-full items-center justify-between rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-left transition hover:border-[#3D5A4C] hover:bg-[#E8ECE3] active:translate-y-0.5"
+                  className="flex w-full items-center justify-between rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-left transition hover:border-sky-400 hover:bg-sky-50 active:translate-y-0.5"
                 >
                   <span>
                     <span className="block text-sm font-bold text-slate-800">整体拼写</span>
                     <span className="block text-[11px] text-slate-500">全部 {total} 词，随机乱序检查</span>
                   </span>
-                  <span className="text-xs font-semibold text-[#3D5A4C]">开始</span>
+                  <span className="text-xs font-semibold text-sky-600">开始</span>
                 </button>
                 <div className="rounded-2xl border-2 border-slate-200 bg-white px-4 py-3">
                   <div className="flex items-center justify-between">
@@ -651,7 +651,7 @@ export default function CollectionPage() {
                         onChange={(e) => { setSpellCount(e.target.value.replace(/[^\d]/g, '')); setSpellErr(''); }}
                         inputMode="numeric"
                         placeholder="数量"
-                        className="w-16 rounded-lg border border-slate-200 px-2 py-1 text-center text-sm outline-none focus:border-[#3D5A4C]"
+                        className="w-16 rounded-lg border border-slate-200 px-2 py-1 text-center text-sm outline-none focus:border-sky-400"
                       />
                       <button
                         onClick={() => goSpell('random', Number(spellCount))}
@@ -711,10 +711,10 @@ function UnitCard({ unit, expanded, onToggle, onDeleteUnit, onDeleteWord, onCopy
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       {/* 单元头 */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-[#E8ECE3] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-[#234C3F] px-4 py-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <BookOpen className="h-4 w-4 shrink-0 #234C3F" />
+            <BookOpen className="h-4 w-4 shrink-0 text-indigo-500" />
             <h3 className="truncate text-sm font-bold text-slate-800">{unit.name}</h3>
           </div>
           <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-500">
@@ -732,14 +732,14 @@ function UnitCard({ unit, expanded, onToggle, onDeleteUnit, onDeleteWord, onCopy
           {cloze ? (
             <button
               onClick={onSpell}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#5A6B60] bg-[#E0E8DF] px-4 py-1.5 text-[13px] font-bold text-[#1E3A30] transition hover:border-[#3D5A4C] hover:bg-[#C7D5C0] active:translate-y-0.5"
+              className="inline-flex items-center gap-1.5 rounded-full border border-sky-300 bg-sky-100 px-4 py-1.5 text-[13px] font-bold text-sky-700 transition hover:border-sky-400 hover:bg-sky-200 active:translate-y-0.5"
             >
               <SpellCheck className="h-4 w-4" /> 释义拼写
             </button>
           ) : (
             <button
               onClick={() => onQuiz('meaning-word')}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#5A6B60] bg-[#E0E8DF] px-4 py-1.5 text-[13px] font-bold text-[#1E3A30] transition hover:border-[#3D5A4C] hover:bg-[#C7D5C0] active:translate-y-0.5"
+              className="inline-flex items-center gap-1.5 rounded-full border border-sky-300 bg-sky-100 px-4 py-1.5 text-[13px] font-bold text-sky-700 transition hover:border-sky-400 hover:bg-sky-200 active:translate-y-0.5"
             >
               <Headphones className="h-4 w-4" /> 听音辨义
             </button>
@@ -797,7 +797,7 @@ function WordRow({ idx, word, onPlay, onDelete }: { idx: number; word: WordEntry
           <button
             onClick={() => onPlay(word.us, word.word, 'us')}
             title="美音"
-            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] text-slate-500 hover:border-[#5A6B60] hover:text-[#3D5A4C]"
+            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] text-slate-500 hover:border-sky-300 hover:text-sky-600"
           >
             <Volume2 className="h-2.5 w-2.5" /> 美
           </button>
@@ -806,17 +806,17 @@ function WordRow({ idx, word, onPlay, onDelete }: { idx: number; word: WordEntry
           <button
             onClick={() => onPlay(word.uk, word.word, 'uk')}
             title="英音"
-            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] text-slate-500 hover:border-[#5A6B60] hover:#234C3F"
+            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] text-slate-500 hover:border-[#5A6B60] hover:text-indigo-600"
           >
             <Volume2 className="h-2.5 w-2.5" /> 英
           </button>
         )}
         {!word.us && !word.uk && (
           <>
-            <button onClick={() => onPlay('', word.word, 'us')} title="美音" className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] text-slate-500 hover:border-[#5A6B60] hover:text-[#3D5A4C]">
+            <button onClick={() => onPlay('', word.word, 'us')} title="美音" className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] text-slate-500 hover:border-sky-300 hover:text-sky-600">
               <Volume2 className="h-2.5 w-2.5" /> 美
             </button>
-            <button onClick={() => onPlay('', word.word, 'uk')} title="英音" className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] text-slate-500 hover:border-[#5A6B60] hover:#234C3F">
+            <button onClick={() => onPlay('', word.word, 'uk')} title="英音" className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] text-slate-500 hover:border-[#5A6B60] hover:text-indigo-600">
               <Volume2 className="h-2.5 w-2.5" /> 英
             </button>
           </>

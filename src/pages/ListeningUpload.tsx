@@ -93,19 +93,19 @@ export default function ListeningUpload({ onAudioReady, onStartSplit, hasAudio }
       {/* 上：音频（窄居中） */}
       <div className="mx-auto max-w-xl mb-8">
         <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700">
-          <Music2 className="h-4 w-4 #234C3F" />音频文件
+          <Music2 className="h-4 w-4 text-indigo-500" />音频文件
         </label>
         <div
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) void handleAudioFile(f); }}
           onClick={() => audioInputRef.current?.click()}
           className={`cursor-pointer rounded-2xl border-2 border-dashed p-6 text-center transition ${
-            audioName ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white hover:border-[#5A6B60]'
+            audioName ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white hover:border-indigo-300'
           }`}
         >
           {audioName ? (
             <div className="space-y-1">
-              <p className="font-medium #234C3F">{audioName}</p>
+              <p className="font-medium text-indigo-700">{audioName}</p>
               <p className="text-xs text-slate-500">时长 {audioDuration.toFixed(2)} 秒</p>
               <p className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-600">✓ 音频就绪</p>
             </div>
@@ -153,7 +153,7 @@ export default function ListeningUpload({ onAudioReady, onStartSplit, hasAudio }
         <button
           onClick={startSplit}
           disabled={!audioName || !rawText.trim() || translating}
-          className="inline-flex items-center gap-2 rounded-full bg-[#234C3F] to-violet-600 px-8 py-3 text-base font-semibold text-white shadow-lg transition hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-2 rounded-full bg-[#234C3F] px-8 py-3 text-base font-semibold text-white shadow-lg transition hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Play className="h-4 w-4" />
           {translating ? '正在翻译中…' : '开始拆分 →'}
