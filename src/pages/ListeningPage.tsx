@@ -245,7 +245,7 @@ function CategoryPicker({
           className={cn(
             'rounded-xl border px-3 py-2 text-xs font-semibold transition',
             value === c.id
-              ? 'border-[#234C3F] bg-[#E8ECE3] text-[#234C3F] ring-2 ring-indigo-100'
+              ? 'border-[#234C3F] bg-[#E8ECE3] text-[#234C3F] ring-2 ring-[#E0E8DF]'
               : 'border-slate-200 bg-white text-slate-600 hover:border-[#C7D5C0] hover:text-[#234C3F]',
           )}
         >
@@ -737,67 +737,54 @@ export default function ListeningPage(props: {
 
           <section className="min-w-0 flex-1 px-5 py-5 sm:px-7 lg:flex lg:min-h-0 lg:flex-col">
             {/* 内层头部：标题 + 工具条（与阅读填空目录页一致） */}
-            <header className="mb-5 flex flex-wrap items-start justify-between gap-3 lg:flex-none">
-          <div className="flex min-w-0 items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#234C3F] text-white shadow-sm shadow-[#C7D5C0]">
-              <Volume2 className="h-5 w-5" />
-            </span>
-            <div className="min-w-0">
-              <h1 className="truncate text-xl font-extrabold tracking-tight text-slate-800">
-                {categoryLabel(activeCategory)}
-              </h1>
-              <p className="mt-0.5 text-[13px] text-slate-500">
-                共 {categoryEntries.length} 个精听 · 点开即可逐句精听、查看释义
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="搜索精听名称"
-                className="w-44 rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-8 text-[13px] text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#5A6B60] focus:ring-2 focus:ring-indigo-100 sm:w-56"
-              />
-              {search && (
+            {/* 轻量操作栏：排序 + 上传音频（原来在中间导航栏和顶部栏的功能合并到这里） */}
+            <div className="mb-5 flex flex-wrap items-center gap-2">
+              {!sorting && categoryEntries.length > 1 && (
                 <button
-                  onClick={() => setSearch('')}
-                  title="清空搜索"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                  onClick={() => requireUnlock(() => setSorting(true))}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 shadow-sm transition hover:border-[#C7D5C0] hover:text-[#234C3F]"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <GripVertical className="h-3.5 w-3.5" />
+                  排序
+                </button>
+              )}
+              <button
+                onClick={() => requireUnlock(() => setDialog('link'))}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#234C3F] px-4 py-1.5 text-xs font-semibold text-white shadow-sm shadow-[#C7D5C0] transition hover:-translate-y-0.5 hover:brightness-95 hover:shadow-md"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                粘贴链接
+              </button>
+              <button
+                onClick={() => requireUnlock(() => htmlInputRef.current?.click())}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#234C3F]/20 bg-white px-4 py-1.5 text-xs font-semibold text-[#234C3F] shadow-sm transition hover:border-[#234C3F] hover:bg-[#E8ECE3]"
+              >
+                <FileUp className="h-3.5 w-3.5" />
+                导入网页
+              </button>
+              {!embedded && (
+                <button
+                  onClick={() => requireUnlock(() => navigate('/listening/splitter'))}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-1.5 text-xs font-medium text-slate-600 shadow-sm transition hover:border-[#C7D5C0] hover:text-[#234C3F]"
+                >
+                  <Volume2 className="h-3.5 w-3.5" />
+                  上传音频
                 </button>
               )}
             </div>
-            <span className="text-xs text-slate-400">
-              共 {categoryEntries.length} 条{keyword ? ` · 匹配 ${visibleEntries.length} 条` : ''}
-            </span>
-            {!sorting && categoryEntries.length > 1 && (
-              <button
-                onClick={() => requireUnlock(() => setSorting(true))}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 shadow-sm transition hover:border-[#C7D5C0] hover:text-[#234C3F]"
-              >
-                <GripVertical className="h-3.5 w-3.5" />
-                排序
-              </button>
-            )}
-          </div>
-        </header>
-        <input
-          ref={htmlInputRef}
-          type="file"
-          accept=".html,.htm,text/html"
-          multiple
-          className="hidden"
-          onChange={(e) => handleHtmlFiles(e.target.files)}
-        />
+            <input
+              ref={htmlInputRef}
+              type="file"
+              accept=".html,.htm,text/html"
+              multiple
+              className="hidden"
+              onChange={(e) => handleHtmlFiles(e.target.files)}
+            />
 
         {/* 排序提示条（吸顶，滚动时始终可见） */}
         {sorting && categoryEntries.length > 0 && (
           <div className="sticky top-[64px] z-30 mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C7D5C0] bg-[#E8ECE3]/95 px-4 py-3 shadow-sm backdrop-blur">
-            <p className="flex items-center gap-2 text-sm text-indigo-800">
+            <p className="flex items-center gap-2 text-sm text-[#234C3F]">
               <Sparkles className="h-4 w-4" />
               {selectedIds.length > 0
                 ? `已选 ${selectedIds.length} 项：输入目标序号后点「整体移动」，这组条目会按原顺序一起移动`
@@ -825,7 +812,7 @@ export default function ListeningPage(props: {
                   <span className="text-[11px] text-slate-400">/ {categoryEntries.length}</span>
                   <button
                     onClick={moveSelectedToRank}
-                    className="rounded-md bg-indigo-600 px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-[#E8ECE3]0"
+                    className="rounded-md bg-[#234C3F] px-3 py-1 text-[11px] font-semibold text-white transition hover:brightness-95"
                   >
                     整体移动
                   </button>
@@ -839,7 +826,7 @@ export default function ListeningPage(props: {
               )}
               <button
                 onClick={exitSorting}
-                className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-4 py-1.5 text-sm font-semibold text-white shadow-sm shadow-[#C7D5C0] transition hover:bg-[#E8ECE3]0"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#234C3F] px-4 py-1.5 text-sm font-semibold text-white shadow-sm shadow-[#C7D5C0] transition hover:brightness-95"
               >
                 <Check className="h-4 w-4" />
                 完成排序
@@ -938,8 +925,8 @@ export default function ListeningPage(props: {
                   'group relative flex cursor-pointer flex-col rounded-2xl border bg-white p-4 shadow-sm transition-all',
                   'border-slate-200/80 hover:-translate-y-0.5 hover:border-[#C7D5C0] hover:shadow-md',
                   sorting && 'cursor-grab active:cursor-grabbing',
-                  sorting && selectedIds.includes(entry.id) && 'border-[#234C3F] ring-2 ring-indigo-300',
-                  dragOverId === entry.id && 'border-indigo-400 ring-2 ring-indigo-200',
+                  sorting && selectedIds.includes(entry.id) && 'border-[#234C3F] ring-2 ring-[#C7D5C0]',
+                  dragOverId === entry.id && 'border-[#234C3F] ring-2 ring-[#C7D5C0]',
                 )}
               >
                 <div className="flex items-center gap-2.5">
@@ -949,7 +936,7 @@ export default function ListeningPage(props: {
                       className={cn(
                         'flex h-4 w-4 shrink-0 items-center justify-center rounded border transition',
                         selectedIds.includes(entry.id)
-                          ? 'border-[#234C3F] bg-indigo-600 text-white'
+                          ? 'border-[#234C3F] bg-[#234C3F] text-white'
                           : 'border-slate-300 bg-white text-[#234C3F]',
                       )}
                     >
@@ -1026,7 +1013,7 @@ export default function ListeningPage(props: {
                           moveEntryToRank(entry.id, rankValue || String(rank));
                         }
                       }}
-                      className="h-7 w-16 rounded-md border border-[#C7D5C0] bg-[#E8ECE3]/50 px-2 text-center text-sm font-semibold text-[#234C3F] outline-none transition focus:border-indigo-400 focus:bg-white"
+                      className="h-7 w-16 rounded-md border border-[#C7D5C0] bg-[#E8ECE3]/50 px-2 text-center text-sm font-semibold text-[#234C3F] outline-none transition focus:border-[#234C3F] focus:bg-white"
                     />
                     <span className="text-[11px] text-slate-400">/ {categoryEntries.length}</span>
                     <button
@@ -1034,7 +1021,7 @@ export default function ListeningPage(props: {
                         e.stopPropagation();
                         moveEntryToRank(entry.id, rankValue || String(rank));
                       }}
-                      className="rounded-md bg-indigo-600 px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-[#E8ECE3]0"
+                      className="rounded-md bg-[#234C3F] px-3 py-1 text-[11px] font-semibold text-white transition hover:brightness-95"
                     >
                       确定
                     </button>
@@ -1088,7 +1075,7 @@ export default function ListeningPage(props: {
               value={linkInput}
               onChange={(e) => handleLinkChange(e.target.value)}
               placeholder="https://audio-splitter-study.app.workbuddy.host/?sharecode=..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-[#234C3F] focus:bg-white focus:ring-2 focus:ring-[#E0E8DF]"
             />
 
             <label className="mb-1 mt-3 block text-xs font-medium text-slate-500">名称（可修改，目录中显示此名称）</label>
@@ -1096,7 +1083,7 @@ export default function ListeningPage(props: {
               value={titleInput}
               onChange={(e) => setTitleInput(e.target.value)}
               placeholder="自动抓取，也可手动填写"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-[#234C3F] focus:bg-white focus:ring-2 focus:ring-[#E0E8DF]"
             />
 
             {importError && <p className="mt-2 text-xs text-[#8B3A2E]">{importError}</p>}
@@ -1143,7 +1130,7 @@ export default function ListeningPage(props: {
               onChange={(e) => setPendingTitle(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !importing) confirmPendingImport(); }}
               placeholder="例如：四级听力 Unit 3"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-[#234C3F] focus:bg-white focus:ring-2 focus:ring-[#E0E8DF]"
             />
             <label className="mb-1 mt-3 block text-xs font-medium text-slate-500">分类（选择上传到哪一类）</label>
             <CategoryPicker value={formCategory} onChange={setFormCategory} />
@@ -1200,7 +1187,7 @@ export default function ListeningPage(props: {
               onChange={(e) => { setPwdInput(e.target.value); setPwdError(''); }}
               onKeyDown={(e) => { if (e.key === 'Enter') submitPassword(); }}
               placeholder="请输入密码"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm tracking-widest text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm tracking-widest text-slate-700 outline-none transition focus:border-[#234C3F] focus:bg-white focus:ring-2 focus:ring-[#E0E8DF]"
             />
             {pwdError && <p className="mt-2 text-xs text-[#8B3A2E]">{pwdError}</p>}
             <div className="mt-5 flex justify-end gap-2">
@@ -1253,7 +1240,7 @@ export default function ListeningPage(props: {
               onChange={(e) => setRenameValue(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') submitRename(); }}
               placeholder="请输入新的名称"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-[#234C3F] focus:bg-white focus:ring-2 focus:ring-[#E0E8DF]"
             />
             <div className="mt-5 flex justify-end gap-2">
               <button
