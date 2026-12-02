@@ -668,17 +668,7 @@ export default function ListeningPage(props: {
                 返回首页
               </button>
             )}
-            <div className="flex items-center gap-2.5 px-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E0E8DF]/70 text-[#234C3F]">
-                <ListMusic className="h-4 w-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[13px] font-bold text-slate-700">精听导航</p>
-                <p className="text-[11px] text-slate-400">按分类筛选</p>
-              </div>
-            </div>
-
-            <div className="mt-5">
+            <div className="mt-2">
               <p className="px-2 text-[11px] font-semibold tracking-wide text-slate-400">精听分类</p>
               <nav className="mt-2 space-y-1">
                 {LISTENING_CATEGORIES.map((c) => {
