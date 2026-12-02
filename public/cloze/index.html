@@ -415,6 +415,7 @@ body{
             <p>挖空 · 做题 · 复习，把文章记牢</p>
           </div>
         </div>
+        <button class="btn ghost" id="bulkCatBtn">📁 批量分类</button>
         <button class="btn primary" id="addBtn">＋ 添加填空题</button>
       </div>
     </div>
@@ -604,6 +605,31 @@ body{
     <div class="confirm-actions">
       <button class="btn ghost" data-close>取消</button>
       <button class="btn primary" id="catRenameOk">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 批量分类：多选题目 → 改分类 -->
+<div class="modal" id="batchCatModal" hidden>
+  <div class="confirm-body" style="max-width:720px">
+    <button class="confirm-x" data-close title="取消">×</button>
+    <h3>📁 批量分类</h3>
+    <p class="muted" style="margin-bottom:6px">选择要移动的题目 → 选一个分类 → 批量重分类</p>
+    <div id="batchCatPick" style="max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:14px"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+      <button class="btn ghost sm" id="batchCatAll">全选当前目录</button>
+      <button class="btn ghost sm" id="batchCatClear">清空选择</button>
+      <span class="muted" style="align-self:center;margin-left:auto">已选 <b id="batchCatCount">0</b> 题</span>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span style="font-weight:600;color:var(--muted)">移到分类：</span>
+      <select id="batchCatTarget" style="flex:1;height:40px;border:1px solid var(--border);border-radius:11px;padding:0 12px;font:inherit;font-size:14px;outline:none">
+        <option value="">（移除分类 / 未分类）</option>
+      </select>
+    </div>
+    <div class="confirm-actions">
+      <button class="btn ghost" data-close>取消</button>
+      <button class="btn primary" id="batchCatOk">确认移动</button>
     </div>
   </div>
 </div>
@@ -853,7 +879,7 @@ cloudLoad(true);
 
 /* ---------- 通用弹窗 ---------- */
 var overlay=$('#overlay'), addModal=$('#addModal'), doModal=$('#doModal'), reviewModal=$('#reviewModal');
-var confirmModal=$('#confirmModal'), sortModal=$('#sortModal'), catSortModal=$('#catSortModal'), catRenameModal=$('#catRenameModal');
+var confirmModal=$('#confirmModal'), sortModal=$('#sortModal'), catSortModal=$('#catSortModal'), catRenameModal=$('#catRenameModal'), batchCatModal=$('#batchCatModal');
 var activeModal=null, pendingConfirm=null;
 function showModal(el){
   closeModal();
@@ -1110,6 +1136,58 @@ $('#catRenameInput').addEventListener('keydown',function(e){
   if(e.key==='Enter'){e.preventDefault();confirmCatRename();}
 });
 
+/* ---------- 批量分类：多选当前目录题目 → 批量改 catId ---------- */
+var batchSelected={};
+function openBatchCat(){
+  requireAdmin(function(){
+    batchSelected={};
+    var all=state.exercises.filter(function(ex){return viewMatches(ex)&&matches(ex,searchQuery)});
+    var listHtml=all.map(function(ex,i){
+      var catName='未分类';
+      if(ex.catId){ var c=state.categories.find(function(x){return x.id===ex.catId}); if(c) catName=c.name; }
+      return '<label style="display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;cursor:pointer;font-size:13px">'+
+        '<input type="checkbox" data-bid="'+ex.id+'" style="accent-color:#234C3F" />'+
+        '<span style="color:#888;font-size:11px;margin-right:6px">'+String(i+1).padStart(2,'0')+'</span>'+
+        '<span style="flex:1;color:#333">'+esc(ex.title)+'</span>'+
+        '<span class="muted" style="font-size:11px">'+esc(catName)+'</span></label>';
+    }).join('')||'<div class="empty-small">当前目录没有题目，先添加或切换目录</div>';
+    $('#batchCatPick').innerHTML=listHtml;
+    var opts='<option value="">（移除分类 / 未分类）</option>'+
+      state.categories.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join('');
+    $('#batchCatTarget').innerHTML=opts;
+    $('#batchCatCount').textContent='0';
+    showModal(batchCatModal);
+  });
+}
+$('#bulkCatBtn').addEventListener('click',openBatchCat);
+batchCatModal.addEventListener('click',function(e){
+  if(e.target.dataset.close){closeModal();return;}
+  if(e.target.id==='batchCatAll'){
+    $$('#batchCatPick input[type=checkbox]').forEach(function(c){ c.checked=true; batchSelected[c.dataset.bid]=true; });
+    $('#batchCatCount').textContent=Object.keys(batchSelected).length; return;
+  }
+  if(e.target.id==='batchCatClear'){
+    batchSelected={};
+    $$('#batchCatPick input[type=checkbox]').forEach(function(c){ c.checked=false; });
+    $('#batchCatCount').textContent='0'; return;
+  }
+  if(e.target.id==='batchCatOk'){
+    var ids=Object.keys(batchSelected);
+    if(ids.length===0){toast('请选择要移动的题目');return;}
+    var target=$('#batchCatTarget').value;
+    ids.forEach(function(id){var ex=findEx(id); if(ex) ex.catId=target;});
+    save(); closeModal(); renderDirectory();
+    toast('已将 '+ids.length+' 题移到「'+($('#batchCatTarget').selectedOptions[0].text)+'」');
+    return;
+  }
+  var cb=e.target.closest('input[type=checkbox][data-bid]');
+  if(cb){
+    if(cb.checked) batchSelected[cb.dataset.bid]=true;
+    else delete batchSelected[cb.dataset.bid];
+    $('#batchCatCount').textContent=Object.keys(batchSelected).length;
+  }
+});
+
 /* ---------- 左侧导航 / 目录 ---------- */
 var searchQuery='';
 var view={type:'all',catId:''};
@@ -1173,12 +1251,10 @@ function cardHtml(ex,i){
     '<div class="ex-head">'+
       '<span class="ex-num">'+String(i+1).padStart(2,'0')+'</span>'+
       '<div class="ex-info"><h3 class="ex-title">'+esc(ex.title)+(ex.demo?'<span class="tag-demo">示例</span>':'')+'</h3>'+
-      '<div class="ex-meta">'+fmt(ex.createdAt)+' 创建 · '+words+' 个填空单词 / '+letters+' 个填空位 · '+ex.attempts.length+' 次记录</div></div>'+
+      '<div class="ex-meta">'+words+' 个填空单词 / '+letters+' 个填空位 · '+ex.attempts.length+' 次记录</div></div>'+
       '<span class="badge '+(done?'done':'undone')+'">'+(done?'已完成':'未完成')+'</span>'+
     '</div>'+
-    '<div class="passage-box"><div class="passage preview-text">'+renderPassage(ex,'preview')+'</div></div>'+
     '<div class="ex-foot"><div class="foot-left">'+
-      '<button class="sort-btn" data-act="sort" data-id="'+esc(ex.id)+'" title="调整这道题在目录中的位置">↕ 排序</button>'+
       '<div class="last-score">'+score+'</div></div>'+
       '<div class="ex-actions">'+
         '<button class="star-btn'+(ex.starred?' on':'')+'" data-act="star" data-id="'+ex.id+'" title="'+(ex.starred?'取消标星':'标星这道题')+'">'+(ex.starred?'★':'☆')+'</button>'+
@@ -1921,7 +1997,7 @@ function recordHtml(a,serial){
 }
 function openReview(id){
   var ex=findEx(id); if(!ex) return;
-  reviewId=id;
+  reviewId=id; addQueue=[]; refreshQueue();  // 每次打开复习重置队列
   $('#reviewTitle').textContent=ex.title;
   var recs=ex.attempts.slice().reverse();
   var last=ex.attempts[ex.attempts.length-1];
@@ -1934,11 +2010,18 @@ function openReview(id){
   $('#reviewBody').innerHTML='<div class="review-section">'+
       labelHtml+
       '<div class="passage-box"><div class="passage">'+renderPassage(ex,'review',hasGiven?{given:last.given,groupResults:last.groupResults}:{})+'</div></div>'+
-    '</div><div class="review-section">'+
+    '</div>'+
+    '<section class="answer-panel queue-panel" style="border-top:2px solid #E0E8DF;background:#F6F8F3;margin-top:14px">'+
+      '<div class="answer-panel-title"><span>待加入词表（共 <b id="qCount">0</b> 个）</span>'+
+      '<button class="btn primary sm" id="queueSend" type="button" disabled>全部加入词表</button></div>'+
+      '<div id="qList" style="padding:10px 2px">'+queueHtml()+'</div>'+
+      '<div class="muted" style="font-size:12px">💡 点击原文里任意英文单词 → 弹浮层「加入词表」 → 入队后在此处整体发送</div></section>'+
+    '<div class="review-section">'+
       '<div class="section-label"><span>做题记录</span><span class="muted">共 '+recs.length+' 次 · 按单词核对</span></div>'+recHtml+
     '</div>';
   $('#reviewFoot').innerHTML='<div class="do-progress">状态：'+(ex.attempts.length?'已完成':'未完成')+'</div>'+
     '<div class="foot-actions"><button class="btn primary" data-review="redo">重新做题</button></div>';
+  ensureCkPop(); refreshQueue();
   showModal(reviewModal);
 }
 reviewModal.addEventListener('click',function(e){

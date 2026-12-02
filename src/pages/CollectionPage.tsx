@@ -727,23 +727,20 @@ function UnitCard({ unit, expanded, onToggle, onDeleteUnit, onDeleteWord, onCopy
             onClick={() => onQuiz('word-meaning')}
             className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-[13px] font-bold text-[#234C3F] border border-[#C7D5C0] transition hover:bg-white/80 active:translate-y-0.5"
           >
-            <BookOpen className="h-4 w-4" /> {cloze ? '看词说意' : '看词识意'}
+            <BookOpen className="h-4 w-4" /> 看词释义
           </button>
-          {cloze ? (
-            <button
-              onClick={onSpell}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-[13px] font-bold text-[#234C3F] border border-[#C7D5C0] transition hover:bg-white/80 active:translate-y-0.5"
-            >
-              <SpellCheck className="h-4 w-4" /> 释义拼写
-            </button>
-          ) : (
-            <button
-              onClick={() => onQuiz('meaning-word')}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-[13px] font-bold text-[#234C3F] border border-[#C7D5C0] transition hover:bg-white/80 active:translate-y-0.5"
-            >
-              <Headphones className="h-4 w-4" /> 听音辨义
-            </button>
-          )}
+          <button
+            onClick={() => onQuiz('meaning-word')}
+            className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-[13px] font-bold text-[#234C3F] border border-[#C7D5C0] transition hover:bg-white/80 active:translate-y-0.5"
+          >
+            <Headphones className="h-4 w-4" /> 听音辨义
+          </button>
+          <button
+            onClick={onSpell}
+            className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-[13px] font-bold text-[#234C3F] border border-[#C7D5C0] transition hover:bg-white/80 active:translate-y-0.5"
+          >
+            <SpellCheck className="h-4 w-4" /> 释义拼写
+          </button>
           <button
             onClick={onCopy}
             className="inline-flex items-center gap-1.5 rounded-full border border-[#C7D5C0] bg-white px-4 py-1.5 text-[13px] font-bold text-[#234C3F] transition hover:bg-[#E8ECE3] active:translate-y-0.5"
