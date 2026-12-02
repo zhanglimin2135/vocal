@@ -611,7 +611,7 @@ export default function SelectPage() {
                 className={cn(
                   'flex w-full items-center gap-4 rounded-2xl border-2 p-4 text-left transition-all duration-200 hover:shadow-lg',
                   studyConfig?.lookSubMode === 'word-meaning'
-                    ? 'border-[#234C3F] bg-[#234C3F] shadow-[#E0E8DF]'
+                    ? 'border-[#234C3F] bg-[#E8ECE3] shadow-[#E0E8DF]'
                     : 'border-slate-200 bg-white hover:border-[#C7D5C0]'
                 )}
               >
@@ -624,7 +624,7 @@ export default function SelectPage() {
                   <Eye className="h-6 w-6" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h4 className="font-bold text-slate-800">看词识别</h4>
+                  <h4 className={cn('font-bold', studyConfig?.lookSubMode === 'word-meaning' ? 'text-[#234C3F]' : 'text-slate-800')}>看词识别</h4>
                   <p className="mt-0.5 text-xs text-slate-500">
                     上方显示英文单词，隐藏中文释义，点击查看释义
                   </p>
@@ -636,7 +636,7 @@ export default function SelectPage() {
                 className={cn(
                   'flex w-full items-center gap-4 rounded-2xl border-2 p-4 text-left transition-all duration-200 hover:shadow-lg',
                   studyConfig?.lookSubMode === 'meaning-word'
-                    ? 'border-[#234C3F] bg-[#234C3F] shadow-[#E0E8DF]'
+                    ? 'border-[#234C3F] bg-[#E8ECE3] shadow-[#E0E8DF]'
                     : 'border-slate-200 bg-white hover:border-[#C7D5C0]'
                 )}
               >
@@ -703,7 +703,7 @@ export default function SelectPage() {
                 className={cn(
                   'flex w-full items-center gap-4 rounded-2xl border-2 p-4 text-left transition-all duration-200 hover:shadow-lg',
                   studyConfig?.spellingSubMode === 'meaning-spelling'
-                    ? 'border-[#234C3F] bg-[#234C3F] shadow-[#E0E8DF]'
+                    ? 'border-[#234C3F] bg-[#E8ECE3] shadow-[#E0E8DF]'
                     : 'border-slate-200 bg-white hover:border-[#C7D5C0]'
                 )}
               >
@@ -728,7 +728,7 @@ export default function SelectPage() {
                 className={cn(
                   'flex w-full items-center gap-4 rounded-2xl border-2 p-4 text-left transition-all duration-200 hover:shadow-lg',
                   studyConfig?.spellingSubMode === 'audio-spelling'
-                    ? 'border-[#234C3F] bg-[#234C3F] shadow-[#E0E8DF]'
+                    ? 'border-[#234C3F] bg-[#E8ECE3] shadow-[#E0E8DF]'
                     : 'border-slate-200 bg-white hover:border-[#C7D5C0]'
                 )}
               >
