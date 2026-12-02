@@ -336,7 +336,7 @@ export default function CollectionPage() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
-            <BookMarked className="h-6 w-6 text-white" />
+            <BookMarked className="h-6 w-6 text-[#234C3F]" />
             生词整理
           </h1>
           <p className="mt-1 text-sm text-slate-500">
