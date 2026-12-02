@@ -265,7 +265,7 @@ export default function UploadPage() {
       <div className="mx-auto flex max-w-[1440px] min-h-screen">
 
         {/* ======== 左侧侧边栏 ======== */}
-        <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col bg-[#FAF8F2] border-r border-[#EDE8DC]">
+        <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col bg-[#FAF8F2] border-r border-[#E0E8DF]">
           {/* Logo - 与右侧 Hello 大标题顶部平行 */}
           <div className="flex items-center justify-center pt-16 pb-6">
             <img src="/logo.png" alt="尚远国际" className="w-[140px]" />
@@ -523,8 +523,8 @@ export default function UploadPage() {
                 className={cn(
                   'cursor-pointer rounded-2xl border-2 border-dashed px-8 py-14 text-center transition-all',
                   dragActive
-                    ? 'border-[#234C3F] bg-[#EDE8DC]'
-                    : 'border-[#D5D0C4] bg-white hover:border-[#234C3F]/50',
+                    ? 'border-[#234C3F] bg-[#E8ECE3]'
+                    : 'border-[#C7D5C0] bg-white hover:border-[#234C3F]/50',
                 )}
               >
                 <CloudUpload className="mx-auto mb-3 h-10 w-10 text-[#C4C0B4]" />
@@ -532,7 +532,7 @@ export default function UploadPage() {
                 <p className="mt-1.5 text-[12px] text-[#9AA59E]">支持 .xlsx / .xls 格式</p>
               </div>
             ) : filteredBooks.length === 0 ? (
-              <div className="rounded-2xl border border-[#EDE8DC] bg-white px-8 py-12 text-center">
+              <div className="rounded-2xl border border-[#C7D5C0] bg-white px-8 py-12 text-center">
                 <FileSpreadsheet className="mx-auto mb-3 h-10 w-10 text-[#C4C0B4]" />
                 <p className="text-[14px] text-[#9AA59E]">没有找到匹配的词表</p>
               </div>
@@ -543,19 +543,19 @@ export default function UploadPage() {
                   return (
                     <div
                       key={book.id}
-                      className="group relative flex items-center gap-5 rounded-2xl border border-[#EDE8DC] bg-white px-6 py-4 transition-all hover:border-[#D5D0C4] hover:shadow-[0_4px_16px_rgba(35,76,63,0.06)]"
+                      className="group relative flex items-center gap-5 rounded-2xl border border-[#E0E8DF] bg-white px-6 py-4 transition-all hover:border-[#C7D5C0] hover:shadow-[0_4px_16px_rgba(35,76,63,0.06)]"
                     >
                       {/* 左侧图标 */}
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F0EDE4]">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E8ECE3]">
                         <FileSpreadsheet className="h-[22px] w-[22px] text-[#234C3F]" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <h4 className="truncate text-[14px] font-semibold text-[#234C3F]">{book.fileName}</h4>
                         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] text-[#8A968E]">
                           <span>{book.sheets.length} 个单元</span>
-                          <span className="text-[#D5D0C4]">·</span>
+                          <span className="text-[#D5DDD2]">·</span>
                           <span>{totalWords} 个单词</span>
-                          <span className="text-[#D5D0C4]">·</span>
+                          <span className="text-[#D5DDD2]">·</span>
                           <span>上传于 {formatDate(book.uploadedAt)}</span>
                         </div>
                       </div>
