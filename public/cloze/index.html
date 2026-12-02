@@ -1719,30 +1719,57 @@ function showCkPop(targetEl,word){
   ckPopEl.style.display='block';
   $('#ckPw').textContent=word;
   var rect=targetEl.getBoundingClientRect();
-  /* 弹出位置：目标单词正下方，自动避免出屏 */
-  var left=rect.left;
-  var top=rect.bottom+6;
+  var left=rect.left, top=rect.bottom+6;
   var pw=ckPopEl.offsetWidth, ph=ckPopEl.offsetHeight;
   if(left+pw>window.innerWidth-8) left=window.innerWidth-pw-8;
   if(left<8) left=8;
   if(top+ph>window.innerHeight-8) top=rect.top-ph-6;
-  ckPopEl.style.left=left+'px';
-  ckPopEl.style.top=top+'px';
-  /* 绑定一次性点击按钮 */
+  ckPopEl.style.left=left+'px'; ckPopEl.style.top=top+'px';
   var btn=$('#ckAdd');
   btn.onclick=function(e){
     e.stopPropagation();
-    sendWords([word]); hideCkPop();
+    queuePush(word); hideCkPop();
   };
 }
-function hideCkPop(){
-  if(ckPopEl) ckPopEl.style.display='none';
+function hideCkPop(){ if(ckPopEl) ckPopEl.style.display='none'; }
+
+/* ---------- 加词入队（统一入口：填空单词 / ckPop / 全部加入） ---------- */
+var addQueue=[];
+function queueHas(w){ return addQueue.indexOf(w.toLowerCase())>=0; }
+function queuePush(w){
+  w=String(w).toLowerCase().trim();
+  if(!w||queueHas(w)){ toast('已在待加入列表中'); return; }
+  addQueue.push(w); refreshQueue(); toast('已加入待加入列表：'+w);
 }
+function queueRemove(i){ addQueue.splice(i,1); refreshQueue(); }
+function queueSend(){
+  if(addQueue.length===0) return;
+  sendWords(addQueue.slice()); addQueue=[]; refreshQueue();
+  setTimeout(function(){ closeModal(doModal); renderDirectory(); },500);
+}
+function queueHtml(){
+  if(addQueue.length===0) return '<span class="muted" id="qEmpty">尚未选择任何单词 —— 点击下方「＋ 加入词表」或原文里任意英文单词</span>';
+  return addQueue.map(function(w,i){
+    return '<span class="qword">'+esc(w)+' <button type="button" data-qidx="'+i+'" title="从队列移除">×</button></span>';
+  }).join('');
+}
+function refreshQueue(){
+  var c=$('#qCount'); if(c) c.textContent=addQueue.length;
+  var l=$('#qList'); if(l) l.innerHTML=queueHtml();
+  var s=$('#queueSend'); if(s) s.disabled=addQueue.length===0;
+  /* 同步禁用所有已入队的按钮 */
+  $$('#doResult .add-word, #doResult .add-toq').forEach(function(b){
+    var w=b.dataset.word.toLowerCase(); b.disabled=queueHas(w);
+  });
+}
+
 document.addEventListener('click',function(e){
-  /* ck-word 点击 → 显示 popover（result & review 模式 passage 都生效） */
   var t=e.target.closest('.ck-word');
   if(t){ ensureCkPop(); showCkPop(t, t.dataset.word); return; }
-  /* 点 popover 内部按钮：click 冒泡到这里被下面的 hide 前拦截 */
+  var x=e.target.closest('[data-qidx]');
+  if(x){ queueRemove(parseInt(x.dataset.qidx,10)); return; }
+  var send=$('#queueSend');
+  if(send&&e.target===send&&!send.disabled){ queueSend(); return; }
   if(!ckPopEl||ckPopEl.style.display==='none') return;
   if(e.target.closest('#ckPop')) return;
   hideCkPop();
@@ -1765,26 +1792,31 @@ function submitDo(){
   var banner='<div class="result-banner '+(res.score===res.total?'good':'bad')+'">'+
     '<div class="big">'+res.pct+'%</div>'+
     '<div>按单词核对：共 '+res.total+' 个填空单词，答对 <b>'+res.score+'</b> 个，答错 <b>'+wrong.length+'</b> 个'+(res.score===res.total?'，全部正确！':'。')+'</div></div>';
+  addQueue=[]; refreshQueue();  // 重置队列
   var panel=banner+
     '<section class="answer-panel"><div class="answer-panel-title">'+
       '<span>填空单词 · 共 '+words.length+' 个'+(wrong.length?'（答错 '+wrong.length+' 个）':'')+'</span>'+
-      '<button class="btn soft sm" id="addAllWords" type="button">＋ 全部加入词表</button></div><div class="answer-list">'+
+      '<button class="btn soft sm" id="addAllWords" type="button">＋ 全部入队</button></div><div class="answer-list">'+
       words.map(function(w){
         return '<div class="answer-item'+(w.correct?' ok-item':'')+'">'+
           numHtml(w.num,!w.correct)+'<b>'+esc(w.word)+'</b>'+
           '<span class="muted">'+(w.correct?'✓ 答对':'你填：'+esc(w.givenWord||'—'))+'</span>'+
           '<button class="btn ghost sm add-word" type="button" data-word="'+esc(w.word)+'">＋ 加入词表</button></div>';
-      }).join('')+'</div><div class="muted" style="padding:10px 2px 2px">💡 提示：点击原文里任意英文单词，可直接弹出「加入词表」浮层</div></section>';
+      }).join('')+'</div></section>'+
+    '<section class="answer-panel queue-panel" style="border-top:2px solid #E0E8DF;background:#F6F8F3">'+
+      '<div class="answer-panel-title"><span>待加入词表（共 <b id="qCount">0</b> 个）</span>'+
+      '<button class="btn primary sm" id="queueSend" type="button" disabled>全部加入词表</button></div>'+
+      '<div id="qList" style="padding:10px 2px">'+queueHtml()+'</div>'+
+      '<div class="muted" style="font-size:12px">💡 点击原文里任意英文单词，也会被加入此列表</div></section>';
   $('#doResult').innerHTML=panel;
-  /* 结果弹窗里的「加入词表」按钮 */
-  var addAll=$('#addAllWords');
-  if(addAll) addAll.addEventListener('click',function(){
-    sendWords(words.map(function(w){return w.word}));
+  /* 填空单词区「加入词表 / 全部入队」→ 统一入队 */
+  $('#addAllWords').addEventListener('click',function(){
+    words.forEach(function(w){ queuePush(w.word); });
   });
   $$('#doResult .add-word').forEach(function(b){
-    b.addEventListener('click',function(){ sendWords([b.dataset.word]); });
+    b.addEventListener('click',function(){ queuePush(b.dataset.word); });
   });
-  /* passage 里 ck-word 点击 → 显示 mini popover（全局，result & review 模式都生效） */
+  refreshQueue();
   ensureCkPop();
   $('#doFoot').innerHTML='<div class="do-progress">本次练习已完成</div>'+
     '<div class="foot-actions"><button class="btn ghost" data-do="close">关闭</button>'+
