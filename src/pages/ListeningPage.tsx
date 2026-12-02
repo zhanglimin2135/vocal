@@ -736,8 +736,7 @@ export default function ListeningPage(props: {
           </aside>
 
           <section className="min-w-0 flex-1 px-5 py-5 sm:px-7 lg:flex lg:min-h-0 lg:flex-col">
-            {/* 内层头部：标题 + 工具条（与阅读填空目录页一致） */}
-            {/* 轻量操作栏：排序 + 上传音频（原来在中间导航栏和顶部栏的功能合并到这里） */}
+            {/* 操作栏：排序 + 添加音频（排序放最前，添加音频紧跟其后） */}
             <div className="mb-5 flex flex-wrap items-center gap-2">
               {!sorting && categoryEntries.length > 1 && (
                 <button
@@ -749,29 +748,14 @@ export default function ListeningPage(props: {
                 </button>
               )}
               <button
-                onClick={() => requireUnlock(() => setDialog('link'))}
+                onClick={() => requireUnlock(() => navigate('/listening/splitter'))}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#234C3F] px-4 py-1.5 text-xs font-semibold text-white shadow-sm shadow-[#C7D5C0] transition hover:-translate-y-0.5 hover:brightness-95 hover:shadow-md"
               >
                 <Plus className="h-3.5 w-3.5" />
-                粘贴链接
+                添加音频
               </button>
-              <button
-                onClick={() => requireUnlock(() => htmlInputRef.current?.click())}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#234C3F]/20 bg-white px-4 py-1.5 text-xs font-semibold text-[#234C3F] shadow-sm transition hover:border-[#234C3F] hover:bg-[#E8ECE3]"
-              >
-                <FileUp className="h-3.5 w-3.5" />
-                导入网页
-              </button>
-              {!embedded && (
-                <button
-                  onClick={() => requireUnlock(() => navigate('/listening/splitter'))}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-1.5 text-xs font-medium text-slate-600 shadow-sm transition hover:border-[#C7D5C0] hover:text-[#234C3F]"
-                >
-                  <Volume2 className="h-3.5 w-3.5" />
-                  上传音频
-                </button>
-              )}
             </div>
+            {/* 隐藏的 file input（导入网页功能保留但不在 UI 上暴露，避免混乱） */}
             <input
               ref={htmlInputRef}
               type="file"
@@ -780,6 +764,9 @@ export default function ListeningPage(props: {
               className="hidden"
               onChange={(e) => handleHtmlFiles(e.target.files)}
             />
+            {/* 隐藏的粘贴链接入口（同上，功能保留但 UI 简化） */}
+            <button onClick={() => requireUnlock(() => setDialog('link'))} className="hidden" aria-hidden="true" />
+            <button onClick={() => requireUnlock(() => htmlInputRef.current?.click())} className="hidden" aria-hidden="true" />
 
         {/* 排序提示条（吸顶，滚动时始终可见） */}
         {sorting && categoryEntries.length > 0 && (
