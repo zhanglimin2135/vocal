@@ -1150,7 +1150,7 @@ function cardHtml(ex,i){
       '<div class="ex-actions">'+
         '<button class="star-btn'+(ex.starred?' on':'')+'" data-act="star" data-id="'+ex.id+'" title="'+(ex.starred?'取消标星':'标星这道题')+'">'+(ex.starred?'★':'☆')+'</button>'+
         '<button class="btn ghost sm" data-act="do" data-id="'+ex.id+'">做题</button>'+
-        '<button class="btn soft sm" data-act="review" data-id="'+ex.id+'">复习</button>'+
+        '<button class="btn soft sm" data-act="review" data-id="'+ex.id+'"'+(!done?' disabled title="请先做题提交后再复习"':'')+'>复习</button>'+
         '<button class="icon-btn" data-act="delete" data-id="'+ex.id+'" title="删除这道题">×</button>'+
       '</div></div>'+
   '</article>';
@@ -1205,6 +1205,7 @@ $('#searchClear').addEventListener('click',function(){
 });
 $('#grid').addEventListener('click',function(e){
   var b=e.target.closest('[data-act]'); if(!b) return;
+  if(b.disabled) return;
   var act=b.dataset.act,id=b.dataset.id;
   if(act==='add') requireAdmin(openAdd);
   else if(act==='do') openDo(id);
