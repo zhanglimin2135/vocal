@@ -709,15 +709,15 @@ interface UnitCardProps {
 
 function UnitCard({ unit, expanded, onToggle, onDeleteUnit, onDeleteWord, onCopy, onPlay, onQuiz, onSpell, cloze }: UnitCardProps) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-[#E0E8DF] bg-white shadow-sm">
       {/* 单元头 */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-[#234C3F] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C7D5C0] bg-[#E8ECE3] px-4 py-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <BookOpen className="h-4 w-4 shrink-0 text-white" />
-            <h3 className="truncate text-sm font-bold text-white">{unit.name}</h3>
+            <BookOpen className="h-4 w-4 shrink-0 text-[#234C3F]" />
+            <h3 className="truncate text-sm font-bold text-[#234C3F]">{unit.name}</h3>
           </div>
-          <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[#C7D5C0]">
+          <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[#5A6B60]">
             <span>共 {unit.words.length} 词</span>
             <span>· {formatTimestamp(unit.createdAt)}</span>
           </div>
@@ -725,28 +725,28 @@ function UnitCard({ unit, expanded, onToggle, onDeleteUnit, onDeleteWord, onCopy
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => onQuiz('word-meaning')}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-[13px] font-bold text-[#234C3F] transition hover:bg-[#E8ECE3] active:translate-y-0.5"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-[13px] font-bold text-[#234C3F] border border-[#C7D5C0] transition hover:bg-white/80 active:translate-y-0.5"
           >
             <BookOpen className="h-4 w-4" /> {cloze ? '看词说意' : '看词识意'}
           </button>
           {cloze ? (
             <button
               onClick={onSpell}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-[13px] font-bold text-[#234C3F] transition hover:bg-[#E8ECE3] active:translate-y-0.5"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-[13px] font-bold text-[#234C3F] border border-[#C7D5C0] transition hover:bg-white/80 active:translate-y-0.5"
             >
               <SpellCheck className="h-4 w-4" /> 释义拼写
             </button>
           ) : (
             <button
               onClick={() => onQuiz('meaning-word')}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-[13px] font-bold text-[#234C3F] transition hover:bg-[#E8ECE3] active:translate-y-0.5"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-[13px] font-bold text-[#234C3F] border border-[#C7D5C0] transition hover:bg-white/80 active:translate-y-0.5"
             >
               <Headphones className="h-4 w-4" /> 听音辨义
             </button>
           )}
           <button
             onClick={onCopy}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/40 bg-white/10 px-4 py-1.5 text-[13px] font-bold text-white transition hover:bg-white/20 active:translate-y-0.5"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#C7D5C0] bg-white px-4 py-1.5 text-[13px] font-bold text-[#234C3F] transition hover:bg-[#E8ECE3] active:translate-y-0.5"
           >
             <Copy className="h-4 w-4" /> 复制本单元
           </button>
@@ -754,14 +754,14 @@ function UnitCard({ unit, expanded, onToggle, onDeleteUnit, onDeleteWord, onCopy
             onClick={() => {
               if (confirm(`删除整个单元「${unit.name}」？`)) onDeleteUnit();
             }}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white transition hover:bg-white/20"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#C7D5C0] bg-white text-[#8B3A2E] transition hover:bg-[#8B3A2E]/10"
             title="删除单元"
           >
             <Trash2 className="h-4 w-4" />
           </button>
           <button
             onClick={onToggle}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white transition hover:bg-white/20"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#C7D5C0] bg-white text-[#234C3F] transition hover:bg-[#E8ECE3]"
             title={expanded ? '收起' : '展开'}
           >
             {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}

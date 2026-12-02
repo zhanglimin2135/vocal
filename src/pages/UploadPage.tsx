@@ -441,17 +441,17 @@ export default function UploadPage() {
                 </div>
               </div>
 
-              {/* 自己整理 —— 鼠尾草绿宽卡（跟托福卡色调统一） */}
+              {/* 自己整理 —— 墨绿宽卡（跟初中卡同色系，4卡里唯一深色 accent） */}
               <div className="w-6" />
               <div
                 onClick={() => { navigate('/collection'); }}
-                className="group flex-[1.4] cursor-pointer overflow-hidden rounded-2xl bg-[#E8ECE3] px-5 py-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                className="group flex-[1.4] cursor-pointer overflow-hidden rounded-2xl bg-[#234C3F] px-5 py-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:brightness-95"
               >
                 <div className="flex items-baseline gap-2">
-                  <span className="text-[20px] font-bold text-[#234C3F] leading-none tracking-[0.12em]">自己整理</span>
-                  <span className="text-[13px] text-[#5A6B60] tracking-[0.08em]">词汇</span>
+                  <span className="text-[20px] font-bold text-white leading-none tracking-[0.12em]">自己整理</span>
+                  <span className="text-[13px] text-[#C7D5C0] tracking-[0.08em]">词汇</span>
                 </div>
-                <div className="mt-3 text-[11px] text-[#5A6B60] tracking-wide">自己的生词表</div>
+                <div className="mt-3 text-[11px] text-[#C7D5C0] tracking-wide">自己的生词表</div>
               </div>
             </div>
           </section>
