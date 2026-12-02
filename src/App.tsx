@@ -38,44 +38,8 @@ function AppShell() {
     hydrate();
   }, [hydrate]);
 
-  // 首屏渲染完成后，空闲时按批次预取其它页面与背景知识手册
-  useEffect(() => {
-    let cancelled = false;
-
-    const prefetch = () => {
-      if (cancelled) return;
-      // 第 1 批：听力精听；第 2 批：生词整理 + 四级词表；第 3 批：选词/学习页
-      import('@/pages/ListeningPage')
-        .then(() => Promise.all([import('@/pages/CollectionPage'), import('@/pages/CET4Page')]))
-        .then(() => Promise.all([import('@/pages/SelectPage'), import('@/pages/StudyPage')]))
-        .catch(() => { /* 预取失败不影响正常点击时的按需加载 */ });
-
-      // 背景知识 / 阅读推荐是独立静态页面：低优先级预取，用户点开时秒开
-      ['/background-handbook.html', '/reading-shelf.html'].forEach((href) => {
-        const link = document.createElement('link');
-        link.rel = 'prefetch';
-        link.href = href;
-        document.head.appendChild(link);
-      });
-    };
-
-    const ric = (window as any).requestIdleCallback as
-      | ((cb: () => void, opts?: { timeout: number }) => number)
-      | undefined;
-
-    if (ric) {
-      const id = ric(prefetch, { timeout: 3000 });
-      return () => {
-        cancelled = true;
-        (window as any).cancelIdleCallback?.(id);
-      };
-    }
-    const timer = window.setTimeout(prefetch, 1200);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, []);
+  // 不再激进预取所有页面 —— 用户点击哪个再加载哪个，利用浏览器 HTTP 缓存 + Vite 产物文件名哈希天然缓存命中
+  // 这样首页初始 idle 阶段的网络带宽不会被 500KB+ 的懒页面占用，首屏交互更流畅
 
   return (
     <Suspense fallback={<PageFallback />}>

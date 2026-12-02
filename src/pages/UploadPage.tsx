@@ -43,7 +43,7 @@ import {
 // 懒加载听力精听目录组件（嵌入首页右侧面板时按需加载）
 const ListeningPage = lazy(() => import('@/pages/ListeningPage'));
 // 导入精听分类常量（二级菜单用）
-import { LISTENING_CATEGORIES } from '@/pages/ListeningPage';
+import { LISTENING_CATEGORIES } from '@/constants/listening';
 // 导入全局状态管理 Hook（Zustand）
 import { useAppStore } from '@/store/appStore';
 // Excel 解析工具改为按需动态加载（见 handleFile），避免 xlsx 打进首屏包

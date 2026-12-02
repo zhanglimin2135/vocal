@@ -22,31 +22,15 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '@/store/appStore';
 import type { ListeningCategory, ListeningEntry, SentenceSegment } from '@/types';
+import { LISTENING_CATEGORIES, categoryLabel } from '@/constants/listening';
 import { getHtmlPage, saveHtmlPage, deleteHtmlPage } from '@/utils/htmlStore';
 import { cloudFetchHtml, cloudUploadHtml, isCloudEnabled } from '@/utils/cloudStore';
 import { injectLookup } from '@/utils/lookupInject';
 import { cn } from '@/lib/utils';
 
-// ============================================
-// 精听目录大类
-// ============================================
-
-/** 目录的四个大类（标签顺序即页面展示顺序） */
-export const LISTENING_CATEGORIES: { id: ListeningCategory; label: string }[] = [
-  { id: 'toefl-new', label: 'TOEFL（新版）' },
-  { id: 'toefl-old', label: 'TOEFL（旧版）' },
-  { id: 'toefl-junior', label: 'TOEFL Junior' },
-  { id: 'ielts', label: '雅思（IELTS）' },
-];
-
 /** 旧数据没有 category 字段，统一归入 TOEFL（新版） */
 export function categoryOf(entry: ListeningEntry): ListeningCategory {
   return entry.category || 'toefl-new';
-}
-
-/** 分类 id → 显示名称 */
-export function categoryLabel(id: ListeningCategory): string {
-  return LISTENING_CATEGORIES.find((c) => c.id === id)?.label || 'TOEFL（新版）';
 }
 
 // ============================================
