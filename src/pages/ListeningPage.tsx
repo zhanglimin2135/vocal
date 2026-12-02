@@ -736,9 +736,29 @@ export default function ListeningPage(props: {
           </aside>
 
           <section className="min-w-0 flex-1 px-5 py-5 sm:px-7 lg:flex lg:min-h-0 lg:flex-col">
-            {/* 操作栏：排序 + 添加音频（排序放最前，添加音频紧跟其后） */}
-            <div className="mb-5 flex flex-wrap items-center gap-2">
-              {!sorting && categoryEntries.length > 1 && (
+            {/* 操作栏（全部靠右）：搜索框 + 排序 + 添加音频 */}
+            <div className="mb-5 flex flex-wrap items-center justify-end gap-2">
+              {/* 搜索框 */}
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="搜索精听"
+                  className="w-40 rounded-xl border border-slate-200 bg-white py-1.5 pl-9 pr-8 text-[13px] text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#234C3F] focus:ring-2 focus:ring-[#E0E8DF]"
+                />
+                {search && (
+                  <button
+                    onClick={() => setSearch('')}
+                    title="清空搜索"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+              {/* 排序按钮：始终显示 */}
+              {!sorting && (
                 <button
                   onClick={() => requireUnlock(() => setSorting(true))}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 shadow-sm transition hover:border-[#C7D5C0] hover:text-[#234C3F]"
@@ -747,6 +767,7 @@ export default function ListeningPage(props: {
                   排序
                 </button>
               )}
+              {/* 添加音频 */}
               <button
                 onClick={() => requireUnlock(() => navigate('/listening/splitter'))}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#234C3F] px-4 py-1.5 text-xs font-semibold text-white shadow-sm shadow-[#C7D5C0] transition hover:-translate-y-0.5 hover:brightness-95 hover:shadow-md"
@@ -755,7 +776,7 @@ export default function ListeningPage(props: {
                 添加音频
               </button>
             </div>
-            {/* 隐藏的 file input（导入网页功能保留但不在 UI 上暴露，避免混乱） */}
+            {/* 隐藏的 file input（导入网页功能保留但不在 UI 上暴露） */}
             <input
               ref={htmlInputRef}
               type="file"
@@ -764,7 +785,6 @@ export default function ListeningPage(props: {
               className="hidden"
               onChange={(e) => handleHtmlFiles(e.target.files)}
             />
-            {/* 隐藏的粘贴链接入口（同上，功能保留但 UI 简化） */}
             <button onClick={() => requireUnlock(() => setDialog('link'))} className="hidden" aria-hidden="true" />
             <button onClick={() => requireUnlock(() => htmlInputRef.current?.click())} className="hidden" aria-hidden="true" />
 
