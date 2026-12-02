@@ -935,7 +935,7 @@ export default function ListeningPage() {
                     </span>
                   )}
                   {/* 序号：浅色底方框 + 上下居中 */}
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#E0E8DF]/55 text-[11px] font-semibold tabular-nums text-white">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#E0E8DF] text-[11px] font-semibold tabular-nums text-[#234C3F]">
                     {String(rank).padStart(2, '0')}
                   </span>
                   {/* 标题（视觉主体）+ 元信息 */}
