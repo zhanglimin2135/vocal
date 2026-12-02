@@ -324,6 +324,14 @@ body{
 .answer-item{flex-wrap:wrap}
 .answer-item.ok-item{background:#f2fbf6;border-color:#d8f0e2}
 .answer-item .add-word{margin-left:2px;padding:5px 10px;font-size:12px;border-radius:8px}
+/* 结果弹窗里的「加入队列」按钮（统一替代旧的 add-word） */
+.answer-item .add-toq{margin-left:auto;padding:5px 10px;font-size:12px;border-radius:8px}
+.answer-item .add-toq:disabled{opacity:.4;cursor:not-allowed}
+/* 底部「待加入词表」队列面板 */
+.queue-panel{margin-top:14px;border:1px solid #E0E8DF;border-top:2px solid #C7D5C0;background:#F6F8F3}
+.qword{display:inline-flex;align-items:center;gap:4px;margin:3px 4px 3px 0;padding:3px 8px 3px 10px;border-radius:999px;background:#E8ECE3;color:#234C3F;font-size:12px;font-weight:600}
+.qword button{border:none;background:transparent;color:#5A6B60;font-size:14px;line-height:1;cursor:pointer;padding:0 2px}
+.qword button:hover{color:#8B3A2E}
 /* 原文里的序号：浅灰描边圆圈，无背景色 */
 .passage .num-badge,
 .passage .num-badge.ok-num,
@@ -1509,7 +1517,7 @@ function updateDoProgress(){
   var inputs=$$('#doPassage .slot-input');
   var filled=inputs.filter(function(i){return i.value.trim()}).length;
   var p=$('#doProgress'); if(p) p.innerHTML='已填 <b>'+filled+'</b> / '+inputs.length;
-  var btn=$('#submitDo'); if(btn) btn.disabled=filled<inputs.length||doState.submitted;
+  var btn=$('#submitDo'); if(btn) btn.disabled=doState.submitted;
 }
 /* ---------- 做题输入限制：只允许英文键盘逐字输入 ---------- */
 /* 与「可选为填空的字符」保持一致：拉丁字母（含重音字母），不含数字、标点、中文等 */
@@ -1659,10 +1667,23 @@ function sendWords(list){
     toast('已复制单词：'+list.join(', '));
   }
 }
+var addQueue=[];  // 结果弹窗里用户选中的待加入词表的单词（先入队、最后一起 send）
+
+/* 从 ex.tokens 原文里抽取所有英文单词（排除已作为填空答案的），去重 */
+function extractOtherWords(ex, answerWords){
+  if(!ex||!ex.tokens) return [];
+  var skip={}; (answerWords||[]).forEach(function(w){ skip[String(w).toLowerCase()]=1; });
+  var found={}, re=/[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F\-']{1,}/g;
+  ex.tokens.forEach(function(t){
+    if(t.t!=='text'||!t.v) return;
+    String(t.v).toLowerCase().replace(re,function(m){ found[m]=1; });
+  });
+  return Object.keys(found).filter(function(w){ return !skip[w]; }).sort();
+}
+
 function submitDo(){
   if(doState.submitted) return;  var ex=findEx(doState.id); if(!ex) return;
   var inputs=$$('#doPassage .slot-input');
-  if(inputs.some(function(i){return !i.value.trim()})){toast('请把所有横线填完再提交');return;}
   var given=inputs.map(function(i){return i.value});
   var res=gradeAttempt(ex,given);
   var words=res.built.groups.map(function(g){
@@ -1677,24 +1698,63 @@ function submitDo(){
   var banner='<div class="result-banner '+(res.score===res.total?'good':'bad')+'">'+
     '<div class="big">'+res.pct+'%</div>'+
     '<div>按单词核对：共 '+res.total+' 个填空单词，答对 <b>'+res.score+'</b> 个，答错 <b>'+wrong.length+'</b> 个'+(res.score===res.total?'，全部正确！':'。')+'</div></div>';
-  var panel;
-  panel='<section class="answer-panel"><div class="answer-panel-title">'+
-      '<span>填空单词 · 共 '+words.length+' 个'+(wrong.length?'（答错 '+wrong.length+' 个）':'')+'</span>'+
-      '<button class="btn soft sm" id="addAllWords" type="button">＋ 全部加入词表</button></div><div class="answer-list">'+
+  var otherWords=extractOtherWords(ex, words.map(function(w){return w.word}));
+  addQueue=[];  // 每次提交结果重置
+  function queueHtml(){
+    if(addQueue.length===0) return '<span class="muted">尚未选择任何单词</span>';
+    return addQueue.map(function(w,i){
+      return '<span class="qword">'+esc(w)+' <button type="button" data-qidx="'+i+'" title="从队列移除">×</button></span>';
+    }).join('');
+  }
+  function renderPanel(){
+    return banner+
+    '<section class="answer-panel"><div class="answer-panel-title">'+
+      '<span>填空单词 · 共 '+words.length+' 个'+(wrong.length?'（答错 '+wrong.length+' 个）':'')+'</span></div><div class="answer-list">'+
       words.map(function(w){
         return '<div class="answer-item'+(w.correct?' ok-item':'')+'">'+
           numHtml(w.num,!w.correct)+'<b>'+esc(w.word)+'</b>'+
           '<span class="muted">'+(w.correct?'✓ 答对':'你填：'+esc(w.givenWord||'—'))+'</span>'+
-          '<button class="btn ghost sm add-word" type="button" data-word="'+esc(w.word)+'">＋ 加入词表</button></div>';
-      }).join('')+'</div></section>';
-  $('#doResult').innerHTML=banner+panel;
-  /* 「加入词表」：把选中的单词交给外层页面（生词整理导入弹窗） */
-  var addAll=$('#addAllWords');
-  if(addAll) addAll.addEventListener('click',function(){
-    sendWords(words.map(function(w){return w.word}));
-  });
-  $$('#doResult .add-word').forEach(function(b){
-    b.addEventListener('click',function(){ sendWords([b.dataset.word]); });
+          '<button class="btn ghost sm add-toq" type="button" data-word="'+esc(w.word)+'">＋ 加入词表</button></div>';
+      }).join('')+'</div></section>'+
+    (otherWords.length?
+    '<section class="answer-panel"><div class="answer-panel-title">'+
+      '<span>原文其他单词 · 共 '+otherWords.length+' 个</span></div><div class="answer-list">'+
+      otherWords.map(function(w){
+        return '<div class="answer-item">'+
+          '<b>'+esc(w)+'</b>'+
+          '<button class="btn ghost sm add-toq" type="button" data-word="'+esc(w)+'">＋ 加入词表</button></div>';
+      }).join('')+'</div></section>':'')+
+    '<section class="answer-panel queue-panel" id="queuePanel" style="border-top:2px solid #E0E8DF;background:#F6F8F3">'+
+      '<div class="answer-panel-title"><span>待加入词表（共 <b id="qCount">0</b> 个）</span>'+
+      '<button class="btn primary sm" id="queueSend" type="button" disabled>全部加入词表</button></div>'+
+      '<div id="qList" style="padding:10px 2px">'+queueHtml()+'</div></section>';
+  }
+  $('#doResult').innerHTML=renderPanel();
+  /* 事件绑定：加入队列 / 从队列移除 / 全部发送 */
+  function refreshQueue(){
+    $('#qCount').textContent=addQueue.length;
+    $('#qList').innerHTML=queueHtml();
+    var btn=$('#queueSend'); if(btn) btn.disabled=addQueue.length===0;
+    /* 更新所有 add-toq 按钮的 disable 状态（已在队列里的置灰） */
+    $$('#doResult .add-toq').forEach(function(b){
+      var w=b.dataset.word; b.disabled=addQueue.indexOf(w)>=0;
+    });
+  }
+  $('#doResult').addEventListener('click',function(e){
+    var b=e.target.closest('.add-toq'); if(b){
+      if(b.disabled) return;
+      var w=b.dataset.word; addQueue.push(w); refreshQueue();
+      toast('已加入：'+w); return;
+    }
+    var x=e.target.closest('[data-qidx]'); if(x){
+      var i=parseInt(x.dataset.qidx,10); addQueue.splice(i,1); refreshQueue(); return;
+    }
+    var send=$('#queueSend'); if(send&&e.target===send&&!send.disabled){
+      if(addQueue.length===0) return;
+      sendWords(addQueue); addQueue=[]; refreshQueue();
+      /* 加入成功后关闭做题弹窗 */
+      setTimeout(function(){ closeModal(doModal); renderDirectory(); },600);
+    }
   });
   $('#doFoot').innerHTML='<div class="do-progress">本次练习已完成</div>'+
     '<div class="foot-actions"><button class="btn ghost" data-do="close">关闭</button>'+
