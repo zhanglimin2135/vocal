@@ -12,7 +12,7 @@
  */
 
 // 从 React 导入需要的 Hook：状态管理、回调函数缓存、DOM 引用、副作用
-import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
+import { useState, useCallback, useRef, useEffect, useMemo, lazy, Suspense } from 'react';
 // 从 react-router-dom 导入路由跳转 Hook
 import { useNavigate } from 'react-router-dom';
 // 从 lucide-react 导入 UI 图标组件
@@ -38,7 +38,12 @@ import {
   Plus,
   Search,
   LayoutGrid,
+  ChevronDown,
 } from 'lucide-react';
+// 懒加载听力精听目录组件（嵌入首页右侧面板时按需加载）
+const ListeningPage = lazy(() => import('@/pages/ListeningPage'));
+// 导入精听分类常量（二级菜单用）
+import { LISTENING_CATEGORIES } from '@/pages/ListeningPage';
 // 导入全局状态管理 Hook（Zustand）
 import { useAppStore } from '@/store/appStore';
 // Excel 解析工具改为按需动态加载（见 handleFile），避免 xlsx 打进首屏包
@@ -46,6 +51,7 @@ import { useAppStore } from '@/store/appStore';
 import type { VocabularyBook } from '@/types';
 // 导入 Tailwind 类名合并工具
 import { cn } from '@/lib/utils';
+import type { ListeningCategory } from '@/types';
 
 // 上传状态的联合类型定义：空闲 / 加载中 / 成功 / 失败
 type UploadStatus = 'idle' | 'loading' | 'success' | 'error';
@@ -65,6 +71,13 @@ export default function UploadPage() {
   // useState：管理拖拽文件时的高亮状态（true=拖拽中，控制上传区样式）
   const [dragActive, setDragActive] = useState(false);
   const [bookSearch, setBookSearch] = useState('');
+
+  // ===== 右侧内容区 tab 切换：单词板块 / 听力精听 =====
+  const [activeSection, setActiveSection] = useState<'words' | 'listening'>('words');
+  // 听力精听二级菜单当前选中的分类（传给内嵌 ListeningPage 的 activeCategory）
+  const [listeningCategory, setListeningCategory] = useState<ListeningCategory>('toefl-new');
+  // 听力精听二级菜单是否展开（默认展开，让用户看到有分类可选）
+  const [listeningExpanded, setListeningExpanded] = useState(true);
 
   // ===== 欢迎弹窗：30 分钟内只弹一次，5 秒后自动消失 =====
   // showWelcome：弹窗是否挂载在页面上
@@ -260,18 +273,70 @@ export default function UploadPage() {
 
           {/* 模块列表 - 整体下移，第一个与右侧固定词表标题平行 */}
           <nav className="mt-10 flex flex-col gap-1 px-4">
-            {/* 单词板块 - 当前页高亮 */}
-            <button className="group flex items-center gap-3 rounded-xl bg-[#234C3F] px-4 py-3 text-left shadow-sm transition">
-              <LayoutGrid className="h-[18px] w-[18px] text-white" />
-              <span className="text-[15px] font-semibold tracking-wide text-white">单词板块</span>
-            </button>
+            {/* 单词板块 - state 驱动高亮 */}
             <button
-              onClick={() => navigate('/listening')}
-              className="group flex items-center gap-3 rounded-xl px-4 py-3 text-left text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F] transition"
+              onClick={() => setActiveSection('words')}
+              className={cn(
+                'group flex items-center gap-3 rounded-xl px-4 py-3 text-left transition',
+                activeSection === 'words'
+                  ? 'bg-[#234C3F] text-white shadow-sm'
+                  : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+              )}
             >
-              <Volume2 className="h-[18px] w-[18px]" />
-              <span className="text-[15px] tracking-wide">听力精听</span>
+              <LayoutGrid className={cn('h-[18px] w-[18px]', activeSection === 'words' && 'text-white')} />
+              <span className="text-[15px] tracking-wide font-semibold">单词板块</span>
             </button>
+
+            {/* 听力精听 - 点击展开/收起二级菜单，state 驱动高亮 */}
+            <div>
+              <button
+                onClick={() => {
+                  setActiveSection('listening');
+                  setListeningExpanded((v) => !v);
+                }}
+                className={cn(
+                  'group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition',
+                  activeSection === 'listening'
+                    ? 'bg-[#234C3F] text-white shadow-sm'
+                    : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+                )}
+              >
+                <Volume2 className={cn('h-[18px] w-[18px]', activeSection === 'listening' && 'text-white')} />
+                <span className="flex-1 text-[15px] tracking-wide">听力精听</span>
+                <ChevronDown className={cn(
+                  'h-4 w-4 transition-transform duration-200',
+                  listeningExpanded && 'rotate-180',
+                  activeSection === 'listening' ? 'text-white' : 'text-current'
+                )} />
+              </button>
+              {/* 二级菜单：四个精听分类 */}
+              {listeningExpanded && (
+                <div className="mt-1 ml-4 flex flex-col gap-0.5 border-l-2 border-[#E0E8DF] pl-3">
+                  {LISTENING_CATEGORIES.map((c) => {
+                    const subActive = activeSection === 'listening' && listeningCategory === c.id;
+                    return (
+                      <button
+                        key={c.id}
+                        onClick={() => {
+                          setActiveSection('listening');
+                          setListeningCategory(c.id);
+                        }}
+                        className={cn(
+                          'rounded-lg px-3 py-1.5 text-left text-[13px] transition',
+                          subActive
+                            ? 'bg-[#C7D5C0] font-semibold text-[#234C3F]'
+                            : 'text-[#6B7B70] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+                        )}
+                      >
+                        {c.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* 以下模块仍用路由跳转（独立页面） */}
             <button
               onClick={() => navigate('/cloze')}
               className="group flex items-center gap-3 rounded-xl px-4 py-3 text-left text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F] transition"
@@ -299,6 +364,9 @@ export default function UploadPage() {
         {/* ======== 主内容区 ======== */}
         <main className="min-w-0 flex-1 px-14 pt-16 pb-16">
 
+          {/* ======== 单词板块内容（默认显示） ======== */}
+          {activeSection === 'words' && (
+            <>
           {/* ======== Welcome 欢迎区 ======== */}
           <div className="mb-14">
             <h1 className="font-bold text-[40px] leading-none text-[#234C3F]" style={{ fontFamily: '"Times New Roman", Georgia, serif' }}>
@@ -515,6 +583,20 @@ export default function UploadPage() {
               </div>
             )}
           </section>
+            </>
+          )}
+
+          {/* ======== 听力精听内容（嵌入 ListeningPage） ======== */}
+          {activeSection === 'listening' && (
+            <Suspense fallback={
+              <div className="flex items-center justify-center py-40">
+                <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-[#234C3F] border-t-transparent" />
+                <span className="ml-3 text-sm text-[#5A6B60]">加载听力精听目录…</span>
+              </div>
+            }>
+              <ListeningPage embedded initialCategory={listeningCategory} />
+            </Suspense>
+          )}
         </main>
       </div>
 
