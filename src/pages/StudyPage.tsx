@@ -2410,7 +2410,7 @@ export default function StudyPage() {
                           className={cn(
                             'cursor-pointer overflow-hidden rounded-xl border transition-all duration-300',
                             revealed
-                              ? 'max-h-96 border-[#E0E8DF] bg-[#234C3F] p-4 opacity-100'
+                              ? 'max-h-96 border-[#C7D5C0] bg-transparent p-4 opacity-100'
                               : 'max-h-14 border-dashed border-slate-200 bg-slate-50/60 p-3 opacity-80'
                           )}
                         >
@@ -2419,7 +2419,7 @@ export default function StudyPage() {
                               <p className="text-2xl font-bold tracking-tight text-slate-900">
                                 {w.word}
                               </p>
-                              <div className="mx-auto h-px w-12 bg-indigo-200" />
+                              <div className="mx-auto h-px w-12 bg-slate-200" />
                               <p className="text-sm leading-relaxed text-slate-700">{w.meaning}</p>
                             </div>
                           ) : (
