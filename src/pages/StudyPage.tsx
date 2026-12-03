@@ -2667,21 +2667,21 @@ export default function StudyPage() {
               {/* 弹窗主体（select-none：计时检查时文字不可选中，配合上面的复制拦截彻底防抄写） */}
               <div className="relative min-w-0 flex-1 select-none overflow-hidden rounded-3xl bg-white shadow-2xl">
               {/* —— 顶部进度条 + 关闭按钮 —— */}
-              <div className="flex items-center justify-between border-b border-slate-100 bg-[#E8ECE3] px-8 py-4">
+              <div className="flex items-center justify-between border-b border-[#C7D5C0] bg-[#E8ECE3] px-8 py-4">
                 <div className="flex items-center gap-2">
-                  <Timer className="h-4 w-4 text-violet-600" />
-                  <span className="text-sm font-bold text-slate-700">
-                    第 <span className="text-violet-600">{reciteIndex + 1}</span> / {reciteList.length} 个
-                    <span className="ml-1 font-normal text-slate-400">·</span>
-                    <span className="ml-1 text-amber-600">标星<span className="font-bold">{reciteStarredCount}</span>个</span>
-                    <span className="ml-1 font-normal text-slate-400">·</span>
+                  <Timer className="h-4 w-4 text-[#234C3F]" />
+                  <span className="text-sm font-bold text-[#234C3F]">
+                    第 <span className="font-black">{reciteIndex + 1}</span> / {reciteList.length} 个
+                    <span className="ml-1 font-normal text-[#5A6B60]/60">·</span>
+                    <span className="ml-1 text-[#E8A54B]">标星<span className="font-bold">{reciteStarredCount}</span>个</span>
+                    <span className="ml-1 font-normal text-[#5A6B60]/60">·</span>
                     {(() => {
                       const total = reciteList.length;
                       const wrong = reciteStarredCount;
                       const correct = total - wrong;
                       const acc = total > 0 ? roundAccuracy((correct / total) * 100) : 100;
                       return (
-                        <span className={cn('ml-1 font-bold', acc >= 90 ? 'text-emerald-600' : 'text-[#8B3A2E]')}>
+                        <span className={cn('ml-1 font-bold', acc >= 90 ? 'text-[#234C3F]' : 'text-[#8B3A2E]')}>
                           准确率<span>{acc}</span>%
                         </span>
                       );
@@ -2691,7 +2691,7 @@ export default function StudyPage() {
                 <button
                   onClick={reciteClose}
                   title="退出计时背诵"
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-[#5A6B60] transition hover:bg-[#C7D5C0] hover:text-[#234C3F]"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -2831,12 +2831,12 @@ export default function StudyPage() {
                     {/* 上方：大号播放发音按钮 */}
                     <button
                       onClick={() => void playWordAudio(cur.word)}
-                      className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-[#234C3F] text-white shadow-lg shadow-[#C7D5C0] transition hover:scale-105"
+                      className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-[#C7D5C0] text-[#234C3F] shadow-sm transition hover:scale-105 hover:brightness-95"
                       title="点击播放发音"
                     >
                       <Volume2 className="h-12 w-12" />
                     </button>
-                    <p className="mt-4 text-sm font-medium text-slate-500">
+                    <p className="mt-4 text-sm font-medium text-[#5A6B60]">
                       点击喇叭播放发音，尝试回想单词和释义
                     </p>
                     {/* 下方：点击查看/收起单词和释义（点击内容或 ↑ 键均可切换） */}
@@ -2847,10 +2847,10 @@ export default function StudyPage() {
                           title="点击收起（↑）"
                           className="w-full cursor-pointer focus:outline-none"
                         >
-                          <p className="break-words text-4xl font-black tracking-tight text-slate-900">
+                          <p className="break-words text-4xl font-black tracking-tight text-[#234C3F]">
                             {cur.word}
                           </p>
-                          <div className="mx-auto my-4 h-px w-16 bg-slate-200" />
+                          <div className="mx-auto my-4 h-px w-16 bg-[#C7D5C0]" />
                           <p className="break-words text-xl leading-relaxed text-slate-700">
                             {cur.meaning}
                           </p>

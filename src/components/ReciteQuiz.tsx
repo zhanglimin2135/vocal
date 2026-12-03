@@ -434,12 +434,12 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
               <div className="text-center">
                 <button
                   onClick={play}
-                  className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-[#234C3F] text-white shadow-lg shadow-[#C7D5C0] transition hover:scale-105"
+                  className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-[#C7D5C0] text-[#234C3F] shadow-sm transition hover:scale-105 hover:brightness-95"
                   title="点击播放发音"
                 >
                   <Volume2 className="h-12 w-12" />
                 </button>
-                <p className="mt-4 text-sm font-medium text-slate-500">
+                <p className="mt-4 text-sm font-medium text-[#5A6B60]">
                   点击喇叭播放发音，尝试回想单词和释义
                 </p>
                 <div className="mt-4 min-h-[2.5rem]">
