@@ -467,13 +467,13 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
           </div>
 
           {/* 底部操作 */}
-          <div className="border-t border-slate-100 bg-slate-50/60 px-6 py-5 sm:px-8">
+          <div className="border-t border-[#E0E8DF] bg-[#FAF8F2] px-6 py-5 sm:px-8">
             <div className="flex gap-3">
               <button
                 onClick={remember}
                 className={cn(
-                  'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#234C3F] py-3.5 text-base font-bold text-white shadow-lg shadow-[#C7D5C0] transition-all hover:shadow-xl hover:shadow-[#C7D5C0] active:translate-y-0.5',
-                  keyPressed === 'remember' && 'translate-y-0.5 scale-95 brightness-110 shadow-inner',
+                  'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#C7D5C0] py-3.5 text-base font-bold text-[#234C3F] shadow-sm transition-all hover:brightness-95 active:translate-y-0.5',
+                  keyPressed === 'remember' && 'translate-y-0.5 scale-95 brightness-95 shadow-inner',
                 )}
               >
                 <Check className="h-5 w-5" />
@@ -482,7 +482,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
               <button
                 onClick={mark}
                 className={cn(
-                  'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#234C3F] py-3.5 text-base font-bold text-white shadow-lg shadow-[#C7D5C0] transition-all hover:shadow-xl hover:shadow-[#C7D5C0] active:translate-y-0.5',
+                  'flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#E8A54B] py-3.5 text-base font-bold text-white shadow-sm transition-all hover:brightness-95 active:translate-y-0.5',
                   keyPressed === 'mark' && 'translate-y-0.5 scale-95 brightness-110 shadow-inner',
                 )}
               >
