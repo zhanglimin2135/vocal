@@ -578,7 +578,7 @@ export default function CollectionPage() {
               </div>
               <div className="min-w-0 flex-1 pt-0.5">
                 <h3 className="text-lg font-extrabold leading-tight text-slate-900">计时背诵</h3>
-                <p className="mt-1 truncate text-[11px] text-violet-500">{quizPick.title}</p>
+                <p className="mt-1 truncate text-[11px] text-[#5A6B60]">{quizPick.title}</p>
               </div>
               <button
                 onClick={() => setQuizPick(null)}
@@ -595,10 +595,10 @@ export default function CollectionPage() {
                     setQuiz({ unitId: quizPick.unitId, mode: quizPick.mode, seconds: s, title: quizPick.title });
                     setQuizPick(null);
                   }}
-                  className="flex flex-col items-center gap-1 rounded-2xl border-2 border-slate-200 bg-white py-5 transition-all hover:border-[#5A6B60] hover:bg-violet-50 active:translate-y-0.5"
+                  className="flex flex-col items-center gap-1 rounded-2xl border-2 border-[#C7D5C0] bg-white py-5 transition-all hover:border-[#234C3F] hover:bg-[#E8ECE3] active:translate-y-0.5"
                 >
-                  <span className="font-mono text-3xl font-semibold text-violet-600">{s}</span>
-                  <span className="text-xs font-medium text-slate-500">秒 / 词</span>
+                  <span className="font-mono text-3xl font-semibold text-[#234C3F]">{s}</span>
+                  <span className="text-xs font-medium text-[#5A6B60]">秒 / 词</span>
                 </button>
               ))}
             </div>

@@ -2608,10 +2608,10 @@ export default function StudyPage() {
                 <button
                   key={sec}
                   onClick={() => startRecite(sec)}
-                  className="flex flex-col items-center gap-1 rounded-2xl border-2 border-slate-200 bg-white py-5 transition-all hover:border-[#5A6B60] hover:bg-violet-50 active:translate-y-0.5"
+                  className="flex flex-col items-center gap-1 rounded-2xl border-2 border-[#C7D5C0] bg-white py-5 transition-all hover:border-[#234C3F] hover:bg-[#E8ECE3] active:translate-y-0.5"
                 >
-                  <span className="font-mono text-3xl font-black text-violet-600">{sec}</span>
-                  <span className="text-xs font-medium text-slate-500">秒 / 词</span>
+                  <span className="font-mono text-3xl font-black text-[#234C3F]">{sec}</span>
+                  <span className="text-xs font-medium text-[#5A6B60]">秒 / 词</span>
                 </button>
               ))}
             </div>
@@ -2756,11 +2756,11 @@ export default function StudyPage() {
                     <p className="break-words text-4xl font-black tracking-tight text-slate-900">
                       {cur.word}
                     </p>
-                    <div className="mx-auto my-4 h-px w-16 bg-violet-200" />
+                    <div className="mx-auto my-4 h-px w-16 bg-[#C7D5C0]" />
                     {/* 上方：播放发音按钮 */}
                     <button
                       onClick={() => void playWordAudio(cur.word)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-violet-50 px-4 py-2 text-sm font-medium text-violet-600 transition-all hover:bg-[#E0E8DF] hover:scale-105"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#234C3F] px-4 py-2 text-sm font-medium text-white transition-all hover:brightness-95 hover:scale-105"
                       title="播放发音"
                     >
                       <Volume2 className="h-4 w-4" />
@@ -2795,11 +2795,11 @@ export default function StudyPage() {
                     <p className="break-words text-2xl font-bold tracking-tight leading-snug text-slate-900">
                       {cur.meaning}
                     </p>
-                    <div className="mx-auto my-4 h-px w-16 bg-violet-200" />
+                    <div className="mx-auto my-4 h-px w-16 bg-[#C7D5C0]" />
                     {/* 上方：播放发音按钮 */}
                     <button
                       onClick={() => void playWordAudio(cur.word)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-violet-50 px-4 py-2 text-sm font-medium text-violet-600 transition-all hover:bg-[#E0E8DF] hover:scale-105"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#234C3F] px-4 py-2 text-sm font-medium text-white transition-all hover:brightness-95 hover:scale-105"
                       title="播放发音"
                     >
                       <Volume2 className="h-4 w-4" />

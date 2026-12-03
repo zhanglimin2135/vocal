@@ -287,7 +287,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
             </button>
             <button
               onClick={onClose}
-              className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-500"
+              className="rounded-xl bg-[#234C3F] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-95"
             >
               关闭
             </button>
@@ -320,7 +320,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
             'flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow-lg transition-all sm:h-12 sm:w-12',
             index <= 0
               ? 'cursor-not-allowed bg-slate-200/80 text-slate-300'
-              : 'bg-white text-slate-600 hover:scale-110 hover:bg-violet-50 hover:text-violet-600 active:translate-y-0.5',
+              : 'bg-white text-slate-600 hover:scale-110 hover:bg-[#E8ECE3] hover:text-[#234C3F] active:translate-y-0.5',
           )}
         >
           <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
@@ -328,15 +328,15 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
 
         <div className="relative min-w-0 flex-1 select-none overflow-hidden rounded-3xl bg-white shadow-2xl">
           {/* 顶部统计 */}
-          <div className="flex items-center justify-between border-b border-slate-100 bg-[#234C3F] px-6 py-4 sm:px-8">
+          <div className="flex items-center justify-between border-b border-white/10 bg-[#234C3F] px-6 py-4 sm:px-8">
             <div className="flex items-center gap-2">
-              <Timer className="h-4 w-4 text-violet-600" />
-              <span className="text-sm font-bold text-slate-700">
-                第 <span className="text-violet-600">{index + 1}</span> / {list.length} 个
-                <span className="ml-1 font-normal text-slate-400">·</span>
-                <span className="ml-1 text-amber-600">标星<span className="font-bold">{starredCount}</span>个</span>
-                <span className="ml-1 font-normal text-slate-400">·</span>
-                <span className={cn('ml-1 font-bold', accNow >= 90 ? 'text-emerald-600' : 'text-[#8B3A2E]')}>
+              <Timer className="h-4 w-4 text-white" />
+              <span className="text-sm font-bold text-white">
+                第 <span className="text-[#C7D5C0]">{index + 1}</span> / {list.length} 个
+                <span className="ml-1 font-normal text-[#C7D5C0]/60">·</span>
+                <span className="ml-1 text-amber-300">标星<span className="font-bold">{starredCount}</span>个</span>
+                <span className="ml-1 font-normal text-[#C7D5C0]/60">·</span>
+                <span className={cn('ml-1 font-bold', accNow >= 90 ? 'text-[#C7D5C0]' : 'text-[#F0A99F]')}>
                   准确率<span>{accNow}</span>%
                 </span>
               </span>
@@ -344,7 +344,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
             <button
               onClick={onClose}
               title="退出计时背诵"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white"
             >
               <X className="h-5 w-5" />
             </button>
@@ -401,10 +401,10 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
               // ===== 看词识意：单词 + 播放发音 + 点击查看释义 =====
               <div className="text-center">
                 <p className="break-words text-4xl font-black tracking-tight text-slate-900">{cur.word}</p>
-                <div className="mx-auto my-4 h-px w-16 bg-violet-200" />
+                <div className="mx-auto my-4 h-px w-16 bg-[#C7D5C0]" />
                 <button
                   onClick={play}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-violet-50 px-4 py-2 text-sm font-medium text-violet-600 transition-all hover:scale-105 hover:bg-[#E0E8DF]"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#234C3F] px-4 py-2 text-sm font-medium text-white transition-all hover:brightness-95 hover:scale-105"
                   title="播放发音"
                 >
                   <Volume2 className="h-4 w-4" />
@@ -450,7 +450,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
                       title="点击收起（↑）"
                     >
                       <p className="break-words text-4xl font-black tracking-tight text-slate-900">{cur.word}</p>
-                      <div className="mx-auto my-4 h-px w-16 bg-violet-200" />
+                      <div className="mx-auto my-4 h-px w-16 bg-[#C7D5C0]" />
                       <p className="break-words text-xl leading-relaxed text-slate-900">{cur.meaning}</p>
                     </button>
                   ) : (
@@ -505,7 +505,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
             'flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow-lg transition-all sm:h-12 sm:w-12',
             index >= list.length - 1
               ? 'cursor-not-allowed bg-slate-200/80 text-slate-300'
-              : 'bg-white text-slate-600 hover:scale-110 hover:bg-violet-50 hover:text-violet-600 active:translate-y-0.5',
+              : 'bg-white text-slate-600 hover:scale-110 hover:bg-[#E8ECE3] hover:text-[#234C3F] active:translate-y-0.5',
           )}
         >
           <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
