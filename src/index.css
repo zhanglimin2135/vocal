@@ -25,8 +25,15 @@
   body {
     margin: 0;
     min-width: 320px;
-    background-color: #f8fafc;
-    color: #0f172a;
+    /* 米白 #FAF8F2 全局兜底背景，覆盖 lookupInject.ts 注入的 body 蓝紫渐变 !important */
+    background-color: #FAF8F2 !important;
+    background-image: none !important;
+    color: #234C3F;
+  }
+
+  html {
+    background-color: #FAF8F2 !important;
+    background-image: none !important;
   }
 
   * {
