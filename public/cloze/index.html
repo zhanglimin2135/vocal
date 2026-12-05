@@ -51,9 +51,9 @@ h1,h2,h3,p{margin:0}
 .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 
 /* ================= shell + grid（必须填满剩余高度） ================= */
-.shell{flex:1;min-height:0;padding:4px 20px 20px;display:flex;flex-direction:column}
-/* grid 必须有 flex:1 + overflow-y:auto，否则整页不会滚动 */
-.grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start;padding:2px 4px 40px 2px;margin:0 -4px 0 0}
+.shell{flex:1;min-height:0;padding:4px 20px 0;display:flex;flex-direction:column}
+/* grid 必须有 flex:1 + overflow-y:auto，底部 padding 让最后一行卡片不被截断 */
+.grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start;padding:6px 4px 80px 2px;margin:0 -4px 0 0}
 .grid.single{grid-template-columns:1fr}
 
 /* ================= 卡片 ================= */
@@ -63,6 +63,8 @@ h1,h2,h3,p{margin:0}
 .ex-num{flex:none;width:26px;height:26px;border-radius:7px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:10.5px;font-weight:700}
 .ex-info{min-width:0;flex:1}
 .ex-title{font-size:13px;font-weight:650;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 已完成题目标题变次要墨绿，未完成是深墨绿 */
+.ex-card.done-card .ex-title{color:var(--muted)}
 .tag-demo{font-size:10px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 6px;border-radius:5px;margin-left:6px;vertical-align:2px}
 .ex-meta{font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .badge{flex:none;font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:7px}
@@ -235,18 +237,8 @@ h1,h2,h3,p{margin:0}
 <body>
 
 <div class="main">
-  <!-- ListeningPage 风格顶部栏 -->
   <div class="lp-bar">
-    <div class="lp-bar-left">
-      <!-- 当前视图标签：点击后回到全部题目 -->
-      <div class="lp-chip" id="curChip">
-        <span class="lp-chip-ic" id="curChipIc">Aa</span>
-        <span id="curChipLabel">阅读填空</span>
-      </div>
-      <span class="lp-stat" id="curStat"></span>
-    </div>
-    <div class="lp-bar-right">
-      <!-- 搜索 -->
+    <div class="lp-bar-right" style="margin-left:auto">
       <div class="lp-search">
         <span class="lp-search-icon">⌕</span>
         <input class="lp-search-input" id="searchInput" placeholder="搜索" aria-label="搜索题目" />
@@ -259,7 +251,6 @@ h1,h2,h3,p{margin:0}
     </div>
   </div>
 
-  <!-- 卡片网格容器（flex:1 + min-height:0 确保填满剩余高度，grid 内部滚动） -->
   <div class="shell">
     <div class="grid" id="grid"></div>
   </div>
@@ -1028,7 +1019,12 @@ function renderCatManageList(){
     if(c){view={type:'cat',catId:c.dataset.catView};closeCatManage();renderDirectory();}
   };
 }
-$('#catManageBtn').addEventListener('click',function(){openCatManage()});
+$('#catManageBtn').addEventListener('click',function(){
+  var pw=prompt('请输入密码以进入分类管理：');
+  if(pw===null) return;
+  if(pw!=='11111111111'){ toast('密码错误'); return; }
+  openCatManage();
+});
 
 /* URL 参数：?view=all|done|pending|star|cat&catId=xxx */
 (function parseUrlView(){
@@ -1148,19 +1144,7 @@ function refreshCatSelects(){
   var sel=$('#exCategory');
   if(sel){var cur=sel.value;sel.innerHTML=catOptions(cur);}
 }
-function renderTopbar(){
-  /* 更新顶部 chip + 统计（ListeningPage 风格） */
-  var label;
-  if(view.type==='cat') label='分类 · '+catName(view.catId);
-  else if(view.type==='done') label='已完成';
-  else if(view.type==='pending') label='未完成';
-  else if(view.type==='star') label='标星 ★';
-  else label='阅读填空';
-  $('#curChipLabel').textContent=label;
-  var cnt=state.exercises.filter(viewMatches).length;
-  $('#curStat').textContent='共 '+cnt+' 题 / 总数 '+state.exercises.length;
-  refreshCatSelects();
-}
+function renderTopbar(){ refreshCatSelects(); }
 function viewTitle(){
   if(view.type==='done') return ['已完成题目','只看已经做过至少一次练习的题目。'];
   if(view.type==='pending') return ['未完成题目','只看还没有做过练习的题目，做完会自动从这里移出。'];
@@ -1172,7 +1156,7 @@ function cardHtml(ex,i){
   var words=buildGroups(ex).groups.length, letters=blankAnswers(ex).length;
   var done=ex.attempts.length>0,last=ex.attempts[ex.attempts.length-1];
   var score=last?'最近成绩 <b class="'+(last.score===last.total?'score-good':'score-bad')+'">'+last.score+'/'+last.total+'</b>':'还没有做题记录';
-  return '<article class="ex-card">'+
+  return '<article class="ex-card'+(done?' done-card':'')+'">'+
     '<div class="ex-head">'+
       '<span class="ex-num">'+String(i+1).padStart(2,'0')+'</span>'+
       '<div class="ex-info"><h3 class="ex-title">'+esc(ex.title)+(ex.demo?'<span class="tag-demo">示例</span>':'')+'</h3>'+
@@ -1242,10 +1226,7 @@ $('#grid').addEventListener('click',function(e){
   else if(act==='all'||act==='clear-search'){searchQuery='';$('#searchInput').value='';view={type:'all',catId:''};renderDirectory();}
 });
 
-/* 点击顶部 chip 可切回全部题目 */
-$('#curChip').addEventListener('click',function(){
-  view={type:'all',catId:''};renderDirectory();
-});
+/* 顶栏 chip 已删除，不需要绑定点击 */
 
 function toggleStar(id){
   var ex=findEx(id); if(!ex) return;

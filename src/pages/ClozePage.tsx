@@ -317,8 +317,10 @@ export default function ClozePage({ embedded = false }: { embedded?: boolean }) 
       )}>
         {/* iframe 容器：用 absolute inset-0 确保 iframe 100% 填满，不受 flex 影响 */}
         <div className={cn(
-          'relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-[#C7D5C0] bg-white shadow-[0_10px_40px_-14px_rgba(35,76,63,.1)]',
-          embedded && 'rounded-2xl border-[#E0E8DF] shadow-none'
+          'relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-[#C7D5C0] shadow-[0_10px_40px_-14px_rgba(35,76,63,.1)]',
+          embedded
+            ? 'rounded-2xl border-[#E0E8DF] bg-white shadow-none'
+            : 'bg-[#FAF8F2]'
         )}>
           <iframe
             ref={iframeRef}
