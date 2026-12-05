@@ -640,6 +640,19 @@ export default function ListeningPage(props: {
               ? 'min-h-[600px]'
               : 'min-h-[calc(100vh-7rem)] lg:h-[calc(100vh-7rem)] lg:min-h-0 lg:overflow-hidden'
           )}>
+          {/* 独立路由时的顶部返回栏 */}
+          {!embedded && (
+            <div className="flex items-center gap-3 border-b border-slate-200/80 bg-[#FAF8F2] px-6 py-3">
+              <button
+                onClick={() => navigate('/')}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#234C3F] border border-[#C7D5C0] transition hover:bg-[#E8ECE3]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                返回首页
+              </button>
+              <span className="text-xs text-slate-400">听力精听</span>
+            </div>
+          )}
           <section className="min-w-0 flex-1 px-5 py-5 sm:px-7 lg:flex lg:min-h-0 lg:flex-col">
             {/* 顶部栏：左=当前分类标签，右=搜索/排序/添加音频 */}
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
