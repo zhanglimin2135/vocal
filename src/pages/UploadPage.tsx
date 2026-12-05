@@ -97,6 +97,8 @@ export default function UploadPage() {
   // cloze 分类列表 + 每个分类下题目数（从 clozeApi 读，跨模块广播同步）
   const [clozeCategories, setClozeCategories] = useState<ClozeCategory[]>([]);
   const [clozeExCount, setClozeExCount] = useState<Record<string, number>>({});
+  const CLOZE_ADMIN_PASS = '11111111111';
+  const [clozeAdminUnlocked, setClozeAdminUnlocked] = useState(false);
   // 分类新建/重命名弹窗状态
   const [clozeAddOpen, setClozeAddOpen] = useState(false);
   const [clozeAddName, setClozeAddName] = useState('');
@@ -552,7 +554,15 @@ export default function UploadPage() {
                       </div>
                     ) : (
                       <button
-                        onClick={() => setClozeAddOpen(true)}
+                        onClick={() => {
+                          if (!clozeAdminUnlocked) {
+                            const pw = prompt('请输入管理员密码以新建分类：');
+                            if (pw === null) return;
+                            if (pw !== CLOZE_ADMIN_PASS) { alert('密码错误'); return; }
+                            setClozeAdminUnlocked(true);
+                          }
+                          setClozeAddOpen(true);
+                        }}
                         className="flex w-full items-center gap-1 rounded-lg px-3 py-1 text-[12px] text-[#9AA59E] hover:bg-[#E8E4D8] hover:text-[#234C3F] transition"
                       >
                         <Plus className="h-3 w-3" />

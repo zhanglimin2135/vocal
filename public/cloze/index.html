@@ -238,7 +238,14 @@ h1,h2,h3,p{margin:0}
 
 <div class="main">
   <div class="lp-bar">
-    <div class="lp-bar-right" style="margin-left:auto">
+    <div class="lp-bar-left">
+      <div class="lp-chip">
+        <span class="lp-chip-ic">Aa</span>
+        <span id="curChipLabel">阅读填空</span>
+      </div>
+      <span class="lp-stat" id="curStat"></span>
+    </div>
+    <div class="lp-bar-right">
       <div class="lp-search">
         <span class="lp-search-icon">⌕</span>
         <input class="lp-search-input" id="searchInput" placeholder="搜索" aria-label="搜索题目" />
@@ -419,28 +426,32 @@ h1,h2,h3,p{margin:0}
   </div>
 </div>
 
-<!-- 批量分类：多选题目 → 改分类 -->
+<!-- 批量分类：多选题目 → 改分类（ListeningPage 风格卡片列表） -->
 <div class="modal" id="batchCatModal" hidden>
-  <div class="confirm-body" style="max-width:720px">
-    <button class="confirm-x" data-close title="取消">×</button>
+  <div class="modal-head">
     <h3>📁 批量分类</h3>
-    <p class="muted" style="margin-bottom:6px">选择要移动的题目 → 选一个分类 → 批量重分类</p>
-    <div id="batchCatPick" style="max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:14px"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
-      <button class="btn ghost sm" id="batchCatAll">全选当前目录</button>
-      <button class="btn ghost sm" id="batchCatClear">清空选择</button>
-      <span class="muted" style="align-self:center;margin-left:auto">已选 <b id="batchCatCount">0</b> 题</span>
+    <button class="close-x" data-close title="关闭">×</button>
+  </div>
+  <div class="modal-body" style="padding:18px 22px">
+    <p class="muted" style="margin-bottom:10px">勾选要移动的题目 → 选一个分类 → 一键重分类</p>
+    <div id="batchCatPick" style="max-height:420px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;background:#fff"></div>
+  </div>
+  <div class="modal-foot">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button class="btn ghost" id="batchCatAll" style="font-size:12px;padding:6px 12px">全选当前目录</button>
+      <button class="btn ghost" id="batchCatClear" style="font-size:12px;padding:6px 12px">清空选择</button>
+      <span class="muted" style="margin-left:4px">已选 <b id="batchCatCount" style="color:var(--accent);font-weight:700">0</b> 题</span>
     </div>
     <div style="display:flex;gap:10px;align-items:center">
-      <span style="font-weight:600;color:var(--muted)">移到分类：</span>
-      <select id="batchCatTarget" style="flex:1;height:40px;border:1px solid var(--border);border-radius:11px;padding:0 12px;font:inherit;font-size:14px;outline:none">
+      <span style="font-size:13px;font-weight:600;color:var(--muted)">移到分类</span>
+      <select id="batchCatTarget" style="min-width:200px;height:36px;border:1px solid var(--border);border-radius:10px;padding:0 12px;font:inherit;font-size:13px;color:var(--text);outline:none;background:#fff">
         <option value="">（移除分类 / 未分类）</option>
       </select>
     </div>
-    <div class="confirm-actions">
-      <button class="btn ghost" data-close>取消</button>
-      <button class="btn primary" id="batchCatOk">确认移动</button>
-    </div>
+  </div>
+  <div class="modal-foot" style="border-top:1px solid var(--border);background:#fcfcfe;justify-content:flex-end">
+    <button class="btn ghost" data-close>取消</button>
+    <button class="btn primary" id="batchCatOk">确认移动</button>
   </div>
 </div>
 
@@ -768,32 +779,7 @@ function toast(msg){
 var ADMIN_PASS='11111111111';
 var adminUnlocked=false;
 var pwCallback=null;
-function requireAdmin(fn,force){
-  /* force=true：即使本次已解锁，也重新校验密码（用于重命名 / 删除分类） */
-  if(adminUnlocked&&!force){fn();return;}
-  pwCallback=fn;
-  var ov=document.getElementById('pwOverlay');
-  if(!ov){
-    ov=document.createElement('div');
-    ov.id='pwOverlay';
-    ov.style.cssText='position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(23,31,54,.42)';
-    ov.innerHTML='<div style="width:min(380px,100%);background:#fff;border-radius:20px;padding:22px 22px 18px;box-shadow:0 26px 70px rgba(20,28,55,.25)">'+
-      '<h3 style="font-size:16px;font-weight:650;margin:0 0 6px">需要密码</h3>'+
-      '<p style="font-size:12px;color:#8a96ad;margin:0 0 14px">添加题目、调整顺序、新建/重命名/删除分类、删除题目已加锁，请输入密码</p>'+
-      '<input id="pwInput" type="password" autocomplete="off" placeholder="请输入密码" style="width:100%;height:40px;border:1px solid #e6ebf7;border-radius:11px;padding:0 12px;font:inherit;font-size:14px;outline:none">'+
-      '<div id="pwErr" style="min-height:16px;margin-top:8px;font-size:12px;color:#e11d48"></div>'+
-      '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">'+
-      '<button class="btn ghost sm" id="pwCancel" type="button">取消</button>'+
-      '<button class="btn primary sm" id="pwOk" type="button">确定</button></div></div>';
-    document.body.appendChild(ov);
-    ov.addEventListener('click',function(e){ if(e.target===ov) closePw(); });
-    $('#pwCancel').addEventListener('click',closePw);
-    $('#pwOk').addEventListener('click',submitPw);
-    $('#pwInput').addEventListener('keydown',function(e){ if(e.key==='Enter'){e.preventDefault();submitPw();} });
-  }
-  ov.hidden=false;
-  setTimeout(function(){var i=$('#pwInput');if(i){i.value='';i.focus();}},40);
-}
+/* requireAdmin 函数定义在下方（美化版） */
 function closePw(){
   var ov=document.getElementById('pwOverlay');
   if(ov) ov.hidden=true;
@@ -1019,12 +1005,39 @@ function renderCatManageList(){
     if(c){view={type:'cat',catId:c.dataset.catView};closeCatManage();renderDirectory();}
   };
 }
-$('#catManageBtn').addEventListener('click',function(){
-  var pw=prompt('请输入密码以进入分类管理：');
-  if(pw===null) return;
-  if(pw!=='11111111111'){ toast('密码错误'); return; }
-  openCatManage();
-});
+
+/* 顶栏按钮：分类管理 → 先过密码 */
+$('#catManageBtn').addEventListener('click',function(){requireAdmin(openCatManage)});
+
+/* ================= 密码验证 modal（requireAdmin） ================= */
+var pwCallback=null;
+function requireAdmin(fn,force){
+  /* force=true：即使本次已解锁，也重新校验密码（用于重命名 / 删除分类） */
+  if(adminUnlocked&&!force){fn();return;}
+  pwCallback=fn;
+  var ov=document.getElementById('pwOverlay');
+  if(!ov){
+    ov=document.createElement('div');
+    ov.id='pwOverlay';
+    ov.style.cssText='position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(23,31,54,.42);backdrop-filter:blur(3px)';
+    ov.innerHTML='<div style="width:min(380px,100%);background:#fff;border-radius:22px;padding:36px 32px 28px;box-shadow:0 26px 70px rgba(20,28,55,.25);text-align:center;position:relative">'+
+      '<div style="width:56px;height:56px;margin:0 auto 16px;border-radius:50%;background:#E8ECE3;color:#234C3F;display:grid;place-items:center;font-size:22px">🔒</div>'+
+      '<h3 style="font-size:17px;font-weight:680;margin:0 0 8px;color:#234C3F">需要管理员密码</h3>'+
+      '<p style="font-size:13px;color:#5A6B60;margin:0 0 20px;line-height:1.8">分类管理、批量分类、添加/删除/排序操作<br/>均需密码验证</p>'+
+      '<input id="pwInput" type="password" autocomplete="off" placeholder="请输入密码" style="width:100%;height:46px;border:1px solid #E0E8DF;border-radius:12px;padding:0 16px;font:inherit;font-size:15px;outline:none;text-align:center;letter-spacing:4px;transition:.18s" onfocus="this.style.borderColor=\'#234C3F\';this.style.boxShadow=\'0 0 0 3px rgba(35,76,63,.08)\'" onblur="this.style.borderColor=\'#E0E8DF\';this.style.boxShadow=\'none\'" />'+
+      '<div id="pwErr" style="min-height:18px;margin-top:10px;font-size:12px;color:#8B3A2E"></div>'+
+      '<div style="display:flex;justify-content:center;gap:10px;margin-top:22px">'+
+      '<button class="btn ghost sm" id="pwCancel" type="button" style="min-width:100px;height:40px">取消</button>'+
+      '<button class="btn primary sm" id="pwOk" type="button" style="min-width:100px;height:40px">确认</button></div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click',function(e){ if(e.target===ov) closePw(); });
+    $('#pwCancel').addEventListener('click',closePw);
+    $('#pwOk').addEventListener('click',submitPw);
+    $('#pwInput').addEventListener('keydown',function(e){ if(e.key==='Enter'){e.preventDefault();submitPw();} if(e.key==='Escape') closePw(); });
+  }
+  ov.hidden=false;
+  setTimeout(function(){var i=$('#pwInput');if(i){i.value='';$('#pwErr').textContent='';i.focus();}},40);
+}
 
 /* URL 参数：?view=all|done|pending|star|cat&catId=xxx */
 (function parseUrlView(){
@@ -1073,12 +1086,14 @@ function openBatchCat(){
     var listHtml=all.map(function(ex,i){
       var catName='未分类';
       if(ex.catId){ var c=state.categories.find(function(x){return x.id===ex.catId}); if(c) catName=c.name; }
-      return '<label style="display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;cursor:pointer;font-size:13px">'+
-        '<input type="checkbox" data-bid="'+ex.id+'" style="accent-color:#234C3F" />'+
-        '<span style="color:#888;font-size:11px;margin-right:6px">'+String(i+1).padStart(2,'0')+'</span>'+
-        '<span style="flex:1;color:#333">'+esc(ex.title)+'</span>'+
-        '<span class="muted" style="font-size:11px">'+esc(catName)+'</span></label>';
-    }).join('')||'<div class="empty-small">当前目录没有题目，先添加或切换目录</div>';
+      var done=ex.attempts.length>0;
+      return '<label style="display:flex;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--border);cursor:pointer;font-size:13px;transition:.15s" onmouseover="this.style.background=\'var(--card-soft)\'" onmouseout="this.style.background=\'\'">'+
+        '<input type="checkbox" data-bid="'+ex.id+'" style="accent-color:var(--accent);width:16px;height:16px;flex:none" />'+
+        '<span style="flex:none;width:26px;height:26px;border-radius:7px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:10.5px;font-weight:700">'+String(i+1).padStart(2,'0')+'</span>'+
+        '<span style="flex:1;color:'+(done?'var(--muted)':'var(--text)')+';font-weight:'+(done?'500':'600')+';overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(ex.title)+'</span>'+
+        '<span style="font-size:11px;padding:3px 8px;border-radius:7px;background:'+(done?'var(--green-soft)':'#F1F3F0')+';color:'+(done?'var(--green)':'var(--muted)')+';flex:none">'+(done?'已完成':'未完成')+'</span>'+
+        '<span style="font-size:11px;color:var(--muted);flex:none;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(catName)+'</span></label>';
+    }).join('')||'<div class="empty-small" style="margin:14px">当前目录没有题目，先添加或切换目录</div>';
     $('#batchCatPick').innerHTML=listHtml;
     var opts='<option value="">（移除分类 / 未分类）</option>'+
       state.categories.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join('');
@@ -1144,7 +1159,19 @@ function refreshCatSelects(){
   var sel=$('#exCategory');
   if(sel){var cur=sel.value;sel.innerHTML=catOptions(cur);}
 }
-function renderTopbar(){ refreshCatSelects(); }
+function renderTopbar(){
+  /* 更新 chip 标签 + 篇数统计 */
+  var label;
+  if(view.type==='cat') label='分类 · '+catName(view.catId);
+  else if(view.type==='done') label='已完成';
+  else if(view.type==='pending') label='未完成';
+  else if(view.type==='star') label='标星 ★';
+  else label='阅读填空';
+  $('#curChipLabel').textContent=label;
+  var cnt=state.exercises.filter(viewMatches).length;
+  $('#curStat').textContent='共 '+cnt+' 题 / 总数 '+state.exercises.length;
+  refreshCatSelects();
+}
 function viewTitle(){
   if(view.type==='done') return ['已完成题目','只看已经做过至少一次练习的题目。'];
   if(view.type==='pending') return ['未完成题目','只看还没有做过练习的题目，做完会自动从这里移出。'];
