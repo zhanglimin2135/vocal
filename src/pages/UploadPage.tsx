@@ -52,8 +52,11 @@ import {
   readLocal as clozeReadLocal,
   cloudLoad as clozeCloudLoad,
   onChange as clozeOnChange,
+  setClozeView as notifyClozeView,
   type ClozeCategory,
 } from '@/utils/clozeApi';
+// ClozePage 嵌入首页右侧面板
+const ClozePageEmbedded = lazy(() => import('@/pages/ClozePage'));
 // 导入全局状态管理 Hook（Zustand）
 import { useAppStore } from '@/store/appStore';
 // Excel 解析工具改为按需动态加载（见 handleFile），避免 xlsx 打进首屏包
@@ -383,12 +386,11 @@ export default function UploadPage() {
               )}
             </div>
 
-            {/* 阅读填空 - 点击展开/收起二级菜单（视图筛选 + 动态分类列表） */}
+            {/* 阅读填空 - 点击展开/收起二级菜单（与听力精听一致：一级菜单只展开+setActiveSection，不触发路由跳转） */}
             <div>
               <button
                 onClick={() => {
                   setClozeExpanded((v) => !v);
-                  navigate(`/cloze?view=${clozeView}`);
                   setActiveSection('cloze');
                 }}
                 className={cn(
@@ -423,7 +425,7 @@ export default function UploadPage() {
                         onClick={() => {
                           setClozeView(item.v as typeof clozeView);
                           setActiveSection('cloze');
-                          navigate(`/cloze?view=${item.v}`);
+                          notifyClozeView({ type: item.v });
                         }}
                         className={cn(
                           'rounded-lg px-3 py-1.5 text-left text-[13px] transition',
@@ -451,11 +453,11 @@ export default function UploadPage() {
                   ) : (
                     clozeCategories.map((cat) => (
                       <div key={cat.id} className="group flex items-center gap-1 rounded-lg px-2 py-0.5">
-                        {/* 分类名（点击跳转） */}
+                        {/* 分类名（点击切换到该分类视图） */}
                         <button
                           onClick={() => {
                             setActiveSection('cloze');
-                            navigate(`/cloze?catId=${cat.id}`);
+                            notifyClozeView({ type: 'cat', catId: cat.id });
                           }}
                           className="flex-1 truncate text-left rounded-md px-1 py-1 text-[12.5px] text-[#6B7B70] hover:bg-[#E8E4D8] hover:text-[#234C3F] transition"
                           title={`查看「${cat.name}」下的题目`}
@@ -868,6 +870,18 @@ export default function UploadPage() {
               </div>
             }>
               <ListeningPage embedded initialCategory={listeningCategory} />
+            </Suspense>
+          )}
+
+          {/* ======== 阅读填空内容（嵌入 ClozePage embedded 模式） ======== */}
+          {activeSection === 'cloze' && (
+            <Suspense fallback={
+              <div className="flex items-center justify-center py-40">
+                <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-[#234C3F] border-t-transparent" />
+                <span className="ml-3 text-sm text-[#5A6B60]">加载阅读填空…</span>
+              </div>
+            }>
+              <ClozePageEmbedded embedded />
             </Suspense>
           )}
         </main>

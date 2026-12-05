@@ -760,7 +760,7 @@ function migrate(){
 migrate();
 cloudLoad(true);
 
-/* 监听父页面发来的刷新消息（首页改分类后通过 clozeApi.registerIframe 发来） */
+/* 监听父页面发来的消息 */
 window.addEventListener('message',function(ev){
   if(ev.origin!==location.origin) return;
   var data=ev.data; if(!data||!data.type) return;
@@ -788,6 +788,12 @@ window.addEventListener('message',function(ev){
         }
       }
     }catch(e){}
+    renderDirectory();
+  }else if(data.type==='vocal-cloze-view-change'){
+    /* 首页二级菜单切换了视图/分类 */
+    var vid=data.view||'all', cid=data.catId||'';
+    if(cid){ view={type:'cat',catId:cid}; }
+    else if(['all','done','pending','star'].indexOf(vid)>=0){ view={type:vid,catId:''}; }
     renderDirectory();
   }
 });

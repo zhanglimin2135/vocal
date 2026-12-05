@@ -30,6 +30,7 @@ import {
 } from '@/utils/wordCollection';
 import { lookupBatch, youdaoVoice, type LookupResult } from '@/utils/wordLookup';
 import { registerIframe } from '@/utils/clozeApi';
+import { cn } from '@/lib/utils';
 
 const CLOZE_URL = '/cloze/index.html';
 
@@ -51,21 +52,44 @@ function play(url: string) {
   a.play().catch(() => {});
 }
 
-export default function ClozePage() {
+export default function ClozePage({ embedded = false }: { embedded?: boolean }) {
   const navigate = useNavigate();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [searchParams] = useSearchParams();
+  /* clozeView：UploadPage 首页二级菜单选择的视图/分类（embedded 模式下会从 clozeApi 同步过来） */
+  const [clozeView, setClozeView] = useState<{ type: string; catId?: string }>(() => {
+    const v = searchParams.get('view');
+    const cid = searchParams.get('catId');
+    if (cid) return { type: 'cat', catId: cid };
+    if (['all', 'done', 'pending', 'star'].includes(v || '')) return { type: v! };
+    return { type: 'all' };
+  });
 
-  /* iframe src：把 React 路由的 query 参数透传给 cloze/index.html */
+  /* iframe src：embedded 模式用 clozeView 拼参数；独立路由模式用 URL query */
   const iframeSrc = useMemo(() => {
-    const view = searchParams.get('view');
-    const catId = searchParams.get('catId');
     const sp = new URLSearchParams();
-    if (view) sp.set('view', view);
-    if (catId) sp.set('catId', catId);
+    if (clozeView.catId) sp.set('catId', clozeView.catId);
+    else sp.set('view', clozeView.type);
     const qs = sp.toString();
     return CLOZE_URL + (qs ? '?' + qs : '');
-  }, [searchParams]);
+  }, [clozeView]);
+
+  /* cloze.html 改分类后通知父页面；UploadPage 首页改 view/catId 后也需要同步到这里 */
+  useEffect(() => {
+    const handler = (ev: MessageEvent) => {
+      if (ev.origin !== window.location.origin) return;
+      const data = ev.data as { type?: string; view?: string; catId?: string } | undefined;
+      if (!data) return;
+      if (data.type === 'vocal-cloze-view-change') {
+        setClozeView({
+          type: data.catId ? 'cat' : (data.view || 'all'),
+          catId: data.catId,
+        });
+      }
+    };
+    window.addEventListener('message', handler);
+    return () => window.removeEventListener('message', handler);
+  }, []);
 
   /* ---------- 生词导入弹窗 ---------- */
   const [open, setOpen] = useState(false);
@@ -252,43 +276,56 @@ export default function ClozePage() {
   };
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#FAF8F2]">
-      {/* 顶部栏：风格与听/阅读类页面一致 */}
-      <div className="z-20 flex-none border-b border-slate-200/80 bg-white/80 backdrop-blur">
-        <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-3">
-          <button
-            onClick={() => navigate('/')}
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-slate-600 transition hover:bg-slate-100"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            返回首页
-          </button>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#234C3F] px-3 py-1 text-xs font-semibold text-white shadow-sm">
-            <BookOpen className="h-3.5 w-3.5" />
-            阅读填空
-          </span>
-          <span className="hidden truncate text-xs text-slate-400 lg:block">
-            粘贴文章 → 选字母挖空 → 逐字母填空 → 提交核对 → 加入生词表
-          </span>
-          <a
-            href={CLOZE_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#C7D5C0] bg-white px-3 py-1.5 text-xs font-medium text-[#234C3F] shadow-sm transition hover:border-[#5A6B60] hover:bg-[#E8ECE3]"
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-            在新标签打开
-          </a>
+    <div className={cn(
+      'flex flex-col overflow-hidden',
+      embedded ? 'h-full' : 'h-screen bg-[#FAF8F2]'
+    )}>
+      {/* 独立路由模式才显示顶部栏（embedded 模式下 UploadPage 已有返回栏） */}
+      {!embedded && (
+        <div className="z-20 flex-none border-b border-slate-200/80 bg-white/80 backdrop-blur">
+          <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-3">
+            <button
+              onClick={() => navigate('/')}
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-slate-600 transition hover:bg-slate-100"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              返回首页
+            </button>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#234C3F] px-3 py-1 text-xs font-semibold text-white shadow-sm">
+              <BookOpen className="h-3.5 w-3.5" />
+              阅读填空
+            </span>
+            <span className="hidden truncate text-xs text-slate-400 lg:block">
+              粘贴文章 → 选字母挖空 → 逐字母填空 → 提交核对 → 加入生词表
+            </span>
+            <a
+              href={CLOZE_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#C7D5C0] bg-white px-3 py-1.5 text-xs font-medium text-[#234C3F] shadow-sm transition hover:border-[#5A6B60] hover:bg-[#E8ECE3]"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              在新标签打开
+            </a>
+          </div>
         </div>
-      </div>
+      )}
 
-      <div className="mx-auto flex min-h-0 w-full max-w-[1440px] flex-1 flex-col px-4 pb-4 pt-4">
-        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]">
+      <div className={cn(
+        'mx-auto flex min-h-0 w-full flex-1 flex-col px-4 pb-4 pt-4',
+        embedded ? 'max-w-none px-2 pb-2 pt-2' : 'max-w-[1440px]'
+      )}>
+        {/* iframe 容器：用 absolute inset-0 确保 iframe 100% 填满，不受 flex 影响 */}
+        <div className={cn(
+          'relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-[#C7D5C0] bg-white shadow-[0_10px_40px_-14px_rgba(35,76,63,.1)]',
+          embedded && 'rounded-2xl border-[#E0E8DF] shadow-none'
+        )}>
           <iframe
             ref={iframeRef}
             src={iframeSrc}
             title="阅读填空 · 单词填空练习"
-            className="block min-h-0 w-full flex-1 border-0"
+            className="absolute inset-0 block h-full w-full border-0"
+            style={{ height: '100%' }}
             allow="autoplay; clipboard-read; clipboard-write"
             referrerPolicy="no-referrer-when-downgrade"
           />

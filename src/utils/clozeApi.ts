@@ -300,3 +300,24 @@ export function registerIframe(win: Window | null): () => void {
     _iframes = _iframes.filter((w) => w !== win);
   };
 }
+
+/* ===================== 视图同步 ===================== */
+
+/**
+ * UploadPage 首页二级菜单选择了 view/catId 后，通过本函数通知所有 cloze
+ * iframe 切换视图。ClozePage embedded 模式会收到 vocal-cloze-view-change
+ * 消息重新拼 iframeSrc；cloze.html 独立页也会收到并切换 view。
+ */
+export function setClozeView(view: { type: string; catId?: string }): void {
+  // 广播给所有 iframe（ClozePage embedded 模式的 iframe + 独立打开的 cloze.html）
+  const msg = { type: 'vocal-cloze-view-change', view: view.type, catId: view.catId };
+  _iframes.forEach((w) => {
+    try {
+      w.postMessage(msg, '*');
+    } catch {
+      /* iframe 已销毁 */
+    }
+  });
+  // 也广播 window message（ClozePage 本身在当前 window，监听自己发的 message 也 OK）
+  // 这里不再 dispatchEvent，因为 ClozePage 通过 postMessage 监听来自己触发
+}
