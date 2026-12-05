@@ -711,7 +711,8 @@ export default function UploadPage() {
         </aside>
 
         {/* ======== 主内容区 ======== */}
-        <main className="min-w-0 flex-1 px-14 pt-16 pb-16">
+        <main className="flex min-h-0 min-h-screen flex-col px-14 pt-16 pb-16">
+          <div className="flex min-h-0 flex-1 flex-col">
 
           {/* ======== 单词板块内容（默认显示） ======== */}
           {activeSection === 'words' && (
@@ -958,6 +959,7 @@ export default function UploadPage() {
               <ClozePageEmbedded embedded />
             </Suspense>
           )}
+          </div>{/* flex-1 min-h-0 wrapper */}
         </main>
       </div>
 
