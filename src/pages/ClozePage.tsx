@@ -10,7 +10,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   BookOpen,
@@ -29,6 +29,7 @@ import {
   type WordEntry,
 } from '@/utils/wordCollection';
 import { lookupBatch, youdaoVoice, type LookupResult } from '@/utils/wordLookup';
+import { registerIframe } from '@/utils/clozeApi';
 
 const CLOZE_URL = '/cloze/index.html';
 
@@ -53,6 +54,18 @@ function play(url: string) {
 export default function ClozePage() {
   const navigate = useNavigate();
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [searchParams] = useSearchParams();
+
+  /* iframe src：把 React 路由的 query 参数透传给 cloze/index.html */
+  const iframeSrc = useMemo(() => {
+    const view = searchParams.get('view');
+    const catId = searchParams.get('catId');
+    const sp = new URLSearchParams();
+    if (view) sp.set('view', view);
+    if (catId) sp.set('catId', catId);
+    const qs = sp.toString();
+    return CLOZE_URL + (qs ? '?' + qs : '');
+  }, [searchParams]);
 
   /* ---------- 生词导入弹窗 ---------- */
   const [open, setOpen] = useState(false);
@@ -74,6 +87,33 @@ export default function ClozePage() {
     document.title = '阅读填空 · 单词填空练习';
     return () => {
       document.title = prev;
+    };
+  }, []);
+
+  /* iframe 就绪后向 clozeApi 注册，让 clozeApi 在首页改分类时能 postMessage 通知 iframe 刷新 */
+  useEffect(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+    const onLoad = () => {
+      if (!iframe.contentWindow) return;
+      const unsub = registerIframe(iframe.contentWindow);
+      iframe.dataset._clozeUnsub = String(unsub);
+    };
+    if (iframe.contentWindow) {
+      // 已经加载过
+      onLoad();
+    } else {
+      iframe.addEventListener('load', onLoad, { once: true });
+    }
+    return () => {
+      const raw = iframe.dataset._clozeUnsub;
+      if (raw) {
+        try {
+          (window as unknown as Record<string, () => void>)[raw]?.();
+        } catch {
+          /* 忽略 */
+        }
+      }
     };
   }, []);
 
@@ -246,7 +286,7 @@ export default function ClozePage() {
         <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]">
           <iframe
             ref={iframeRef}
-            src={CLOZE_URL}
+            src={iframeSrc}
             title="阅读填空 · 单词填空练习"
             className="block min-h-0 w-full flex-1 border-0"
             allow="autoplay; clipboard-read; clipboard-write"

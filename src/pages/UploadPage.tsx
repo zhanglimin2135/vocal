@@ -44,6 +44,16 @@ import {
 const ListeningPage = lazy(() => import('@/pages/ListeningPage'));
 // 导入精听分类常量（二级菜单用）
 import { LISTENING_CATEGORIES } from '@/constants/listening';
+// cloze 分类共享 API（读写 localStorage + 云端同步 + 跨模块广播）
+import {
+  addCategory as clozeAddCategory,
+  deleteCategory as clozeDeleteCategory,
+  renameCategory as clozeRenameCategory,
+  readLocal as clozeReadLocal,
+  cloudLoad as clozeCloudLoad,
+  onChange as clozeOnChange,
+  type ClozeCategory,
+} from '@/utils/clozeApi';
 // 导入全局状态管理 Hook（Zustand）
 import { useAppStore } from '@/store/appStore';
 // Excel 解析工具改为按需动态加载（见 handleFile），避免 xlsx 打进首屏包
@@ -73,11 +83,48 @@ export default function UploadPage() {
   const [bookSearch, setBookSearch] = useState('');
 
   // ===== 右侧内容区 tab 切换：单词板块 / 听力精听 =====
-  const [activeSection, setActiveSection] = useState<'words' | 'listening'>('words');
+  const [activeSection, setActiveSection] = useState<'words' | 'listening' | 'cloze'>('words');
   // 听力精听二级菜单当前选中的分类（传给内嵌 ListeningPage 的 activeCategory）
   const [listeningCategory, setListeningCategory] = useState<ListeningCategory>('toefl-new');
   // 听力精听二级菜单是否展开（默认展开，让用户看到有分类可选）
   const [listeningExpanded, setListeningExpanded] = useState(true);
+  // 阅读填空二级菜单展开状态 + 当前视图筛选
+  const [clozeExpanded, setClozeExpanded] = useState(false);
+  const [clozeView, setClozeView] = useState<'all' | 'done' | 'pending' | 'star'>('all');
+  // cloze 分类列表 + 每个分类下题目数（从 clozeApi 读，跨模块广播同步）
+  const [clozeCategories, setClozeCategories] = useState<ClozeCategory[]>([]);
+  const [clozeExCount, setClozeExCount] = useState<Record<string, number>>({});
+  // 分类新建/重命名弹窗状态
+  const [clozeAddOpen, setClozeAddOpen] = useState(false);
+  const [clozeAddName, setClozeAddName] = useState('');
+  const [clozeRenameTarget, setClozeRenameTarget] = useState<ClozeCategory | null>(null);
+  const [clozeRenameValue, setClozeRenameValue] = useState('');
+
+  // 订阅 cloze 分类变化：本页 clozeApi 操作 + cloze.html postMessage + storage 事件都能触发
+  useEffect(() => {
+    const refresh = () => {
+      const s = clozeReadLocal();
+      setClozeCategories(s.categories);
+      const count: Record<string, number> = {};
+      s.exercises.forEach((ex) => {
+        const k = (ex.catId || '').trim();
+        count[k] = (count[k] ?? 0) + 1;
+      });
+      setClozeExCount(count);
+    };
+    refresh();
+    void clozeCloudLoad(true).then(() => refresh());
+    const unsub = clozeOnChange((state) => {
+      setClozeCategories(state.categories);
+      const count: Record<string, number> = {};
+      state.exercises.forEach((ex) => {
+        const k = (ex.catId || '').trim();
+        count[k] = (count[k] ?? 0) + 1;
+      });
+      setClozeExCount(count);
+    });
+    return unsub;
+  }, []);
 
   // ===== 欢迎弹窗：30 分钟内只弹一次，5 秒后自动消失 =====
   // showWelcome：弹窗是否挂载在页面上
@@ -336,14 +383,240 @@ export default function UploadPage() {
               )}
             </div>
 
-            {/* 以下模块仍用路由跳转（独立页面） */}
-            <button
-              onClick={() => navigate('/cloze')}
-              className="group flex items-center gap-3 rounded-xl px-4 py-3 text-left text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F] transition"
-            >
-              <PenLine className="h-[18px] w-[18px]" />
-              <span className="text-[15px] tracking-wide">阅读填空</span>
-            </button>
+            {/* 阅读填空 - 点击展开/收起二级菜单（视图筛选 + 动态分类列表） */}
+            <div>
+              <button
+                onClick={() => {
+                  setClozeExpanded((v) => !v);
+                  navigate(`/cloze?view=${clozeView}`);
+                  setActiveSection('cloze');
+                }}
+                className={cn(
+                  'group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition',
+                  activeSection === 'cloze'
+                    ? 'bg-[#234C3F] text-white shadow-sm'
+                    : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+                )}
+              >
+                <PenLine className={cn('h-[18px] w-[18px]', activeSection === 'cloze' && 'text-white')} />
+                <span className="flex-1 text-[15px] tracking-wide">阅读填空</span>
+                <ChevronDown className={cn(
+                  'h-4 w-4 transition-transform duration-200',
+                  clozeExpanded && 'rotate-180',
+                  activeSection === 'cloze' ? 'text-white' : 'text-current'
+                )} />
+              </button>
+              {/* 二级菜单 */}
+              {clozeExpanded && (
+                <div className="mt-1 ml-4 flex flex-col gap-0.5 border-l-2 border-[#E0E8DF] pl-3">
+                  {/* —— 视图筛选 —— */}
+                  {[
+                    { v: 'all', label: '全部题目' },
+                    { v: 'pending', label: '未完成' },
+                    { v: 'done', label: '已完成' },
+                    { v: 'star', label: '标星 ★' },
+                  ].map((item) => {
+                    const current = activeSection === 'cloze' && clozeView === item.v;
+                    return (
+                      <button
+                        key={item.v}
+                        onClick={() => {
+                          setClozeView(item.v as typeof clozeView);
+                          setActiveSection('cloze');
+                          navigate(`/cloze?view=${item.v}`);
+                        }}
+                        className={cn(
+                          'rounded-lg px-3 py-1.5 text-left text-[13px] transition',
+                          current
+                            ? 'bg-[#C7D5C0] font-semibold text-[#234C3F]'
+                            : 'text-[#6B7B70] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+                        )}
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })}
+
+                  {/* —— 分隔线 —— */}
+                  <div className="my-1 h-px bg-[#D5DDD2]" />
+
+                  {/* —— 动态分类列表 —— */}
+                  <div className="px-3 text-[11px] font-semibold tracking-[0.1em] text-[#9AA59E] mb-0.5">
+                    分类
+                  </div>
+                  {clozeCategories.length === 0 ? (
+                    <div className="px-3 py-1 text-[11.5px] text-[#AAA] italic">
+                      还没有分类
+                    </div>
+                  ) : (
+                    clozeCategories.map((cat) => (
+                      <div key={cat.id} className="group flex items-center gap-1 rounded-lg px-2 py-0.5">
+                        {/* 分类名（点击跳转） */}
+                        <button
+                          onClick={() => {
+                            setActiveSection('cloze');
+                            navigate(`/cloze?catId=${cat.id}`);
+                          }}
+                          className="flex-1 truncate text-left rounded-md px-1 py-1 text-[12.5px] text-[#6B7B70] hover:bg-[#E8E4D8] hover:text-[#234C3F] transition"
+                          title={`查看「${cat.name}」下的题目`}
+                        >
+                          {cat.name}
+                          <span className="ml-1 text-[10.5px] text-[#AAA]">
+                            · {clozeExCount[cat.id] ?? 0}
+                          </span>
+                        </button>
+                        {/* 重命名 */}
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setClozeRenameTarget(cat);
+                            setClozeRenameValue(cat.name);
+                          }}
+                          className="shrink-0 rounded p-1 text-[#9AA59E] opacity-0 transition hover:bg-[#E8E4D8] hover:text-[#234C3F] group-hover:opacity-100"
+                          title="重命名"
+                        >
+                          <PenLine className="h-3 w-3" />
+                        </button>
+                        {/* 删除 */}
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (confirm(`确定删除分类「${cat.name}」？分类下的题目会变为「未分类」。`)) {
+                              clozeDeleteCategory(cat.id);
+                            }
+                          }}
+                          className="shrink-0 rounded p-1 text-[#C4C0B4] opacity-0 transition hover:bg-[#FBE8E4] hover:text-[#8B3A2E] group-hover:opacity-100"
+                          title="删除分类"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))
+                  )}
+
+                  {/* —— 新建分类 —— */}
+                  <div className="mt-1">
+                    {clozeAddOpen ? (
+                      <div className="flex items-center gap-1 rounded-lg bg-[#F6F5EE] px-2 py-1">
+                        <input
+                          autoFocus
+                          value={clozeAddName}
+                          onChange={(e) => setClozeAddName(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              if (clozeAddName.trim()) {
+                                const ok = clozeAddCategory(clozeAddName.trim());
+                                if (ok) {
+                                  setClozeAddName('');
+                                  setClozeAddOpen(false);
+                                } else {
+                                  alert('这个分类已存在');
+                                }
+                              }
+                            } else if (e.key === 'Escape') {
+                              setClozeAddOpen(false);
+                              setClozeAddName('');
+                            }
+                          }}
+                          placeholder="输入分类名称"
+                          className="min-w-0 flex-1 border-0 bg-transparent text-[12.5px] text-[#234C3F] outline-none placeholder:text-[#AAA]"
+                        />
+                        <button
+                          onClick={() => {
+                            if (clozeAddName.trim()) {
+                              const ok = clozeAddCategory(clozeAddName.trim());
+                              if (ok) {
+                                setClozeAddName('');
+                                setClozeAddOpen(false);
+                              } else {
+                                alert('这个分类已存在');
+                              }
+                            }
+                          }}
+                          className="rounded px-1.5 py-0.5 text-[11px] font-semibold text-[#234C3F] hover:bg-[#E8ECE3]"
+                        >
+                          好
+                        </button>
+                        <button
+                          onClick={() => {
+                            setClozeAddOpen(false);
+                            setClozeAddName('');
+                          }}
+                          className="rounded px-1.5 py-0.5 text-[11px] text-[#AAA] hover:text-[#5A6B60]"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => setClozeAddOpen(true)}
+                        className="flex w-full items-center gap-1 rounded-lg px-3 py-1 text-[12px] text-[#9AA59E] hover:bg-[#E8E4D8] hover:text-[#234C3F] transition"
+                      >
+                        <Plus className="h-3 w-3" />
+                        新建分类
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* —— 分类重命名弹窗 —— */}
+            {clozeRenameTarget && (
+              <div
+                onClick={() => setClozeRenameTarget(null)}
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm"
+              >
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-[340px] rounded-2xl bg-white p-5 shadow-2xl"
+                >
+                  <h3 className="text-[15px] font-semibold text-[#234C3F] mb-1">
+                    重命名分类
+                  </h3>
+                  <p className="text-[12px] text-[#9AA59E] mb-4">
+                    只修改分类名称，分类下的题目不受影响。
+                  </p>
+                  <input
+                    autoFocus
+                    value={clozeRenameValue}
+                    onChange={(e) => setClozeRenameValue(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (!clozeRenameValue.trim()) return;
+                        const ok = clozeRenameCategory(clozeRenameTarget.id, clozeRenameValue.trim());
+                        if (!ok) alert('重命名失败（名称为空或与其他分类重名）');
+                        setClozeRenameTarget(null);
+                      } else if (e.key === 'Escape') {
+                        setClozeRenameTarget(null);
+                      }
+                    }}
+                    className="w-full rounded-xl border border-[#C7D5C0] bg-[#FAF8F2] px-3 py-2 text-[13px] text-[#234C3F] outline-none transition focus:border-[#234C3F] focus:ring-2 focus:ring-[#C7D5C0]/50"
+                  />
+                  <div className="mt-4 flex justify-end gap-2">
+                    <button
+                      onClick={() => setClozeRenameTarget(null)}
+                      className="rounded-lg px-3 py-1.5 text-[12.5px] text-[#9AA59E] hover:bg-[#E8E4D8]"
+                    >
+                      取消
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (!clozeRenameValue.trim()) return;
+                        const ok = clozeRenameCategory(clozeRenameTarget.id, clozeRenameValue.trim());
+                        if (!ok) alert('重命名失败（名称为空或与其他分类重名）');
+                        setClozeRenameTarget(null);
+                      }}
+                      className="rounded-lg bg-[#234C3F] px-4 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#1E3A30]"
+                    >
+                      保存
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
             <button
               onClick={() => window.location.href = '/background-handbook.html'}
               className="group flex items-center gap-3 rounded-xl px-4 py-3 text-left text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F] transition"
