@@ -63,7 +63,8 @@ h1,h2,h3,p{margin:0}
 .ex-num{flex:none;width:26px;height:26px;border-radius:7px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:10.5px;font-weight:700}
 .ex-info{min-width:0;flex:1}
 .ex-title{font-size:13px;font-weight:650;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* 已完成题目标题变次要墨绿，未完成是深墨绿 */
+/* 已完成卡片：标题变次要墨绿 + 卡片整体加极淡底色（比纯米白稍深一点，非常淡但可区分） */
+.ex-card.done-card{background:#FAFAF7;border-color:#E4E9DD}
 .ex-card.done-card .ex-title{color:var(--muted)}
 .tag-demo{font-size:10px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 6px;border-radius:5px;margin-left:6px;vertical-align:2px}
 .ex-meta{font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

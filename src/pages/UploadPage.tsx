@@ -99,6 +99,9 @@ export default function UploadPage() {
   const [clozeExCount, setClozeExCount] = useState<Record<string, number>>({});
   const CLOZE_ADMIN_PASS = '11111111111';
   const [clozeAdminUnlocked, setClozeAdminUnlocked] = useState(false);
+  const [clozePwOpen, setClozePwOpen] = useState(false);
+  const [clozePwValue, setClozePwValue] = useState('');
+  const [clozePwErr, setClozePwErr] = useState('');
   // 分类新建/重命名弹窗状态
   const [clozeAddOpen, setClozeAddOpen] = useState(false);
   const [clozeAddName, setClozeAddName] = useState('');
@@ -556,10 +559,10 @@ export default function UploadPage() {
                       <button
                         onClick={() => {
                           if (!clozeAdminUnlocked) {
-                            const pw = prompt('请输入管理员密码以新建分类：');
-                            if (pw === null) return;
-                            if (pw !== CLOZE_ADMIN_PASS) { alert('密码错误'); return; }
-                            setClozeAdminUnlocked(true);
+                            setClozePwErr('');
+                            setClozePwValue('');
+                            setClozePwOpen(true);
+                            return;
                           }
                           setClozeAddOpen(true);
                         }}
@@ -624,6 +627,67 @@ export default function UploadPage() {
                       className="rounded-lg bg-[#234C3F] px-4 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#1E3A30]"
                     >
                       保存
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* —— 密码验证弹窗（新建分类等管理员操作前触发） —— */}
+            {clozePwOpen && (
+              <div
+                onClick={() => setClozePwOpen(false)}
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm"
+              >
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-[340px] rounded-2xl bg-white p-5 shadow-2xl text-center"
+                >
+                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#E8ECE3] text-[#234C3F] text-xl">🔒</div>
+                  <h3 className="text-[15px] font-semibold text-[#234C3F]">管理员密码</h3>
+                  <p className="mt-1 text-[12px] text-[#9AA59E]">请输入密码以新建分类</p>
+                  <input
+                    autoFocus
+                    type="password"
+                    value={clozePwValue}
+                    onChange={(e) => { setClozePwValue(e.target.value); setClozePwErr(''); }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        if (clozePwValue === CLOZE_ADMIN_PASS) {
+                          setClozeAdminUnlocked(true);
+                          setClozePwOpen(false);
+                          setClozeAddOpen(true);
+                        } else {
+                          setClozePwErr('密码不正确');
+                        }
+                      } else if (e.key === 'Escape') {
+                        setClozePwOpen(false);
+                      }
+                    }}
+                    placeholder="请输入密码"
+                    className="mt-4 w-full rounded-xl border border-[#C7D5C0] bg-[#FAF8F2] px-3 py-2 text-[13px] text-[#234C3F] outline-none transition focus:border-[#234C3F] focus:ring-2 focus:ring-[#C7D5C0]/50"
+                  />
+                  {clozePwErr && <p className="mt-2 text-[12px] text-[#8B3A2E]">{clozePwErr}</p>}
+                  <div className="mt-4 flex justify-end gap-2">
+                    <button
+                      onClick={() => setClozePwOpen(false)}
+                      className="rounded-lg px-3 py-1.5 text-[12.5px] text-[#9AA59E] hover:bg-[#E8E4D8]"
+                    >
+                      取消
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (clozePwValue === CLOZE_ADMIN_PASS) {
+                          setClozeAdminUnlocked(true);
+                          setClozePwOpen(false);
+                          setClozeAddOpen(true);
+                        } else {
+                          setClozePwErr('密码不正确');
+                        }
+                      }}
+                      className="rounded-lg bg-[#234C3F] px-4 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#1E3A30]"
+                    >
+                      确认
                     </button>
                   </div>
                 </div>
