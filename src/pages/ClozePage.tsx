@@ -277,8 +277,8 @@ export default function ClozePage({ embedded = false }: { embedded?: boolean }) 
 
   return (
     <div className={cn(
-      'flex flex-col overflow-hidden bg-white',
-      embedded ? 'h-full' : 'min-h-screen'
+      'flex flex-col overflow-hidden',
+      embedded ? '' : 'min-h-screen bg-[#FAF8F2]'
     )}>
       {/* 独立路由模式才显示顶部栏（embedded 模式下 UploadPage 已有返回栏） */}
       {!embedded && (
@@ -312,13 +312,15 @@ export default function ClozePage({ embedded = false }: { embedded?: boolean }) 
       )}
 
       <div className={cn(
-        'mx-auto flex min-h-0 w-full flex-1 flex-col px-4 pb-4 pt-4',
-        embedded ? 'max-w-none px-0 pb-0 pt-0' : 'max-w-[1440px]'
+        'mx-auto flex min-h-0 w-full flex-col',
+        embedded ? 'max-w-none px-0 py-0' : 'max-w-[1440px] flex-1 px-4 pb-4 pt-4'
       )}>
-        {/* iframe 容器：ListeningPage 风格白卡，撑满剩余高度 */}
+        {/* iframe 容器：ListeningPage 风格白卡 */}
         <div className={cn(
-          'relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]',
-          embedded ? 'rounded-none border-0 shadow-none' : ''
+          'relative flex flex-1 min-h-0 flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]',
+          embedded
+            ? 'min-h-[600px]'
+            : 'min-h-[calc(100vh-7rem)] lg:h-[calc(100vh-7rem)] lg:min-h-0 lg:overflow-hidden'
         )}>
           <iframe
             ref={iframeRef}
