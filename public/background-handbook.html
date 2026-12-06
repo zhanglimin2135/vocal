@@ -219,19 +219,48 @@ footer{text-align:center;color:#a3abbc;font-size:12px;margin-top:34px;line-heigh
 /* ========== 嵌入 UploadPage 时的样式调整 ========== */
 .embedded .sidebar{display:none!important}
 .embedded .layout{grid-template-columns:1fr!important}
-.embedded .hero{padding:22px 28px 18px;margin-bottom:16px}
+.embedded .hero{padding:22px 28px 18px;margin-bottom:12px}
 .embedded .hero h1{font-size:24px}
 .embedded .hero .sub{font-size:14px}
-.embedded .howto{display:none!important} /* 隐藏红框"为什么有用/怎么自测/怎么复习/打印成册" */
+.embedded .hero .howto{display:none!important}
 .embedded .stat-row{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 .embedded section.cat{margin-bottom:18px}
 .embedded footer{display:none}
 
-/* embedded 模式下的搜索框（hero 内顶部） */
-.embedded .hero-search{margin:0 0 10px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E0E8DF;border-radius:10px;padding:6px 12px;max-width:400px}
-.embedded .hero-search svg{width:16px;height:16px;color:#9AA59E;flex-shrink:0}
-.embedded .hero-search input{border:0;outline:0;flex:1;font-size:14px;background:transparent;color:#234C3F;min-width:0}
-.embedded .hero-search input::placeholder{color:#B8C3BC}
+/* embedded 模式下独立搜索条 — 有设计感的卡片式 */
+.embedded .embedded-only-search{
+  display:block!important;
+  margin: 0 28px 20px;
+  background: linear-gradient(135deg, #FFFFFF 0%, #F4F7F3 100%);
+  border: 1px solid #E0E8DF;
+  border-radius: 14px;
+  padding: 18px 22px 14px;
+  box-shadow: 0 2px 8px rgba(35,76,63,.04), 0 8px 24px -12px rgba(35,76,63,.1);
+}
+.embedded .es-inner{
+  display:flex;align-items:center;gap:10px;
+  background:#fff;border:1px solid #D4E0D7;border-radius:10px;
+  padding:8px 14px;transition:border-color .2s, box-shadow .2s;
+}
+.embedded .es-inner:focus-within{border-color:#234C3F;box-shadow:0 0 0 3px rgba(35,76,63,.08)}
+.embedded .es-icon{width:18px;height:18px;color:#7A8A80;flex-shrink:0}
+.embedded .es-inner input{
+  border:0;outline:0;flex:1;font-size:15px;background:transparent;
+  color:#234C3F;min-width:0;font-family:inherit;
+}
+.embedded .es-inner input::placeholder{color:#B8C3BC}
+.embedded .es-clear{
+  border:0;background:#F0F4F1;color:#7A8A80;cursor:pointer;
+  width:22px;height:22px;border-radius:50%;font-size:11px;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .15s;color:currentColor;flex-shrink:0;
+}
+.embedded .es-clear:hover{background:#E0E8DF;color:#234C3F}
+.embedded .es-hint{
+  margin-top:10px;font-size:12px;color:#8A9A90;letter-spacing:.2px;
+}
+.embedded .es-hint.has-result{color:#234C3F}
+.embedded .es-hint.no-result{color:#B38040}
 </style>
 </head>
 <body>
@@ -241,35 +270,77 @@ footer{text-align:center;color:#a3abbc;font-size:12px;margin-top:34px;line-heigh
   try {
     if (location.search.includes('embedded=1') || parent !== self) {
       document.body.classList.add('embedded');
-      // 显示搜索框（延迟到 DOM ready）
+      // 显示搜索条 + 绑定搜索逻辑
       setTimeout(function(){
-        var box = document.getElementById('heroSearchBox');
-        if (box) box.style.display = 'flex';
-        // 绑定搜索事件
-        var input = document.getElementById('heroSearchInput');
+        const bar = document.getElementById('embeddedSearchBar');
+        const input = document.getElementById('heroSearchInput');
+        const clearBtn = document.getElementById('heroSearchClear');
+        const hint = document.getElementById('heroSearchHint');
+        if (bar) bar.style.display = 'block';
         if (input) {
+          let lastCount = -1;
+          const cards = () => document.querySelectorAll('.card');
+          const secs = () => document.querySelectorAll('section.cat');
           input.addEventListener('input', function(){
-            var q = (this.value || '').trim().toLowerCase();
-            // 找侧边栏的搜索框（如果存在），复用它的逻辑 —— 否则自己实现
-            var sidebarSearch = document.querySelector('.sidebar input[type=search], .sidebar .search input');
-            if (sidebarSearch) { sidebarSearch.value = q; sidebarSearch.dispatchEvent(new Event('input', {bubbles:true})); return; }
-            // fallback：自己过滤卡片
-            var cards = document.querySelectorAll('.card');
-            var secs = document.querySelectorAll('section.cat');
-            if (!q) { cards.forEach(function(c){ c.style.display=''; }); secs.forEach(function(s){ s.style.display=''; }); return; }
-            cards.forEach(function(c){
-              var text = (c.textContent || '').toLowerCase();
-              c.style.display = text.includes(q) ? '' : 'none';
+            const q = (this.value || '').trim().toLowerCase();
+            if (clearBtn) clearBtn.style.display = q ? 'flex' : 'none';
+            if (!q) {
+              cards().forEach(c => c.style.display = '');
+              secs().forEach(s => s.style.display = '');
+              if (hint) { hint.textContent = '按文章标题、正文、核心术语全文匹配'; hint.className = 'es-hint'; }
+              lastCount = -1;
+              return;
+            }
+            let visible = 0;
+            cards().forEach(c => {
+              const text = (c.textContent || '').toLowerCase();
+              const match = text.includes(q);
+              c.style.display = match ? '' : 'none';
+              if (match) visible++;
             });
-            secs.forEach(function(s){
-              var any = Array.from(s.querySelectorAll('.card')).some(function(c){ return c.style.display !== 'none'; });
+            secs().forEach(s => {
+              const any = Array.from(s.querySelectorAll('.card')).some(c => c.style.display !== 'none');
               s.style.display = any ? '' : 'none';
             });
+            if (hint) {
+              hint.textContent = visible + ' 条结果含 “' + this.value + '”';
+              hint.className = 'es-hint ' + (visible === 0 ? 'no-result' : 'has-result');
+            }
+            // 隐藏没匹配的 stat-section
           });
-          // 回车也触发（已经 input 触发了，但 Enter 给个高亮效果可选）
-          input.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); this.blur(); } });
+          // 清空按钮
+          if (clearBtn) clearBtn.addEventListener('click', function(){ input.value = ''; input.dispatchEvent(new Event('input', {bubbles:true})); input.focus(); });
+        }
+
+        // + 按钮密码弹窗：embedded 模式下 postMessage 给父页面，让 UploadPage 在浏览器视口中央显示
+        const addBtn = document.getElementById('addArticleBtn');
+        if (addBtn) {
+          // 覆盖原有的 openPwd 调用，改成 postMessage
+          addBtn.addEventListener('click', function(){
+            try {
+              window.parent && window.parent !== window && window.parent.postMessage({ type: 'vocal-bg-open-pw' }, '*');
+            } catch(e) {}
+          }, true); // use capture，先于原有事件
+          // 阻止原有密码弹窗打开
+          const _openPwd = (window.openPwd || function(){});
+          window.openPwd = function(){
+            try { window.parent && window.parent !== window && window.parent.postMessage({ type: 'vocal-bg-open-pw' }, '*'); } catch(e){}
+          };
         }
       }, 50);
+
+      // 接收父页面发来的密码校验结果
+      window.addEventListener('message', function(ev){
+        if (ev.data?.type === 'vocal-bg-pw-result') {
+          if (ev.data.ok) {
+            // 密码对了，执行原来的 openDlg()
+            if (typeof window.openDlg === 'function') window.openDlg();
+            // 关闭 iframe 内部可能存在的密码弹窗
+            const pwdMask = document.getElementById('pwdMask');
+            if (pwdMask) pwdMask.classList.remove('on');
+          }
+        }
+      });
     }
   } catch(e){}
 })();
@@ -277,11 +348,7 @@ footer{text-align:center;color:#a3abbc;font-size:12px;margin-top:34px;line-heigh
 <div class="wrap">
 
   <header class="hero">
-    <!-- embedded 模式下的搜索框 -->
-    <div class="hero-search" id="heroSearchBox" style="display:none">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
-      <input type="text" id="heroSearchInput" placeholder="搜索学科、术语、关键词…" />
-    </div>
+    <!-- 搜索框移到下面了 -->
     <div class="kicker">TOEFL LISTENING &amp; READING · BACKGROUND KNOWLEDGE</div>
     <h1>托福听力 · 阅读背景知识全景手册<button class="add-art" id="addArticleBtn" type="button" title="添加文章" aria-label="添加文章">+</button></h1>
     <div class="en-title">A Companion to Academic Background Knowledge for the TOEFL iBT</div>
@@ -294,6 +361,16 @@ footer{text-align:center;color:#a3abbc;font-size:12px;margin-top:34px;line-heigh
       <div><b>打印成册</b>点任意卡片按钮行的「导出 PDF / 打印」即可单篇输出；<a class="dl" href="handbook.pdf" download>下载完整 PDF（118 页）</a>可带走全本，打印样式会去掉目录与按钮。</div>
     </div>
   </header>
+
+  <!-- embedded 模式下独立的搜索条（hero 下方、学科卡片上方） -->
+  <div class="embedded-only-search" id="embeddedSearchBar" style="display:none">
+    <div class="es-inner">
+      <svg class="es-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="heroSearchInput" placeholder="搜索学科、术语、文章关键词…" />
+      <button class="es-clear" id="heroSearchClear" type="button" style="display:none" aria-label="清空">✕</button>
+    </div>
+    <div class="es-hint" id="heroSearchHint">按文章标题、正文、核心术语全文匹配</div>
+  </div>
 
   <div class="layout">
     <aside class="sidebar" id="sidebar">

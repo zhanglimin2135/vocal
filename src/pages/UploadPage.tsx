@@ -123,9 +123,22 @@ export default function UploadPage() {
   const readIframeRef = useRef<HTMLIFrameElement | null>(null);
   const [readActiveCat, setReadActiveCat] = useState<string>('all');
 
-  // 全局 message listener：接收两个 iframe 的高度上报（统一 vocal-bg-height）
+  // 背景知识 iframe 发来的密码弹窗请求（React modal，屏幕正中间）
+  const BG_ADMIN_PASS = '11111111111';
+  const [bgPwOpen, setBgPwOpen] = useState(false);
+  const [bgPwValue, setBgPwValue] = useState('');
+  const [bgPwErr, setBgPwErr] = useState('');
+
+  // 全局 message listener：高度 + 密码弹窗请求
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
+      // 密码弹窗请求（来自背景知识 iframe 的 + 按钮）
+      if (e.data?.type === 'vocal-bg-open-pw') {
+        setBgPwValue('');
+        setBgPwErr('');
+        setBgPwOpen(true);
+        return;
+      }
       if (e.data?.type !== 'vocal-bg-height' || typeof e.data.height !== 'number') return;
       // 判断来源：比较 message origin 和 iframe src
       const bgSrc = bgIframeRef.current?.getAttribute('src') || '';
@@ -1058,6 +1071,47 @@ export default function UploadPage() {
                 placeholder="请输入密码"
                 className="mt-4 w-full h-12 rounded-xl border border-[#C7D5C0] bg-white px-4 text-[14px] outline-none text-[#234C3F] box-border focus:border-[#234C3F] focus:shadow-[0_0_0_3px_rgba(199,213,192,.4)]" />
               <div className="mt-2 min-h-[18px] text-[12px] text-[#8B3A2E]">{clozePw.err}</div>
+              <div className="mt-4 flex items-center justify-end gap-3">
+                <button onClick={onClose} className="border-none bg-transparent text-[#6B7B70] text-[13px] font-medium px-4 py-2 rounded-lg cursor-pointer hover:bg-[#F0EEE6]">取消</button>
+                <button onClick={onOk} className="border-none bg-[#234C3F] text-white text-[13px] font-semibold px-5 py-2 rounded-lg cursor-pointer inline-flex items-center gap-1.5 shadow-[0_1px_2px_rgba(35,76,63,.2)] hover:bg-[#1E3A30]">✓ 确定</button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* 背景知识 iframe 发来的密码弹窗（+ 按钮 → 新增文章） */}
+      {bgPwOpen && (() => {
+        const onOk = () => {
+          if (bgPwValue !== BG_ADMIN_PASS) { setBgPwErr('密码错误'); return; }
+          // 密码对了，通知 iframe
+          setBgPwOpen(false);
+          setBgPwValue('');
+          setBgPwErr('');
+          bgIframeRef.current?.contentWindow?.postMessage({ type: 'vocal-bg-pw-result', ok: true }, '*');
+        };
+        const onClose = () => {
+          setBgPwOpen(false);
+          setBgPwValue('');
+          setBgPwErr('');
+        };
+        return (
+          <div onClick={onClose} className="fixed inset-0 z-[9999] flex items-center justify-center bg-[rgba(23,31,54,.3)] backdrop-blur-[2px] p-4">
+            <div onClick={(e) => e.stopPropagation()} className="relative w-[min(380px,100%)] rounded-2xl bg-white px-6 pb-5 pt-6 shadow-[0_24px_60px_-16px_rgba(30,40,60,.28)]">
+              <button onClick={onClose} className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full border-none bg-transparent text-[#B8C2BC] cursor-pointer text-[14px] hover:bg-[#F0EEE6] hover:text-[#234C3F]">✕</button>
+              <div className="flex items-center gap-2.5">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-[#E8ECE3] text-[#234C3F] text-[15px]">🔒</span>
+                <h3 className="m-0 text-[16px] font-semibold text-[#234C3F]">需要密码</h3>
+              </div>
+              <p className="mt-2.5 mb-0 text-[13px] leading-relaxed text-[#6B7B70]">
+                正在添加新文章到「<span className="font-medium text-[#234C3F]">背景知识</span>」，该操作受保护
+              </p>
+              <input autoFocus type="password" value={bgPwValue}
+                onChange={(e) => { setBgPwValue(e.target.value); setBgPwErr(''); }}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onOk(); } if (e.key === 'Escape') onClose(); }}
+                placeholder="请输入密码"
+                className="mt-4 w-full h-12 rounded-xl border border-[#C7D5C0] bg-white px-4 text-[14px] outline-none text-[#234C3F] box-border focus:border-[#234C3F] focus:shadow-[0_0_0_3px_rgba(199,213,192,.4)]" />
+              <div className="mt-2 min-h-[18px] text-[12px] text-[#8B3A2E]">{bgPwErr}</div>
               <div className="mt-4 flex items-center justify-end gap-3">
                 <button onClick={onClose} className="border-none bg-transparent text-[#6B7B70] text-[13px] font-medium px-4 py-2 rounded-lg cursor-pointer hover:bg-[#F0EEE6]">取消</button>
                 <button onClick={onOk} className="border-none bg-[#234C3F] text-white text-[13px] font-semibold px-5 py-2 rounded-lg cursor-pointer inline-flex items-center gap-1.5 shadow-[0_1px_2px_rgba(35,76,63,.2)] hover:bg-[#1E3A30]">✓ 确定</button>
