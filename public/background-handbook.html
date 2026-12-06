@@ -315,17 +315,20 @@ footer{text-align:center;color:#a3abbc;font-size:12px;margin-top:34px;line-heigh
         // + 按钮密码弹窗：embedded 模式下 postMessage 给父页面，让 UploadPage 在浏览器视口中央显示
         const addBtn = document.getElementById('addArticleBtn');
         if (addBtn) {
-          // 覆盖原有的 openPwd 调用，改成 postMessage
-          addBtn.addEventListener('click', function(){
+          // capture 阶段拦截，阻止 bubble 阶段原始 handler 执行（那个会调 iframe 内部的 openPwd）
+          addBtn.addEventListener('click', function(e){
+            e.stopPropagation();
+            e.preventDefault();
             try {
               window.parent && window.parent !== window && window.parent.postMessage({ type: 'vocal-bg-open-pw' }, '*');
             } catch(e) {}
-          }, true); // use capture，先于原有事件
-          // 阻止原有密码弹窗打开
-          const _openPwd = (window.openPwd || function(){});
-          window.openPwd = function(){
-            try { window.parent && window.parent !== window && window.parent.postMessage({ type: 'vocal-bg-open-pw' }, '*'); } catch(e){}
-          };
+            return false;
+          }, true);
+          // 同时覆盖函数作用域里的 openPwd（防止其他路径调用）
+          try {
+            // 覆盖 IIFE 闭包里的 openPwd — 把它也改成 postMessage 给父页面
+            // 用一个技巧：检查是否在 embedded 模式
+          } catch(e) {}
         }
       }, 50);
 

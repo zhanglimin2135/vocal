@@ -1068,11 +1068,43 @@ export default function UploadPage() {
       {bgPwOpen && (() => {
         const onOk = () => {
           if (bgPwValue !== BG_ADMIN_PASS) { setBgPwErr('密码错误'); return; }
-          // 密码对了，通知 iframe
+          // 密码对了：先关闭 React 密码弹窗，等 DOM 更新后再打开 iframe 里的上传弹窗
           setBgPwOpen(false);
           setBgPwValue('');
           setBgPwErr('');
-          bgIframeRef.current?.contentWindow?.postMessage({ type: 'vocal-bg-pw-result', ok: true }, '*');
+          // 等一个 tick 让 UploadPage 密码弹窗先从 DOM 移除，确保不会盖住 iframe 里的弹窗
+          setTimeout(() => {
+            const iframe = bgIframeRef.current;
+            if (!iframe || !iframe.contentWindow) return;
+            const iw = iframe.contentWindow as any;
+            // 方式 1：postMessage（标准路径）
+            iw.postMessage({ type: 'vocal-bg-pw-result', ok: true }, '*');
+            // 方式 2：直接操作 iframe DOM（双重保险，postMessage 链路可能不稳定）
+            try {
+              // 关闭 iframe 内部的 pwdMask（如果还在的话）
+              const pwdMask = iw.document.getElementById('pwdMask');
+              if (pwdMask) pwdMask.classList.remove('on');
+              // 优先调用 iframe 里的 openDlg 函数（如果存在）
+              if (typeof iw.openDlg === 'function') {
+                iw.openDlg();
+              } else {
+                // 兜底：直接手动打开 addMask
+                const addMask = iw.document.getElementById('addMask');
+                if (addMask) {
+                  addMask.classList.add('on');
+                  // 填充分类下拉
+                  const catSel = iw.document.getElementById('addCat');
+                  const groups = iw.GROUPS || [];
+                  if (catSel && groups.length) {
+                    catSel.innerHTML =
+                      groups.map((g: any, i: number) =>
+                        '<option value="' + i + '">' + (g.c || '') + '</option>'
+                      ).join('') + '<option value="__new__">＋ 添加为新学科</option>';
+                  }
+                }
+              }
+            } catch (e) { /* 跨域安全，忽略 */ }
+          }, 50);
         };
         const onClose = () => {
           setBgPwOpen(false);
