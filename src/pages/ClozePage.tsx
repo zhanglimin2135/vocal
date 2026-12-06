@@ -177,28 +177,48 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
       } else if (t === 'vocal-cloze-modal-open') {
         /* cloze.html 里的 modal 是 position:fixed（相对于 iframe 视口定位），
            但 iframe 元素可能很长（如 11000+px），modal 会定位到 iframe 中间。
-           用户在页面顶部点击按钮时 modal 在浏览器视口下方，滚到它那里才能看到。 */
+           - 普通 modal（sortModal 等）CSS top:80px，在 iframe 顶部附近 → targetScroll 很小，滚一下就行
+           - 密码弹窗 pwOverlay flex center 到 iframe 视口中心 → iframeTop 很大，
+             这时候不滚页面（保持用户当前位置），而是 postMessage 让 cloze.html 把密码面板
+             定位到对应当前浏览器视口中心的 iframe 内 Y 值 */
         const iframeTop = Number(data.iframeTop || 0);
         const modalH = Number(data.modalH || 500);
-        // 延迟到 DOM 稳定后算一次 targetScroll，记住这个值，后面只滚这同一个值
-        // 避免中间 setHeight 改变 iframe 位置导致二次计算出错
         setTimeout(() => {
-          let targetScroll = 0;
           try {
             const iframe = iframeRef.current;
             if (!iframe) return;
-            // iframe 在**页面**里的绝对 Y（不是浏览器视口相对）
-            const iframeDocY = window.scrollY + iframe.getBoundingClientRect().top;
-            // modal 在**页面**里的绝对 Y
+            const iframeTopInView = iframe.getBoundingClientRect().top;
+            const iframeDocY = window.scrollY + iframeTopInView;
             const modalDocY = iframeDocY + iframeTop;
-            // 把浏览器视口中心对准 modal 中心
-            targetScroll = Math.max(0, modalDocY - window.innerHeight / 2 + modalH / 2);
-          } catch { return; }
-          // 立即滚 + 延迟再滚一次（确保 scroll 到位）
-          window.scrollTo({ top: targetScroll, behavior: 'auto' });
-          setTimeout(() => window.scrollTo({ top: targetScroll, behavior: 'auto' }), 150);
-          setTimeout(() => window.scrollTo({ top: targetScroll, behavior: 'auto' }), 500);
+            const targetScroll = Math.max(0, modalDocY - window.innerHeight / 2 + modalH / 2);
+
+            if (targetScroll < window.innerHeight / 2) {
+              // 普通 modal：滚到 targetScroll（值很小，页面几乎不动）
+              window.scrollTo({ top: targetScroll, behavior: 'auto' });
+              setTimeout(() => window.scrollTo({ top: targetScroll, behavior: 'auto' }), 150);
+            } else {
+              // 密码弹窗等：不滚页面，让 cloze.html 自己把面板定位到当前浏览器视口中心
+              const viewportCenterY = window.innerHeight / 2;
+              // 密码面板中心应该在浏览器视口中心
+              const pwPanelCenterInIframe = viewportCenterY - iframeTopInView;
+              const pwPanelTopInIframe = pwPanelCenterInIframe - modalH / 2;
+              try {
+                iframe.contentWindow?.postMessage(
+                  { type: 'vocal-cloze-pw-position', targetTop: pwPanelTopInIframe },
+                  window.location.origin
+                );
+              } catch { /* 跨域忽略 */ }
+            }
+          } catch { /* 忽略 */ }
         }, 120);
+      } else if (t === 'vocal-cloze-modal-close') {
+        // 关闭密码弹窗时重置它的定位样式
+        setTimeout(() => {
+          try {
+            const iframe = iframeRef.current;
+            iframe?.contentWindow?.postMessage({ type: 'vocal-cloze-pw-reset' }, window.location.origin);
+          } catch { /* 忽略 */ }
+        }, 0);
       }
     };
 

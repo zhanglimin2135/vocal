@@ -739,6 +739,15 @@ window.addEventListener('message',function(ev){
     if(cid){ view={type:'cat',catId:cid}; }
     else if(['all','done','pending','star'].indexOf(vid)>=0){ view={type:vid,catId:''}; }
     renderDirectory();
+  }else if(data.type==='vocal-cloze-pw-position'){
+    /* ClozePage 告诉密码面板应该定位到 iframe 内哪个 Y 才能对应当前浏览器视口中心
+       （密码弹窗不滚页面，直接在屏幕中间出现） */
+    var panel=document.getElementById('pwPanel');
+    if(panel){ panel.style.top=Math.round(Number(data.targetTop)||0)+'px'; }
+  }else if(data.type==='vocal-cloze-pw-reset'){
+    /* 关闭密码弹窗时重置 pwPanel 的 top，不影响下次打开的定位 */
+    var p=document.getElementById('pwPanel');
+    if(p){ p.style.top=''; }
   }
 });
 
@@ -1040,9 +1049,9 @@ function requireAdmin(fn,force){
   if(!ov){
     ov=document.createElement('div');
     ov.id='pwOverlay';
-    ov.style.cssText='position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(23,31,54,.3);backdrop-filter:blur(2px)';
+    ov.style.cssText='position:fixed;inset:0;z-index:80;display:block;padding:16px;background:rgba(23,31,54,.3);backdrop-filter:blur(2px)';
     ov.innerHTML='' +
-      '<div style="position:relative;width:min(380px,100%);background:#fff;border-radius:16px;padding:24px 24px 20px;box-shadow:0 24px 60px -16px rgba(30,40,60,.28)">' +
+      '<div id="pwPanel" style="position:absolute;left:50%;transform:translateX(-50%);width:min(380px,100%);background:#fff;border-radius:16px;padding:24px 24px 20px;box-shadow:0 24px 60px -16px rgba(30,40,60,.28)">' +
         /* 关闭按钮 × 右上角 */
         '<button id="pwClose" type="button" style="position:absolute;right:12px;top:12px;width:28px;height:28px;border-radius:50%;border:none;background:transparent;color:#B8C2BC;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;padding:0" onmouseover="this.style.background=\'#F0EEE6\';this.style.color=\'#234C3F\'" onmouseout="this.style.background=\'transparent\';this.style.color=\'#B8C2BC\'">✕</button>' +
         /* 标题行：🔒 + 需要密码（左对齐） */
