@@ -558,6 +558,8 @@ export default function UploadPage() {
                     ) : (
                       <button
                         onClick={() => {
+                          // 自动关掉欢迎弹窗，防止两层 modal 叠加
+                          setShowWelcome(false);
                           if (!clozeAdminUnlocked) {
                             setClozePwErr('');
                             setClozePwValue('');

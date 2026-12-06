@@ -276,12 +276,12 @@ export default function ClozePage({ embedded = false }: { embedded?: boolean }) 
   };
 
   return (
-    <div className={cn(
-      'flex flex-col overflow-hidden',
-      embedded ? 'absolute inset-0 px-14 pt-16 pb-16' : 'min-h-screen bg-[#FAF8F2]'
-    )}>
-      {/* 独立路由模式才显示顶部栏（embedded 模式下 UploadPage 已有返回栏） */}
-      {!embedded && (
+    <>
+      <div className={cn(
+        embedded ? 'w-full' : 'min-h-screen bg-[#FAF8F2]'
+      )}>
+        {/* 独立路由模式才显示顶部栏（embedded 模式下 UploadPage 已有返回栏） */}
+        {!embedded && (
         <div className="z-20 flex-none border-b border-slate-200/80 bg-white/80 backdrop-blur">
           <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-3">
             <button
@@ -313,13 +313,13 @@ export default function ClozePage({ embedded = false }: { embedded?: boolean }) 
 
       <div className={cn(
         'mx-auto flex min-h-0 w-full flex-col',
-        embedded ? 'max-w-none flex-1 min-h-0' : 'max-w-[1440px] flex-1 px-4 pb-4 pt-4'
+        embedded ? '' : 'max-w-[1440px] flex-1 px-4 pb-4 pt-4'
       )}>
         {/* iframe 容器：ListeningPage 风格白卡 */}
         <div className={cn(
-          'relative flex flex-1 min-h-0 flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]',
+          'relative flex flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]',
           embedded
-            ? ''
+            ? 'h-[calc(100vh-10rem)]'
             : 'min-h-[calc(100vh-7rem)] lg:h-[calc(100vh-7rem)] lg:min-h-0 lg:overflow-hidden'
         )}>
           <iframe
