@@ -100,6 +100,12 @@ export default function UploadPage() {
   const [clozeExCount, setClozeExCount] = useState<Record<string, number>>({});
   const [clozeRenameTarget, setClozeRenameTarget] = useState<ClozeCategory | null>(null);
   const [clozeRenameValue, setClozeRenameValue] = useState('');
+  // 密码弹窗（用于分类重命名 / 删除）
+  const [clozePwOpen, setClozePwOpen] = useState(false);
+  const [clozePwValue, setClozePwValue] = useState('');
+  const [clozePwErr, setClozePwErr] = useState('');
+  const clozePwTargetRef = useRef<null | (() => void)>(null);
+  const CLOZE_ADMIN_PASS = '11111111111';
 
   // 订阅 cloze 分类变化：本页 clozeApi 操作 + cloze.html postMessage + storage 事件都能触发
   useEffect(() => {
@@ -485,8 +491,13 @@ export default function UploadPage() {
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            setClozeRenameTarget(cat);
-                            setClozeRenameValue(cat.name);
+                            clozePwTargetRef.current = () => {
+                              setClozeRenameTarget(cat);
+                              setClozeRenameValue(cat.name);
+                            };
+                            setClozePwValue('');
+                            setClozePwErr('');
+                            setClozePwOpen(true);
                           }}
                           className="shrink-0 rounded p-1 text-[#9AA59E] opacity-0 transition hover:bg-[#E8E4D8] hover:text-[#234C3F] group-hover:opacity-100"
                           title="重命名"
@@ -497,9 +508,14 @@ export default function UploadPage() {
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            if (confirm(`确定删除分类「${cat.name}」？分类下的题目会变为「未分类」。`)) {
-                              clozeDeleteCategory(cat.id);
-                            }
+                            clozePwTargetRef.current = () => {
+                              if (confirm(`确定删除分类「${cat.name}」？分类下的题目会变为「未分类」。`)) {
+                                clozeDeleteCategory(cat.id);
+                              }
+                            };
+                            setClozePwValue('');
+                            setClozePwErr('');
+                            setClozePwOpen(true);
                           }}
                           className="shrink-0 rounded p-1 text-[#C4C0B4] opacity-0 transition hover:bg-[#FBE8E4] hover:text-[#8B3A2E] group-hover:opacity-100"
                           title="删除分类"
@@ -513,6 +529,67 @@ export default function UploadPage() {
                 </div>
               )}
             </div>
+
+            {/* —— 密码弹窗（分类重命名 / 删除）—— */}
+            {clozePwOpen && (
+              <div
+                onClick={() => setClozePwOpen(false)}
+                className="fixed inset-0 z-[200] flex items-center justify-center bg-[rgba(23,31,54,.3)] backdrop-blur-[2px]"
+              >
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="relative w-[min(380px,92vw)] rounded-2xl bg-white px-6 pb-5 pt-6 shadow-[0_24px_60px_-16px_rgba(30,40,60,.28)]"
+                >
+                  <button
+                    onClick={() => setClozePwOpen(false)}
+                    className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full border-none bg-transparent text-[#B8C2BC] cursor-pointer text-[14px] hover:bg-[#F0EEE6] hover:text-[#234C3F]"
+                  >✕</button>
+                  <div className="flex items-center gap-2.5">
+                    <span className="grid h-8 w-8 place-items-center rounded-full bg-[#E8ECE3] text-[#234C3F] text-[15px]">🔒</span>
+                    <h3 className="m-0 text-[16px] font-semibold text-[#234C3F]">需要密码</h3>
+                  </div>
+                  <p className="mt-2.5 mb-0 text-[13px] leading-relaxed text-[#6B7B70]">该操作受保护，请输入密码后继续</p>
+                  <input
+                    autoFocus
+                    type="password"
+                    value={clozePwValue}
+                    onChange={(e) => { setClozePwValue(e.target.value); setClozePwErr(''); }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (clozePwValue === CLOZE_ADMIN_PASS) {
+                          setClozePwOpen(false);
+                          clozePwTargetRef.current?.();
+                        } else {
+                          setClozePwErr('密码错误');
+                        }
+                      }
+                      if (e.key === 'Escape') setClozePwOpen(false);
+                    }}
+                    placeholder="请输入密码"
+                    className="mt-4 w-full h-12 rounded-xl border border-[#C7D5C0] bg-white px-4 text-[14px] outline-none text-[#234C3F] box-border focus:border-[#234C3F] focus:shadow-[0_0_0_3px_rgba(199,213,192,.4)]"
+                  />
+                  <div className="mt-2 min-h-[18px] text-[12px] text-[#8B3A2E]">{clozePwErr}</div>
+                  <div className="mt-4.5 flex items-center justify-end gap-3">
+                    <button
+                      onClick={() => setClozePwOpen(false)}
+                      className="border-none bg-transparent text-[#6B7B70] text-[13px] font-medium px-4 py-2 rounded-lg cursor-pointer hover:bg-[#F0EEE6]"
+                    >取消</button>
+                    <button
+                      onClick={() => {
+                        if (clozePwValue === CLOZE_ADMIN_PASS) {
+                          setClozePwOpen(false);
+                          clozePwTargetRef.current?.();
+                        } else {
+                          setClozePwErr('密码错误');
+                        }
+                      }}
+                      className="border-none bg-[#234C3F] text-white text-[13px] font-semibold px-5 py-2 rounded-lg cursor-pointer inline-flex items-center gap-1.5 shadow-[0_1px_2px_rgba(35,76,63,.2)] hover:bg-[#1E3A30]"
+                    >✓ 确定</button>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* —— 分类重命名弹窗 —— */}
             {clozeRenameTarget && (
