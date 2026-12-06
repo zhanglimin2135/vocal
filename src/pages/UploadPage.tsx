@@ -571,16 +571,8 @@ export default function UploadPage() {
                     ) : (
                       <button
                         onClick={(e) => {
-                          // 停止事件冒泡，防止触发父级的 activeSection 切换
                           e.stopPropagation();
-                          // 自动关掉欢迎弹窗，防止两层 modal 叠加
-                          setShowWelcome(false);
-                          if (!clozeAdminUnlocked) {
-                            setClozePwErr('');
-                            setClozePwValue('');
-                            setClozePwOpen(true);
-                            return;
-                          }
+                          // 已取消密码保护，直接打开新建分类输入框
                           setClozeAddOpen(true);
                         }}
                         className="flex w-full items-center gap-1 rounded-lg px-3 py-1 text-[12px] text-[#9AA59E] hover:bg-[#E8E4D8] hover:text-[#234C3F] transition"
@@ -986,11 +978,7 @@ export default function UploadPage() {
                 <span className="ml-3 text-sm text-[#5A6B60]">加载阅读填空…</span>
               </div>
             }>
-              <ClozePageEmbedded
-                embedded
-                // UploadPage 有 modal 打开时隐藏 cloze iframe（iframe 是原子元素会盖住 modal）
-                invisible={clozePwOpen || !!clozeRenameTarget}
-              />
+              <ClozePageEmbedded embedded />
             </Suspense>
           )}
         </main>

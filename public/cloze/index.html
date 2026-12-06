@@ -777,11 +777,9 @@ function toast(msg){
   clearTimeout(toastTimer); toastTimer=setTimeout(function(){el.classList.remove('show')},2300);
 }
 
-/* ---------- 管理密码：添加题目 / 排序 / 新建分类 ---------- */
-var ADMIN_PASS='11111111111';
-// 注意：adminUnlocked 每次刷新 cloze iframe 都重置为 false（不自动读 localStorage）
-// 这样用户每次进入 cloze 都要输密码，密码框才能正常显示
-var adminUnlocked=false;
+/* ---------- 管理密码：已取消密码保护（所有操作直接允许） ---------- */
+var ADMIN_PASS='';
+var adminUnlocked=true;  // 永久解锁，requireAdmin 直接执行 fn
 var pwCallback=null;
 /* requireAdmin 函数定义在下方（美化版） */
 function closePw(){
