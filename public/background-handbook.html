@@ -222,19 +222,66 @@ footer{text-align:center;color:#a3abbc;font-size:12px;margin-top:34px;line-heigh
 .embedded .hero{padding:22px 28px 18px;margin-bottom:16px}
 .embedded .hero h1{font-size:24px}
 .embedded .hero .sub{font-size:14px}
+.embedded .howto{display:none!important} /* 隐藏红框"为什么有用/怎么自测/怎么复习/打印成册" */
 .embedded .stat-row{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 .embedded section.cat{margin-bottom:18px}
 .embedded footer{display:none}
+
+/* embedded 模式下的搜索框（hero 内顶部） */
+.embedded .hero-search{margin:0 0 10px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E0E8DF;border-radius:10px;padding:6px 12px;max-width:400px}
+.embedded .hero-search svg{width:16px;height:16px;color:#9AA59E;flex-shrink:0}
+.embedded .hero-search input{border:0;outline:0;flex:1;font-size:14px;background:transparent;color:#234C3F;min-width:0}
+.embedded .hero-search input::placeholder{color:#B8C3BC}
 </style>
 </head>
 <body>
 <script>
 // 嵌入 UploadPage 时自动加 embedded class（根据 URL ?embedded=1）
-(function(){ try { if (location.search.includes('embedded=1') || parent !== self) document.body.classList.add('embedded'); } catch(e){} })();
+(function(){
+  try {
+    if (location.search.includes('embedded=1') || parent !== self) {
+      document.body.classList.add('embedded');
+      // 显示搜索框（延迟到 DOM ready）
+      setTimeout(function(){
+        var box = document.getElementById('heroSearchBox');
+        if (box) box.style.display = 'flex';
+        // 绑定搜索事件
+        var input = document.getElementById('heroSearchInput');
+        if (input) {
+          input.addEventListener('input', function(){
+            var q = (this.value || '').trim().toLowerCase();
+            // 找侧边栏的搜索框（如果存在），复用它的逻辑 —— 否则自己实现
+            var sidebarSearch = document.querySelector('.sidebar input[type=search], .sidebar .search input');
+            if (sidebarSearch) { sidebarSearch.value = q; sidebarSearch.dispatchEvent(new Event('input', {bubbles:true})); return; }
+            // fallback：自己过滤卡片
+            var cards = document.querySelectorAll('.card');
+            var secs = document.querySelectorAll('section.cat');
+            if (!q) { cards.forEach(function(c){ c.style.display=''; }); secs.forEach(function(s){ s.style.display=''; }); return; }
+            cards.forEach(function(c){
+              var text = (c.textContent || '').toLowerCase();
+              c.style.display = text.includes(q) ? '' : 'none';
+            });
+            secs.forEach(function(s){
+              var any = Array.from(s.querySelectorAll('.card')).some(function(c){ return c.style.display !== 'none'; });
+              s.style.display = any ? '' : 'none';
+            });
+          });
+          // 回车也触发（已经 input 触发了，但 Enter 给个高亮效果可选）
+          input.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); this.blur(); } });
+        }
+      }, 50);
+    }
+  } catch(e){}
+})();
 </script>
 <div class="wrap">
 
   <header class="hero">
+    <!-- embedded 模式下的搜索框 -->
+    <div class="hero-search" id="heroSearchBox" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="heroSearchInput" placeholder="搜索学科、术语、关键词…" />
+    </div>
     <div class="kicker">TOEFL LISTENING &amp; READING · BACKGROUND KNOWLEDGE</div>
     <h1>托福听力 · 阅读背景知识全景手册<button class="add-art" id="addArticleBtn" type="button" title="添加文章" aria-label="添加文章">+</button></h1>
     <div class="en-title">A Companion to Academic Background Knowledge for the TOEFL iBT</div>

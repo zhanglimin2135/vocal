@@ -90,12 +90,12 @@ export default function UploadPage() {
   // 听力精听二级菜单当前选中的分类（传给内嵌 ListeningPage 的 activeCategory）
   const [listeningCategory, setListeningCategory] = useState<ListeningCategory>('toefl-new');
   // 听力精听二级菜单是否展开（默认展开，让用户看到有分类可选）
-  const [listeningExpanded, setListeningExpanded] = useState(true);
+  const [listeningExpanded, setListeningExpanded] = useState(false);
   // 阅读填空二级菜单展开状态 + 当前视图筛选
   const [clozeExpanded, setClozeExpanded] = useState(false);
   const [clozeView, setClozeView] = useState<'all' | 'done' | 'pending' | 'star'>('all');
   const [clozeCurrentCatId, setClozeCurrentCatId] = useState<string>('');
-  // 背景知识 / 阅读推荐 二级菜单展开状态
+  // 背景知识 / 阅读推荐 二级菜单展开状态（默认收起）
   const [bgExpanded, setBgExpanded] = useState(false);
   const [readExpanded, setReadExpanded] = useState(false);
   // cloze 分类列表 + 每个分类下题目数（从 clozeApi 读，跨模块广播同步）
