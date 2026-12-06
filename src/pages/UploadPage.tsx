@@ -123,56 +123,26 @@ export default function UploadPage() {
   const readIframeRef = useRef<HTMLIFrameElement | null>(null);
   const [readActiveCat, setReadActiveCat] = useState<string>('all');
 
-  // 通用：iframe load 后读取分类 + 监听高度（统一 vocal-bg-height 消息）
-  const setupEmbedIframe = useCallback((iframe: HTMLIFrameElement | null, section: 'bg' | 'read', onCats: (cats: any) => void, onFixed?: (fixed: any) => void) => {
-    if (!iframe) return () => {};
+  // 全局 message listener：接收两个 iframe 的高度上报（统一 vocal-bg-height）
+  useEffect(() => {
     const onMsg = (e: MessageEvent) => {
-      if (e.data?.type === 'vocal-bg-height' && typeof e.data.height === 'number') {
-        if (section === 'bg') setBgIframeH(Math.max(600, e.data.height));
-        else setReadIframeH(Math.max(600, e.data.height));
+      if (e.data?.type !== 'vocal-bg-height' || typeof e.data.height !== 'number') return;
+      // 判断来源：比较 message origin 和 iframe src
+      const bgSrc = bgIframeRef.current?.getAttribute('src') || '';
+      const rdSrc = readIframeRef.current?.getAttribute('src') || '';
+      const bgOrigin = new URL(bgSrc, location.origin).origin;
+      const rdOrigin = new URL(rdSrc, location.origin).origin;
+      if (e.origin === bgOrigin) setBgIframeH(Math.max(600, e.data.height));
+      else if (e.origin === rdOrigin) setReadIframeH(Math.max(600, e.data.height));
+      else {
+        // fallback：谁当前可见就给谁
+        if (activeSection === 'background') setBgIframeH(Math.max(600, e.data.height));
+        else if (activeSection === 'reading') setReadIframeH(Math.max(600, e.data.height));
       }
     };
     window.addEventListener('message', onMsg);
-    // 读分类数据（延迟一点，等 IIFE 执行完把 BG_CATEGORIES 挂到 window）
-    const readCats = () => {
-      try {
-        if (section === 'bg') {
-          const cats = (iframe.contentWindow as any)?.BG_CATEGORIES;
-          if (Array.isArray(cats) && cats.length > 0) onCats(cats);
-        } else {
-          const fixed = (iframe.contentWindow as any)?.SHELF_FIXED;
-          const groups = (iframe.contentWindow as any)?.SHELF_CATEGORIES;
-          if (Array.isArray(fixed) && fixed.length > 0 && onFixed) onFixed(fixed);
-          if (Array.isArray(groups) && groups.length > 0) onCats(groups);
-        }
-      } catch {}
-    };
-    const onLoad = () => {
-      try { iframe.contentWindow?.postMessage({ type: 'vocal-bg-request-height' }, '*'); } catch {}
-      // 立即尝试 + 延迟重试（IIFE 可能还没跑完）
-      readCats();
-      setTimeout(readCats, 300);
-      setTimeout(readCats, 800);
-    };
-    iframe.addEventListener('load', onLoad);
-    if (iframe.contentWindow?.document?.readyState === 'complete') onLoad();
-    return () => {
-      window.removeEventListener('message', onMsg);
-      iframe.removeEventListener('load', onLoad);
-    };
-  }, []);
-
-  // 背景知识 iframe setup
-  useEffect(() => {
-    if (activeSection !== 'background') return;
-    return setupEmbedIframe(bgIframeRef.current, 'bg', setBgCategories);
-  }, [activeSection, setupEmbedIframe]);
-
-  // 阅读推荐 iframe setup
-  useEffect(() => {
-    if (activeSection !== 'reading') return;
-    return setupEmbedIframe(readIframeRef.current, 'read', setReadGroups, setReadFixed);
-  }, [activeSection, setupEmbedIframe]);
+    return () => window.removeEventListener('message', onMsg);
+  }, [activeSection]);
 
   // 订阅 cloze 分类变化：本页 clozeApi 操作 + cloze.html postMessage + storage 事件都能触发
   useEffect(() => {
@@ -1009,6 +979,16 @@ export default function UploadPage() {
                 title="背景知识"
                 className="block w-full border-0"
                 style={{ height: bgIframeH }}
+                onLoad={() => {
+                  // iframe 加载完后：请求高度 + 读取学科分类数据（延迟等 IIFE 执行完）
+                  setTimeout(() => {
+                    try { bgIframeRef.current?.contentWindow?.postMessage({ type: 'vocal-bg-request-height' }, '*'); } catch {}
+                    try {
+                      const cats = bgIframeRef.current?.contentWindow && (bgIframeRef.current.contentWindow as any).BG_CATEGORIES;
+                      if (Array.isArray(cats) && cats.length > 0) setBgCategories(cats);
+                    } catch {}
+                  }, 100);
+                }}
               />
             </div>
           )}
@@ -1022,6 +1002,18 @@ export default function UploadPage() {
                 title="阅读推荐"
                 className="block w-full border-0"
                 style={{ height: readIframeH }}
+                onLoad={() => {
+                  setTimeout(() => {
+                    try { readIframeRef.current?.contentWindow?.postMessage({ type: 'vocal-bg-request-height' }, '*'); } catch {}
+                    try {
+                      const w = readIframeRef.current?.contentWindow as any;
+                      const fixed = w?.SHELF_FIXED;
+                      const groups = w?.SHELF_CATEGORIES;
+                      if (Array.isArray(fixed) && fixed.length > 0) setReadFixed(fixed);
+                      if (Array.isArray(groups) && groups.length > 0) setReadGroups(groups);
+                    } catch {}
+                  }, 100);
+                }}
               />
             </div>
           )}
