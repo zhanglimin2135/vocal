@@ -98,7 +98,13 @@ export default function UploadPage() {
   const [clozeCategories, setClozeCategories] = useState<ClozeCategory[]>([]);
   const [clozeExCount, setClozeExCount] = useState<Record<string, number>>({});
   const CLOZE_ADMIN_PASS = '11111111111';
-  const [clozeAdminUnlocked, setClozeAdminUnlocked] = useState(false);
+  const [clozeAdminUnlocked, setClozeAdminUnlocked] = useState<boolean>(() => {
+    try { return localStorage.getItem('vocal.clozeAdmin') === '1'; } catch { return false; }
+  });
+  // 解锁状态变化时持久化
+  useEffect(() => {
+    try { localStorage.setItem('vocal.clozeAdmin', clozeAdminUnlocked ? '1' : '0'); } catch { /* ignore */ }
+  }, [clozeAdminUnlocked]);
   const [clozePwOpen, setClozePwOpen] = useState(false);
   const [clozePwValue, setClozePwValue] = useState('');
   const [clozePwErr, setClozePwErr] = useState('');
@@ -557,7 +563,9 @@ export default function UploadPage() {
                       </div>
                     ) : (
                       <button
-                        onClick={() => {
+                        onClick={(e) => {
+                          // 停止事件冒泡，防止触发父级的 activeSection 切换
+                          e.stopPropagation();
                           // 自动关掉欢迎弹窗，防止两层 modal 叠加
                           setShowWelcome(false);
                           if (!clozeAdminUnlocked) {
@@ -583,7 +591,7 @@ export default function UploadPage() {
             {clozeRenameTarget && (
               <div
                 onClick={() => setClozeRenameTarget(null)}
-                className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm"
+                className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm"
               >
                 <div
                   onClick={(e) => e.stopPropagation()}
@@ -639,7 +647,7 @@ export default function UploadPage() {
             {clozePwOpen && (
               <div
                 onClick={() => setClozePwOpen(false)}
-                className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm"
+                className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm"
               >
                 <div
                   onClick={(e) => e.stopPropagation()}

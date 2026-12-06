@@ -387,7 +387,7 @@ export default function ClozePage({ embedded = false }: { embedded?: boolean }) 
       )}>
         {/* iframe 容器：ListeningPage 风格白卡 — embedded 模式让 iframe 自己测高度撑满 */}
         <div className={cn(
-          'relative flex flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]',
+          'relative z-[1] flex flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]',
           embedded
             ? ''  // 高度由 iframe 动态测量决定，这里不固定
             : 'min-h-[calc(100vh-7rem)] lg:h-[calc(100vh-7rem)] lg:min-h-0 lg:overflow-hidden'
