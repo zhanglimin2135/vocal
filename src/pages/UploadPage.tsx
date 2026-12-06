@@ -516,131 +516,6 @@ export default function UploadPage() {
               )}
             </div>
 
-            {/* —— 密码弹窗（分类重命名 / 删除）—— 全新逻辑：mode 决定操作，category 携带目标 */}
-            {clozePw.open && clozePw.category && (() => {
-              const PASS = '11111111111';
-              const actionLabel = clozePw.mode === 'rename' ? '重命名分类' : '删除分类';
-              const targetName = clozePw.category.name;
-              const onOk = () => {
-                if (clozePw.value !== PASS) {
-                  setClozePw((s) => ({ ...s, err: '密码错误' }));
-                  return;
-                }
-                if (clozePw.mode === 'rename') {
-                  setClozePw((s) => ({ ...s, open: false }));
-                  setClozeRenameTarget(clozePw.category);
-                  setClozeRenameValue(clozePw.category.name);
-                } else {
-                  if (confirm(`确定删除分类「${targetName}」？分类下的题目会变为「未分类」，题目本身不会删除。`)) {
-                    clozeDeleteCategory(clozePw.category.id);
-                  }
-                  setClozePw((s) => ({ ...s, open: false }));
-                }
-              };
-              const onClose = () => setClozePw((s) => ({ ...s, open: false }));
-              return (
-                <div
-                  onClick={onClose}
-                  className="fixed inset-0 z-[200] flex items-center justify-center bg-[rgba(23,31,54,.3)] backdrop-blur-[2px] p-4"
-                >
-                  <div
-                    onClick={(e) => e.stopPropagation()}
-                    className="relative w-[min(380px,100%)] rounded-2xl bg-white px-6 pb-5 pt-6 shadow-[0_24px_60px_-16px_rgba(30,40,60,.28)]"
-                  >
-                    <button
-                      onClick={onClose}
-                      className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full border-none bg-transparent text-[#B8C2BC] cursor-pointer text-[14px] hover:bg-[#F0EEE6] hover:text-[#234C3F]"
-                    >✕</button>
-                    <div className="flex items-center gap-2.5">
-                      <span className="grid h-8 w-8 place-items-center rounded-full bg-[#E8ECE3] text-[#234C3F] text-[15px]">🔒</span>
-                      <h3 className="m-0 text-[16px] font-semibold text-[#234C3F]">需要密码</h3>
-                    </div>
-                    <p className="mt-2.5 mb-0 text-[13px] leading-relaxed text-[#6B7B70]">
-                      正在操作<span className="font-medium text-[#234C3F]">「{targetName}」</span> — {actionLabel}，该操作受保护
-                    </p>
-                    <input
-                      autoFocus
-                      type="password"
-                      value={clozePw.value}
-                      onChange={(e) => { setClozePw((s) => ({ ...s, value: e.target.value, err: '' })); }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') { e.preventDefault(); onOk(); }
-                        if (e.key === 'Escape') onClose();
-                      }}
-                      placeholder="请输入密码"
-                      className="mt-4 w-full h-12 rounded-xl border border-[#C7D5C0] bg-white px-4 text-[14px] outline-none text-[#234C3F] box-border focus:border-[#234C3F] focus:shadow-[0_0_0_3px_rgba(199,213,192,.4)]"
-                    />
-                    <div className="mt-2 min-h-[18px] text-[12px] text-[#8B3A2E]">{clozePw.err}</div>
-                    <div className="mt-4 flex items-center justify-end gap-3">
-                      <button
-                        onClick={onClose}
-                        className="border-none bg-transparent text-[#6B7B70] text-[13px] font-medium px-4 py-2 rounded-lg cursor-pointer hover:bg-[#F0EEE6]"
-                      >取消</button>
-                      <button
-                        onClick={onOk}
-                        className="border-none bg-[#234C3F] text-white text-[13px] font-semibold px-5 py-2 rounded-lg cursor-pointer inline-flex items-center gap-1.5 shadow-[0_1px_2px_rgba(35,76,63,.2)] hover:bg-[#1E3A30]"
-                      >✓ 确定</button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })()}
-
-            {/* —— 分类重命名弹窗 —— */}
-            {clozeRenameTarget && (
-              <div
-                onClick={() => setClozeRenameTarget(null)}
-                className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm"
-              >
-                <div
-                  onClick={(e) => e.stopPropagation()}
-                  className="w-[340px] rounded-2xl bg-white p-5 shadow-2xl"
-                >
-                  <h3 className="text-[15px] font-semibold text-[#234C3F] mb-1">
-                    重命名分类
-                  </h3>
-                  <p className="text-[12px] text-[#9AA59E] mb-4">
-                    只修改分类名称，分类下的题目不受影响。
-                  </p>
-                  <input
-                    autoFocus
-                    value={clozeRenameValue}
-                    onChange={(e) => setClozeRenameValue(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        if (!clozeRenameValue.trim()) return;
-                        const ok = clozeRenameCategory(clozeRenameTarget.id, clozeRenameValue.trim());
-                        if (!ok) alert('重命名失败（名称为空或与其他分类重名）');
-                        setClozeRenameTarget(null);
-                      } else if (e.key === 'Escape') {
-                        setClozeRenameTarget(null);
-                      }
-                    }}
-                    className="w-full rounded-xl border border-[#C7D5C0] bg-[#FAF8F2] px-3 py-2 text-[13px] text-[#234C3F] outline-none transition focus:border-[#234C3F] focus:ring-2 focus:ring-[#C7D5C0]/50"
-                  />
-                  <div className="mt-4 flex justify-end gap-2">
-                    <button
-                      onClick={() => setClozeRenameTarget(null)}
-                      className="rounded-lg px-3 py-1.5 text-[12.5px] text-[#9AA59E] hover:bg-[#E8E4D8]"
-                    >
-                      取消
-                    </button>
-                    <button
-                      onClick={() => {
-                        if (!clozeRenameValue.trim()) return;
-                        const ok = clozeRenameCategory(clozeRenameTarget.id, clozeRenameValue.trim());
-                        if (!ok) alert('重命名失败（名称为空或与其他分类重名）');
-                        setClozeRenameTarget(null);
-                      }}
-                      className="rounded-lg bg-[#234C3F] px-4 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#1E3A30]"
-                    >
-                      保存
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
             <button
               onClick={() => window.location.href = '/background-handbook.html'}
               className="group flex items-center gap-3 rounded-xl px-4 py-3 text-left text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F] transition"
@@ -908,6 +783,83 @@ export default function UploadPage() {
           )}
         </main>
       </div>
+
+      {/* ======== 全局弹窗层（在 flex 容器外，不受 aside/main 的 overflow 限制，z-index 最高） ======== */}
+
+      {/* 密码弹窗（分类重命名 / 删除） */}
+      {clozePw.open && clozePw.category && (() => {
+        const PASS = '11111111111';
+        const actionLabel = clozePw.mode === 'rename' ? '重命名分类' : '删除分类';
+        const targetName = clozePw.category.name;
+        const onOk = () => {
+          if (clozePw.value !== PASS) { setClozePw((s) => ({ ...s, err: '密码错误' })); return; }
+          if (clozePw.mode === 'rename') {
+            setClozePw((s) => ({ ...s, open: false }));
+            setClozeRenameTarget(clozePw.category);
+            setClozeRenameValue(clozePw.category.name);
+          } else {
+            if (confirm(`确定删除分类「${targetName}」？分类下的题目会变为「未分类」，题目本身不会删除。`)) {
+              clozeDeleteCategory(clozePw.category.id);
+            }
+            setClozePw((s) => ({ ...s, open: false }));
+          }
+        };
+        const onClose = () => setClozePw((s) => ({ ...s, open: false }));
+        return (
+          <div onClick={onClose} className="fixed inset-0 z-[9999] flex items-center justify-center bg-[rgba(23,31,54,.3)] backdrop-blur-[2px] p-4">
+            <div onClick={(e) => e.stopPropagation()} className="relative w-[min(380px,100%)] rounded-2xl bg-white px-6 pb-5 pt-6 shadow-[0_24px_60px_-16px_rgba(30,40,60,.28)]">
+              <button onClick={onClose} className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full border-none bg-transparent text-[#B8C2BC] cursor-pointer text-[14px] hover:bg-[#F0EEE6] hover:text-[#234C3F]">✕</button>
+              <div className="flex items-center gap-2.5">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-[#E8ECE3] text-[#234C3F] text-[15px]">🔒</span>
+                <h3 className="m-0 text-[16px] font-semibold text-[#234C3F]">需要密码</h3>
+              </div>
+              <p className="mt-2.5 mb-0 text-[13px] leading-relaxed text-[#6B7B70]">
+                正在操作<span className="font-medium text-[#234C3F]">「{targetName}」</span> — {actionLabel}，该操作受保护
+              </p>
+              <input autoFocus type="password" value={clozePw.value}
+                onChange={(e) => { setClozePw((s) => ({ ...s, value: e.target.value, err: '' })); }}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onOk(); } if (e.key === 'Escape') onClose(); }}
+                placeholder="请输入密码"
+                className="mt-4 w-full h-12 rounded-xl border border-[#C7D5C0] bg-white px-4 text-[14px] outline-none text-[#234C3F] box-border focus:border-[#234C3F] focus:shadow-[0_0_0_3px_rgba(199,213,192,.4)]" />
+              <div className="mt-2 min-h-[18px] text-[12px] text-[#8B3A2E]">{clozePw.err}</div>
+              <div className="mt-4 flex items-center justify-end gap-3">
+                <button onClick={onClose} className="border-none bg-transparent text-[#6B7B70] text-[13px] font-medium px-4 py-2 rounded-lg cursor-pointer hover:bg-[#F0EEE6]">取消</button>
+                <button onClick={onOk} className="border-none bg-[#234C3F] text-white text-[13px] font-semibold px-5 py-2 rounded-lg cursor-pointer inline-flex items-center gap-1.5 shadow-[0_1px_2px_rgba(35,76,63,.2)] hover:bg-[#1E3A30]">✓ 确定</button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* 分类重命名弹窗 */}
+      {clozeRenameTarget && (
+        <div onClick={() => setClozeRenameTarget(null)} className="fixed inset-0 z-[9998] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm">
+          <div onClick={(e) => e.stopPropagation()} className="w-[340px] rounded-2xl bg-white p-5 shadow-2xl">
+            <h3 className="text-[15px] font-semibold text-[#234C3F] mb-1">重命名分类</h3>
+            <p className="text-[12px] text-[#9AA59E] mb-4">只修改分类名称，分类下的题目不受影响。</p>
+            <input autoFocus value={clozeRenameValue} onChange={(e) => setClozeRenameValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  if (!clozeRenameValue.trim()) return;
+                  const ok = clozeRenameCategory(clozeRenameTarget.id, clozeRenameValue.trim());
+                  if (!ok) alert('重命名失败');
+                  setClozeRenameTarget(null);
+                } else if (e.key === 'Escape') setClozeRenameTarget(null);
+              }}
+              className="w-full rounded-xl border border-[#C7D5C0] bg-[#FAF8F2] px-3 py-2 text-[13px] text-[#234C3F] outline-none transition focus:border-[#234C3F] focus:ring-2 focus:ring-[#C7D5C0]/50" />
+            <div className="mt-4 flex justify-end gap-2">
+              <button onClick={() => setClozeRenameTarget(null)} className="rounded-lg px-3 py-1.5 text-[12.5px] text-[#9AA59E] hover:bg-[#E8E4D8]">取消</button>
+              <button onClick={() => {
+                if (!clozeRenameValue.trim()) return;
+                const ok = clozeRenameCategory(clozeRenameTarget.id, clozeRenameValue.trim());
+                if (!ok) alert('重命名失败');
+                setClozeRenameTarget(null);
+              }} className="rounded-lg bg-[#234C3F] px-4 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#1E3A30]">保存</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ======== 欢迎弹窗：打开首页显示 5 秒后自动淡出消失 ======== */}
       {showWelcome && (
