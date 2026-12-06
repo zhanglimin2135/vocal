@@ -681,16 +681,19 @@
 
 <style>
 /* ========== 嵌入 UploadPage 时：隐藏左侧 nav、隐藏返回首页按钮 ========== */
+html:has(body.embedded), body.embedded, body.embedded .page, body.embedded .workspace{
+  height:auto!important;min-height:auto!important;overflow:visible!important;
+}
 body.embedded .workspace{grid-template-columns:1fr!important}
 body.embedded .sidebar{display:none!important}
 body.embedded header.hero{padding:22px 28px 18px}
 body.embedded .hero h1{font-size:22px}
 body.embedded .hero .sub{font-size:13px}
-body.embedded > div:first-child{display:none!important} /* 隐藏 sticky 返回首页 bar */
+body.embedded > div:first-of-type{display:none!important} /* 隐藏 sticky 返回首页 bar */
 /* embedded 独立搜索条 */
 body.embedded .embedded-only-search{
   display:block!important;
-  margin:0 0 20px;
+  margin:20px 0 20px;
   background:linear-gradient(135deg,#FFFFFF 0%,#F4F7F3 100%);
   border:1px solid #E0E8DF;
   border-radius:14px;
