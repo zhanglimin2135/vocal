@@ -145,6 +145,7 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
      ClozePage 监听 message → 测量 cloze.html body.scrollHeight → 设 iframe 高度
      没有 ResizeObserver！之前 RO 会无限循环（改 iframe 高度 → 触发 body 变化 → 再改） */
   useEffect(() => {
+    console.log('[ClozePage] embedded effect running, registering listeners');
     if (!embedded) return;
     const iframe = iframeRef.current;
     if (!iframe) return;
