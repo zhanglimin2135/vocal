@@ -116,32 +116,57 @@ export default function UploadPage() {
   // 当前选中的学科分类（点击侧边栏二级项时 iframe 内部会滚动到对应学科）
   const [bgActiveCat, setBgActiveCat] = useState<string>('all');
 
-  // 背景知识 iframe 加载后读取分类 + 监听高度
-  useEffect(() => {
-    if (activeSection !== 'background') return;
-    const iframe = bgIframeRef.current;
-    if (!iframe) return;
+  // 阅读推荐 iframe 高度 + 书目分类数据 + iframe ref
+  const [readIframeH, setReadIframeH] = useState(800);
+  const [readFixed, setReadFixed] = useState<{ id: string; label: string }[]>([]);
+  const [readGroups, setReadGroups] = useState<{ id: string; name: string; cats: { id: string; name: string }[]; count: number }[]>([]);
+  const readIframeRef = useRef<HTMLIFrameElement | null>(null);
+  const [readActiveCat, setReadActiveCat] = useState<string>('all');
 
+  // 通用：iframe load 后读取分类 + 监听高度（统一 vocal-bg-height 消息）
+  const setupEmbedIframe = useCallback((iframe: HTMLIFrameElement | null, section: 'bg' | 'read', onCats: (cats: any) => void, onFixed?: (fixed: any) => void) => {
+    if (!iframe) return () => {};
     const onMsg = (e: MessageEvent) => {
       if (e.data?.type === 'vocal-bg-height' && typeof e.data.height === 'number') {
-        setBgIframeH(Math.max(600, e.data.height));
+        if (section === 'bg') setBgIframeH(Math.max(600, e.data.height));
+        else setReadIframeH(Math.max(600, e.data.height));
       }
     };
     window.addEventListener('message', onMsg);
-
     const onLoad = () => {
       try { iframe.contentWindow?.postMessage({ type: 'vocal-bg-request-height' }, '*'); } catch {}
       try {
-        const cats = (iframe.contentWindow as unknown as { BG_CATEGORIES?: { id: string; name: string; nameEn: string; count: number }[] })?.BG_CATEGORIES;
-        if (Array.isArray(cats) && cats.length > 0) setBgCategories(cats);
+        if (section === 'bg') {
+          const cats = (iframe.contentWindow as any)?.BG_CATEGORIES;
+          if (Array.isArray(cats) && cats.length > 0) onCats(cats);
+        } else {
+          const fixed = (iframe.contentWindow as any)?.SHELF_FIXED;
+          const groups = (iframe.contentWindow as any)?.SHELF_CATEGORIES;
+          if (Array.isArray(fixed) && fixed.length > 0 && onFixed) onFixed(fixed);
+          if (Array.isArray(groups) && groups.length > 0) onCats(groups);
+        }
       } catch {}
     };
     iframe.addEventListener('load', onLoad);
+    // 已加载完的 iframe 立即触发一次
+    if (iframe.contentWindow?.document?.readyState === 'complete') onLoad();
     return () => {
       window.removeEventListener('message', onMsg);
       iframe.removeEventListener('load', onLoad);
     };
-  }, [activeSection]);
+  }, []);
+
+  // 背景知识 iframe setup
+  useEffect(() => {
+    if (activeSection !== 'background') return;
+    return setupEmbedIframe(bgIframeRef.current, 'bg', setBgCategories);
+  }, [activeSection, setupEmbedIframe]);
+
+  // 阅读推荐 iframe setup
+  useEffect(() => {
+    if (activeSection !== 'reading') return;
+    return setupEmbedIframe(readIframeRef.current, 'read', setReadGroups, setReadFixed);
+  }, [activeSection, setupEmbedIframe]);
 
   // 订阅 cloze 分类变化：本页 clozeApi 操作 + cloze.html postMessage + storage 事件都能触发
   useEffect(() => {
@@ -577,9 +602,7 @@ export default function UploadPage() {
                 )} />
               </button>
               {bgExpanded && (
-                <div className="mt-1 ml-4 flex flex-col gap-0.5 border-l-2 border-[#E0E8DF] pl-3 max-h-[50vh] overflow-y-auto"
-                  style={{ scrollbarWidth: 'thin', scrollbarColor: '#C7D5C0 transparent' }}
-                >
+                <div className="mt-1 ml-4 flex flex-col gap-0.5 border-l-2 border-[#E0E8DF] pl-3">
                   {/* 固定项：全部学科 + 收藏 + 已读 */}
                   {[
                     { id: 'all', label: '全部学科' },
@@ -655,17 +678,67 @@ export default function UploadPage() {
               </button>
               {readExpanded && (
                 <div className="mt-1 ml-4 flex flex-col gap-0.5 border-l-2 border-[#E0E8DF] pl-3">
-                  <button
-                    onClick={() => setActiveSection('reading')}
-                    className={cn(
-                      'rounded-lg px-3 py-1.5 text-left text-[13px] transition',
-                      activeSection === 'reading'
-                        ? 'bg-[#C7D5C0] font-semibold text-[#234C3F]'
-                        : 'text-[#6B7B70] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
-                    )}
-                  >
-                    精读书架
-                  </button>
+                  {/* 固定视图项：全部书目 / 正在阅读 / 已读完 / 书架 / 笔记 */}
+                  {readFixed.length > 0 ? readFixed.map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={() => {
+                        setActiveSection('reading');
+                        setReadActiveCat(item.id);
+                        readIframeRef.current?.contentWindow?.postMessage({ type: 'vocal-bg-filter', filter: item.id }, '*');
+                      }}
+                      className={cn(
+                        'rounded-lg px-3 py-1.5 text-left text-[13px] transition',
+                        activeSection === 'reading' && readActiveCat === item.id
+                          ? 'bg-[#C7D5C0] font-semibold text-[#234C3F]'
+                          : 'text-[#6B7B70] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+                      )}
+                    >
+                      {item.label}
+                    </button>
+                  )) : (
+                    <button
+                      onClick={() => setActiveSection('reading')}
+                      className={cn(
+                        'rounded-lg px-3 py-1.5 text-left text-[13px] transition',
+                        activeSection === 'reading'
+                          ? 'bg-[#C7D5C0] font-semibold text-[#234C3F]'
+                          : 'text-[#6B7B70] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+                      )}
+                    >
+                      精读书架
+                    </button>
+                  )}
+                  {/* 书目分组（按大类），每个大类下有子分类 */}
+                  {readGroups.length > 0 && (
+                    <div className="mt-1 pt-1 border-t border-[#E0E8DF]">
+                      {readGroups.map((group) => (
+                        <div key={group.id} className="mb-1">
+                          <div className="px-3 py-1 text-[11px] font-semibold tracking-wider text-[#9AA59E] uppercase">
+                            {group.name} {group.count > 0 && <span className="ml-1 text-[10px] normal-case">· {group.count} 本</span>}
+                          </div>
+                          {(group.cats || []).map((cat) => (
+                            <button
+                              key={cat.id}
+                              onClick={() => {
+                                setActiveSection('reading');
+                                setReadActiveCat(cat.id);
+                                readIframeRef.current?.contentWindow?.postMessage({ type: 'vocal-bg-filter', filter: cat.id }, '*');
+                              }}
+                              className={cn(
+                                'block w-full rounded-lg px-3 py-1 text-left text-[12.5px] transition',
+                                activeSection === 'reading' && readActiveCat === cat.id
+                                  ? 'bg-[#C7D5C0] font-semibold text-[#234C3F]'
+                                  : 'text-[#6B7B70] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+                              )}
+                            >
+                              · {cat.name}
+                            </button>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -926,7 +999,7 @@ export default function UploadPage() {
             <div className="w-full overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(91,91,214,.18)]">
               <iframe
                 ref={bgIframeRef}
-                src="/background-handbook.html"
+                src="/background-handbook.html?embedded=1"
                 title="背景知识"
                 className="block w-full border-0"
                 style={{ height: bgIframeH }}
@@ -934,14 +1007,15 @@ export default function UploadPage() {
             </div>
           )}
 
-          {/* ======== 阅读推荐（iframe 嵌入精读书架） ======== */}
+          {/* ======== 阅读推荐（iframe 嵌入精读书架，高度自适应） ======== */}
           {activeSection === 'reading' && (
             <div className="w-full overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(91,91,214,.18)]">
               <iframe
-                src="/reading-shelf.html"
+                ref={readIframeRef}
+                src="/reading-shelf.html?embedded=1"
                 title="阅读推荐"
                 className="block w-full border-0"
-                style={{ height: 'calc(100vh - 180px)', minHeight: 600 }}
+                style={{ height: readIframeH }}
               />
             </div>
           )}

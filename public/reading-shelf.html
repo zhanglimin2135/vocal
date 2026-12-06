@@ -678,8 +678,22 @@
     .content-head{margin-bottom:10px}
   }
 </style>
+
+<style>
+/* ========== 嵌入 UploadPage 时：隐藏左侧 nav、隐藏返回首页按钮 ========== */
+body.embedded .workspace{grid-template-columns:1fr!important}
+body.embedded .sidebar{display:none!important}
+body.embedded header.hero{padding:22px 28px 18px}
+body.embedded .hero h1{font-size:22px}
+body.embedded .hero .sub{font-size:13px}
+body.embedded > div:first-child{display:none!important} /* 隐藏 sticky 返回首页 bar */
+</style>
 </head>
 <body>
+<script>
+// 嵌入 UploadPage 时自动加 embedded class（根据 URL ?embedded=1）
+(function(){ try { if (location.search.includes('embedded=1') || parent !== self) document.body.classList.add('embedded'); } catch(e){} })();
+</script>
 <div style="position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:12px 20px">
   <div style="max-width:1200px;margin:0 auto">
     <a href="/" style="display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-size:13px;font-weight:600;text-decoration:none">← 返回首页</a>
@@ -4126,6 +4140,73 @@
   state.data = load();
   render();
   syncCloudBooks();
+
+  /* —— 嵌入 UploadPage 时：暴露书目分类数据 + 推送高度 + 接收筛选指令 —— */
+  try {
+    const d = state.data;
+    window.SHELF_CATEGORIES = (d.groups || []).map(function(g){
+      return {
+        id: g.id,
+        name: g.name,
+        cats: (g.cats || []).map(function(c){ return { id: c.id, name: c.name }; }),
+        count: (g.cats || []).reduce(function(n,c){ return n + (c.count || 0); }, 0)
+      };
+    });
+    window.SHELF_FIXED = [
+      { id: 'all', label: '全部书目' },
+      { id: 'reading', label: '◐ 正在阅读' },
+      { id: 'read', label: '✓ 我已读完' },
+      { id: 'fav', label: '★ 我的书架' },
+      { id: 'notes', label: '✎ 我的笔记' },
+    ];
+  } catch(e){}
+})();
+
+/* —— 高度自报 + 接收筛选（在 IIFE 外，确保 state 已初始化）—— */
+(function(){
+  function reportHeight(){
+    try {
+      var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'vocal-bg-height', height: h }, '*');
+      }
+    } catch(e){}
+  }
+  // 定时上报（300ms 防抖）
+  var lastH = 0, t;
+  function schedule(){ clearTimeout(t); t = setTimeout(function(){ var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight); if (h !== lastH) { lastH = h; reportHeight(); } }, 300); }
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true });
+  }
+  reportHeight();
+  setInterval(schedule, 1500);
+  window.addEventListener('resize', schedule);
+
+  // 接收侧边栏筛选指令
+  window.addEventListener('message', function(ev){
+    if (ev.data?.type === 'vocal-bg-request-height') { reportHeight(); }
+    if (ev.data?.type === 'vocal-bg-filter') {
+      var filter = ev.data.filter;
+      // 调用内部 state 切换视图 —— 但 state 在 IIFE 闭包里，没法直接调
+      // 用 DOM 事件模拟：找 nav 里的对应 data-action / data-type / data-id 元素点一下
+      // 固定项（view 类型）
+      if (['all','reading','read','fav','notes'].includes(filter)) {
+        var el = document.querySelector('.nav-item[data-action="view"][data-type="' + filter + '"]');
+        if (el) { el.click(); return; }
+      }
+      // 分类：先在 SHELF_CATEGORIES 里找 id
+      var cats = window.SHELF_CATEGORIES || [];
+      for (var i = 0; i < cats.length; i++) {
+        for (var j = 0; j < cats[i].cats.length; j++) {
+          if (cats[i].cats[j].name === filter || cats[i].cats[j].id === filter) {
+            var catEl = document.querySelector('.nav-item.sub[data-action="view"][data-type="cat"][data-id="' + cats[i].cats[j].id + '"]');
+            if (catEl) catEl.click();
+            return;
+          }
+        }
+      }
+    }
+  });
 })();
 </script>
 </body>

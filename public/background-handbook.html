@@ -215,9 +215,23 @@ footer{text-align:center;color:#a3abbc;font-size:12px;margin-top:34px;line-heigh
   .card h3{font-size:20pt}
   .card .sub{font-size:12pt}
 }
+
+/* ========== 嵌入 UploadPage 时的样式调整 ========== */
+.embedded .sidebar{display:none!important}
+.embedded .layout{grid-template-columns:1fr!important}
+.embedded .hero{padding:22px 28px 18px;margin-bottom:16px}
+.embedded .hero h1{font-size:24px}
+.embedded .hero .sub{font-size:14px}
+.embedded .stat-row{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.embedded section.cat{margin-bottom:18px}
+.embedded footer{display:none}
 </style>
 </head>
 <body>
+<script>
+// 嵌入 UploadPage 时自动加 embedded class（根据 URL ?embedded=1）
+(function(){ try { if (location.search.includes('embedded=1') || parent !== self) document.body.classList.add('embedded'); } catch(e){} })();
+</script>
 <div class="wrap">
 
   <header class="hero">
