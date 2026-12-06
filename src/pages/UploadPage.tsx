@@ -320,7 +320,7 @@ export default function UploadPage() {
       <div className="mx-auto flex max-w-[1440px] min-h-screen">
 
         {/* ======== 左侧侧边栏 ======== */}
-        <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col bg-[#FAF8F2] border-r border-[#E0E8DF]">
+        <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col overflow-y-auto bg-[#FAF8F2] border-r border-[#E0E8DF]">
           {/* Logo - 与右侧 Hello 大标题顶部平行 */}
           <div className="flex items-center justify-center pt-16 pb-6">
             <img src="/logo.png" alt="尚远国际" className="w-[140px]" />
