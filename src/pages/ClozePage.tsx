@@ -175,6 +175,7 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
       const data = ev.data;
       const t = data?.type;
       if (t === 'vocal-cloze-height' || t === 'vocal-cloze-refresh' || t === 'vocal-cloze-sync') {
+        console.log('[ClozePage] received', t, 'triggering setHeight');
         setTimeout(setHeight, 50);
         setTimeout(setHeight, 200);
         setTimeout(setHeight, 500);
