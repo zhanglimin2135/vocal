@@ -133,8 +133,8 @@ export default function UploadPage() {
       }
     };
     window.addEventListener('message', onMsg);
-    const onLoad = () => {
-      try { iframe.contentWindow?.postMessage({ type: 'vocal-bg-request-height' }, '*'); } catch {}
+    // 读分类数据（延迟一点，等 IIFE 执行完把 BG_CATEGORIES 挂到 window）
+    const readCats = () => {
       try {
         if (section === 'bg') {
           const cats = (iframe.contentWindow as any)?.BG_CATEGORIES;
@@ -147,8 +147,14 @@ export default function UploadPage() {
         }
       } catch {}
     };
+    const onLoad = () => {
+      try { iframe.contentWindow?.postMessage({ type: 'vocal-bg-request-height' }, '*'); } catch {}
+      // 立即尝试 + 延迟重试（IIFE 可能还没跑完）
+      readCats();
+      setTimeout(readCats, 300);
+      setTimeout(readCats, 800);
+    };
     iframe.addEventListener('load', onLoad);
-    // 已加载完的 iframe 立即触发一次
     if (iframe.contentWindow?.document?.readyState === 'complete') onLoad();
     return () => {
       window.removeEventListener('message', onMsg);
