@@ -132,7 +132,8 @@ h1,h2,h3,p{margin:0}
 
 /* ---------- 弹窗 ---------- */
 .overlay{position:fixed;inset:0;background:rgba(23,31,54,.42);backdrop-filter:blur(3px);z-index:40}
-.modal{position:fixed;z-index:50;top:50%;left:50%;transform:translate(-50%,-50%);width:min(880px,calc(100vw - 32px));max-height:min(88vh,900px);background:#fff;border-radius:20px;box-shadow:0 26px 80px rgba(20,28,55,.26);display:flex;flex-direction:column;overflow:hidden}
+/* modal 固定在 iframe 顶部下方（而非 top:50% 定位到 iframe 中间），这样页面顶部点按钮时 modal 直接在浏览器视口里出现，不需要滚页面 */
+.modal{position:fixed;z-index:50;top:80px;left:50%;transform:translateX(-50%);width:min(880px,calc(100vw - 32px));max-height:min(700px,calc(100vh - 140px));background:#fff;border-radius:20px;box-shadow:0 26px 80px rgba(20,28,55,.26);display:flex;flex-direction:column;overflow:hidden}
 .modal-head{padding:19px 26px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none}
 .modal-head h3{font-size:17px;font-weight:650;word-break:break-word}
 .modal-head p{font-size:12px;color:var(--muted);margin-top:5px}
