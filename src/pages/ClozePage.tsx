@@ -141,74 +141,21 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
     };
   }, []);
 
-  /* ClozePage embedded：动态测量 cloze.html body 高度，让白卡自然撑到内容末尾
-     和 ListeningPage 一致——页面级滚动，不是白卡内部滚动 */
+  /* ClozePage embedded：cloze.html 内部自己 flex 撑满 + 内部 grid 滚动
+     之前的 ResizeObserver 无限循环（measure 改 iframe 高度 → 触发 RO → 改高度...）
+     删掉！给 iframe 一个 calc 高度填满 UploadPage main 区域，内部 grid overflow-y:auto */
   useEffect(() => {
     if (!embedded) return;
     const iframe = iframeRef.current;
     if (!iframe) return;
-
-    let ro: ResizeObserver | null = null;
-    let msgHandler: ((ev: MessageEvent) => void) | null = null;
-
-    const measure = () => {
-      try {
-        const doc = iframe.contentDocument;
-        if (!doc) return;
-        // 测量 cloze.html body 完整滚动高度
-        const h = Math.max(
-          doc.documentElement.scrollHeight,
-          doc.body.scrollHeight,
-          600 // 最小 600px，内容太少时也有个基础高度
-        );
-        iframe.style.height = h + 'px';
-      } catch {
-        /* 跨域忽略 */
-      }
+    const calcHeight = () => {
+      // UploadPage main 有 pt-16 pb-16 (4rem * 2 = 8rem = 128px)，再加一点冗余
+      const h = `calc(100vh - 10rem)`;
+      iframe.style.height = h;
     };
-
-    const setup = () => {
-      try {
-        const doc = iframe.contentDocument;
-        if (!doc) return;
-        // 观察 body 高度变化（内容增减时自动更新）
-        ro = new ResizeObserver(measure);
-        ro.observe(doc.body);
-        ro.observe(doc.documentElement);
-        // 首次测量
-        measure();
-      } catch {
-        /* 忽略 */
-      }
-    };
-
-    // cloze.html 每次 renderDirectory / 切分类 / 排序后会 postMessage 回来
-    msgHandler = (ev: MessageEvent) => {
-      if (ev.origin !== window.location.origin) return;
-      const t = ev.data?.type;
-      if (
-        t === 'vocal-cloze-view-change' ||
-        t === 'vocal-cloze-refresh' ||
-        t === 'vocal-cloze-sync' ||
-        t === 'vocal-cloze-height'
-      ) {
-        // 等 cloze.html DOM 更新完再测
-        setTimeout(measure, 80);
-        setTimeout(measure, 300);
-      }
-    };
-    window.addEventListener('message', msgHandler);
-
-    if (iframe.contentDocument?.body) {
-      setup();
-    } else {
-      iframe.addEventListener('load', setup, { once: true });
-    }
-
-    return () => {
-      if (ro) ro.disconnect();
-      if (msgHandler) window.removeEventListener('message', msgHandler);
-    };
+    calcHeight();
+    window.addEventListener('resize', calcHeight);
+    return () => window.removeEventListener('resize', calcHeight);
   }, [embedded]);
 
   /* 拆分工具所在的 iframe 发来的单词 */
@@ -396,8 +343,8 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
             ref={iframeRef}
             src={iframeSrc}
             title="阅读填空 · 单词填空练习"
-            className="block w-full border-0"
-            style={{ height: '600px', visibility: invisible ? 'hidden' : 'visible' }}
+            className="block w-full border-0 bg-white"
+            style={{ height: embedded ? 'calc(100vh - 10rem)' : '600px' }}
             allow="autoplay; clipboard-read; clipboard-write"
             referrerPolicy="no-referrer-when-downgrade"
           />
