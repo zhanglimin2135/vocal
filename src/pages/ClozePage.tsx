@@ -149,17 +149,18 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
     const iframe = iframeRef.current;
     if (!iframe) return;
 
+    let lastH = 0;
     const setHeight = () => {
       try {
         const doc = iframe.contentDocument;
         if (!doc) return;
-        // body 完整滚动高度
         const h = Math.max(
           doc.documentElement.scrollHeight,
           doc.body.scrollHeight,
-          600 // 最小 600px
+          600
         );
-        if (iframe.style.height !== h + 'px') {
+        if (h !== lastH) {
+          lastH = h;
           iframe.style.height = h + 'px';
         }
       } catch { /* 跨域忽略 */ }
@@ -169,18 +170,26 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
       if (ev.origin !== window.location.origin) return;
       const t = ev.data?.type;
       if (t === 'vocal-cloze-height' || t === 'vocal-cloze-refresh' || t === 'vocal-cloze-sync') {
-        // 等 cloze.html DOM 更新完再测
-        setTimeout(setHeight, 60);
-        setTimeout(setHeight, 250);
+        setTimeout(setHeight, 50);
+        setTimeout(setHeight, 200);
+        setTimeout(setHeight, 500);
       }
     };
 
     const setup = () => {
+      // 立即测一次（如果 cloze.html 已经渲染完）
       setHeight();
+      // 兜底：多次延迟测量，确保抓到最终高度
+      setTimeout(setHeight, 100);
+      setTimeout(setHeight, 300);
+      setTimeout(setHeight, 700);
       window.addEventListener('message', msgHandler);
     };
 
-    if (iframe.contentDocument?.body) {
+    // 注册 message listener 要尽量早，防止错过 cloze.html 的 postMessage
+    window.addEventListener('message', msgHandler);
+
+    if (iframe.contentDocument?.body && iframe.contentDocument.readyState !== 'loading') {
       setup();
     } else {
       iframe.addEventListener('load', setup, { once: true });
@@ -378,7 +387,7 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
             ref={iframeRef}
             src={iframeSrc}
             title="阅读填空 · 单词填空练习"
-            className="block h-full min-h-[600px] w-full border-0 bg-white"
+            className="block w-full shrink-0 min-h-[600px] border-0 bg-white"
             allow="autoplay; clipboard-read; clipboard-write"
             referrerPolicy="no-referrer-when-downgrade"
           />

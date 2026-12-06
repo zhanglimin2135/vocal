@@ -604,7 +604,7 @@ function save(){
   cloudPush();
   /* 通知父页面（首页 React）刷新 clozeApi 的分类列表 */
   if(window.parent&&window.parent!==window){
-    try{ window.parent.postMessage({type:'vocal-cloze-sync'},location.origin); }catch(e){}
+    try{ setTimeout(function(){ window.parent.postMessage({type:'vocal-cloze-sync'},location.origin); },0); }catch(e){}
   }
 }
 
@@ -1251,7 +1251,7 @@ function renderDirectory(){
     grid.innerHTML=list.map(cardHtml).join('');
   }
   /* 通知父页面（ClozePage）iframe 内容高度变了，请重新测量 */
-  try{ if(window.parent!==window){ window.parent.postMessage({type:'vocal-cloze-height'},'*'); } }catch(e){}
+  try{ if(window.parent!==window){ setTimeout(function(){ window.parent.postMessage({type:'vocal-cloze-height'},'*'); },0); } }catch(e){}
 }
 $('#searchInput').addEventListener('input',function(e){
   searchQuery=e.target.value.trim();renderDirectory();
