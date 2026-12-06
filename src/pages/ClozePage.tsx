@@ -192,14 +192,25 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
             const modalDocY = iframeDocY + iframeTop;
             const targetScroll = Math.max(0, modalDocY - window.innerHeight / 2 + modalH / 2);
 
-            if (targetScroll < window.innerHeight / 2) {
+            if (targetScroll < window.innerHeight / 2 && modalH < 300 && iframeTop < 100) {
+              // 密码弹窗（pwOverlay）：不滚页面，让 cloze.html 自己定位 pwPanel
+              // 识别特征：modalH 在 200-300px（密码面板高度）+ iframeTop 很小（pwPanel 在 pwOverlay 顶部）
+              const viewportCenterY = window.innerHeight / 2;
+              const pwPanelCenterInIframe = viewportCenterY - iframeTopInView;
+              const pwPanelTopInIframe = pwPanelCenterInIframe - modalH / 2;
+              try {
+                iframe.contentWindow?.postMessage(
+                  { type: 'vocal-cloze-pw-position', targetTop: pwPanelTopInIframe },
+                  window.location.origin
+                );
+              } catch { /* 跨域忽略 */ }
+            } else if (targetScroll < window.innerHeight / 2) {
               // 普通 modal：滚到 targetScroll（值很小，页面几乎不动）
               window.scrollTo({ top: targetScroll, behavior: 'auto' });
               setTimeout(() => window.scrollTo({ top: targetScroll, behavior: 'auto' }), 150);
             } else {
-              // 密码弹窗等：不滚页面，让 cloze.html 自己把面板定位到当前浏览器视口中心
+              // 其他大 modal（pwOverlay flex center 到 iframe 中间）也发 pw-position
               const viewportCenterY = window.innerHeight / 2;
-              // 密码面板中心应该在浏览器视口中心
               const pwPanelCenterInIframe = viewportCenterY - iframeTopInView;
               const pwPanelTopInIframe = pwPanelCenterInIframe - modalH / 2;
               try {
