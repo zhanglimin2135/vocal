@@ -687,6 +687,30 @@ body.embedded header.hero{padding:22px 28px 18px}
 body.embedded .hero h1{font-size:22px}
 body.embedded .hero .sub{font-size:13px}
 body.embedded > div:first-child{display:none!important} /* 隐藏 sticky 返回首页 bar */
+/* embedded 独立搜索条 */
+body.embedded .embedded-only-search{
+  display:block!important;
+  margin:0 0 20px;
+  background:linear-gradient(135deg,#FFFFFF 0%,#F4F7F3 100%);
+  border:1px solid #E0E8DF;
+  border-radius:14px;
+  padding:18px 28px 14px;
+  box-shadow:0 2px 8px rgba(35,76,63,.04),0 8px 24px -12px rgba(35,76,63,.1);
+}
+body.embedded .es-inner{
+  display:flex;align-items:center;gap:10px;
+  background:#fff;border:1px solid #D4E0D7;border-radius:10px;
+  padding:8px 14px;transition:border-color .2s,box-shadow .2s;
+}
+body.embedded .es-inner:focus-within{border-color:#234C3F;box-shadow:0 0 0 3px rgba(35,76,63,.08)}
+body.embedded .es-icon{width:18px;height:18px;color:#7A8A80;flex-shrink:0}
+body.embedded .es-inner input{flex:1;border:0;outline:0;background:transparent;font-size:13.5px;color:#234C3F}
+body.embedded .es-inner input::placeholder{color:#9AA59E}
+body.embedded .es-clear{border:0;background:transparent;color:#B8C2BC;font-size:14px;cursor:none;padding:2px 6px;border-radius:4px}
+body.embedded .es-clear:hover{color:#234C3F;background:#F0EEE6}
+body.embedded .es-hint{margin-top:10px;font-size:12px;color:#9AA59E}
+body.embedded .es-hint.has-result{color:#234C3F}
+body.embedded .es-hint.no-result{color:#8B3A2E}
 </style>
 </head>
 <body>
@@ -721,6 +745,16 @@ body.embedded > div:first-child{display:none!important} /* 隐藏 sticky 返回�
       <div class="note"><h4>导入与成册</h4><p>支持 <b>PDF / EPUB / Word / MOBI</b> 导入，自动排版、目录左对齐；字号、行距、字距与卷页翻页可调，划词可查词发音、写心得、高亮收藏并生成分享卡片。</p></div>
     </div>
   </header>
+
+  <!-- embedded 模式下独立的搜索条（hero 下方，和背景知识对齐） -->
+  <div class="embedded-only-search" id="embeddedSearchBar" style="display:none">
+    <div class="es-inner">
+      <svg class="es-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="heroSearchInput" placeholder="搜索书名 / 作者 / 标签…" />
+      <button class="es-clear" id="heroSearchClear" type="button" style="display:none" aria-label="清空">✕</button>
+    </div>
+    <div class="es-hint" id="heroSearchHint">按书名、作者、标签全文匹配</div>
+  </div>
 
   <!-- 目录 + 内容 -->
   <section class="workspace">
@@ -4184,6 +4218,60 @@ body.embedded > div:first-child{display:none!important} /* 隐藏 sticky 返回�
 
 /* —— 高度自报 + 接收筛选（在 IIFE 外，确保 state 已初始化）—— */
 (function(){
+  // embedded 模式下：把 hero 搜索条和 sidebar 里的 searchInput 双向同步
+  (function initEmbeddedSearch(){
+    try {
+      if (!document.body.classList.contains('embedded')) return;
+      var sidebarInput = document.getElementById('searchInput');
+      var heroInput = document.getElementById('heroSearchInput');
+      var heroClear = document.getElementById('heroSearchClear');
+      var heroHint = document.getElementById('heroSearchHint');
+      if (!sidebarInput || !heroInput) return;
+
+      function sync(from, to){ if (to.value !== from.value) to.value = from.value; }
+
+      // hero → sidebar（触发已有搜索逻辑）
+      heroInput.addEventListener('input', function(){
+        sync(heroInput, sidebarInput);
+        sidebarInput.dispatchEvent(new Event('input', { bubbles: true }));
+        heroClear.style.display = heroInput.value ? 'flex' : 'none';
+        updateHint();
+      });
+      // sidebar → hero（已有逻辑改变了 sidebar input 时同步回来）
+      sidebarInput.addEventListener('input', function(){
+        sync(sidebarInput, heroInput);
+        heroClear.style.display = heroInput.value ? 'flex' : 'none';
+        updateHint();
+      });
+      if (heroClear) heroClear.addEventListener('click', function(){
+        heroInput.value = '';
+        sidebarInput.value = '';
+        heroClear.style.display = 'none';
+        sidebarInput.dispatchEvent(new Event('input', { bubbles: true }));
+        heroInput.focus();
+        updateHint();
+      });
+
+      function updateHint(){
+        if (!heroHint) return;
+        var cards = document.querySelectorAll('.book-card, .empty');
+        var visible = 0, total = 0;
+        cards.forEach(function(c){
+          total++;
+          if (c.style.display !== 'none' && !c.classList.contains('hidden')) visible++;
+        });
+        var q = heroInput.value.trim();
+        if (!q) { heroHint.textContent = '按书名、作者、标签全文匹配'; heroHint.className = 'es-hint'; }
+        else if (visible === 0) { heroHint.textContent = '没有找到 “' + q + '”'; heroHint.className = 'es-hint no-result'; }
+        else { heroHint.textContent = visible + ' 条结果含 “' + q + '”'; heroHint.className = 'es-hint has-result'; }
+      }
+      // ESC 清空
+      heroInput.addEventListener('keydown', function(e){
+        if (e.key === 'Escape') { heroInput.value = ''; sidebarInput.value = ''; heroClear.style.display = 'none'; sidebarInput.dispatchEvent(new Event('input', { bubbles: true })); updateHint(); }
+      });
+    } catch(e){}
+  })();
+
   function reportHeight(){
     try {
       var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
