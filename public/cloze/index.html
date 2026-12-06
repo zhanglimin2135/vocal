@@ -1338,7 +1338,9 @@ function deleteCategory(id){
   },true);
 }
 $('#newCatBtn').addEventListener('click',function(){
-  $('#exCatNew').hidden=false;$('#exCatName').value='';$('#exCatName').focus();
+  requireAdmin(function(){
+    $('#exCatNew').hidden=false;$('#exCatName').value='';$('#exCatName').focus();
+  },true);
 });
 $('#exCatCancel').addEventListener('click',function(){$('#exCatNew').hidden=true});
 $('#exCatConfirm').addEventListener('click',function(){
