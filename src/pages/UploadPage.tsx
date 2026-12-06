@@ -319,20 +319,17 @@ export default function UploadPage() {
 
         {/* ======== 左侧侧边栏 ======== */}
         <aside
-          className="sticky top-0 hidden h-screen shrink-0 flex-col overflow-y-auto bg-[#FAF8F2] border-r border-[#E0E8DF] sm:flex sm:w-[200px] md:w-[220px] lg:w-[240px] xl:w-[260px] max-sm:w-full"
-          style={{
-            // 细一点浅一点的滚动条
-            scrollbarWidth: 'thin',
-            scrollbarColor: '#C7D5C0 transparent',
-          }}
+          className="sticky top-0 hidden h-screen shrink-0 flex-col bg-[#FAF8F2] border-r border-[#E0E8DF] sm:flex sm:w-[200px] md:w-[220px] lg:w-[240px] xl:w-[260px] max-sm:w-full"
         >
           {/* Logo - 与右侧 Hello 大标题顶部平行 */}
-          <div className="flex items-center justify-center pt-16 pb-6">
+          <div className="flex items-center justify-center pt-16 pb-6 shrink-0">
             <img src="/logo.png" alt="尚远国际" className="w-[140px]" />
           </div>
 
           {/* 模块列表 - 整体下移，第一个与右侧固定词表标题平行 */}
-          <nav className="mt-10 flex flex-col gap-1 px-4">
+          <nav className="mt-10 flex flex-col gap-1 px-4 overflow-y-auto min-h-0 flex-1"
+            style={{ scrollbarWidth: 'thin', scrollbarColor: '#C7D5C0 transparent' }}
+          >
             {/* 单词板块 - state 驱动高亮 */}
             <button
               onClick={() => setActiveSection('words')}
