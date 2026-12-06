@@ -779,9 +779,9 @@ function toast(msg){
 
 /* ---------- 管理密码：添加题目 / 排序 / 新建分类 ---------- */
 var ADMIN_PASS='11111111111';
-// 解锁状态持久化（和 UploadPage 共用同一个 localStorage key，两边同步）
+// 注意：adminUnlocked 每次刷新 cloze iframe 都重置为 false（不自动读 localStorage）
+// 这样用户每次进入 cloze 都要输密码，密码框才能正常显示
 var adminUnlocked=false;
-try{ adminUnlocked = localStorage.getItem('vocal.clozeAdmin') === '1'; }catch(e){}
 var pwCallback=null;
 /* requireAdmin 函数定义在下方（美化版） */
 function closePw(){
@@ -794,8 +794,6 @@ function submitPw(){
   if(!i) return;
   if(String(i.value)===ADMIN_PASS){
     adminUnlocked=true;
-    // 持久化解锁状态（和 UploadPage 共用同一个 key）
-    try{ localStorage.setItem('vocal.clozeAdmin','1'); }catch(e){}
     var fn=pwCallback; closePw();
     if(fn) fn();
   }else{
