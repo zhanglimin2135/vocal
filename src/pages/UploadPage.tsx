@@ -69,6 +69,82 @@ import type { ListeningCategory } from '@/types';
 // 上传状态的联合类型定义：空闲 / 加载中 / 成功 / 失败
 type UploadStatus = 'idle' | 'loading' | 'success' | 'error';
 
+/**
+ * 内嵌独立 HTML 文件的 iframe 包装器（用于背景知识 / 阅读推荐）。
+ * —— 子 HTML 通过 postMessage({type:'vocal-embedded-height'}) 自报高度
+ * —— 监听 message 事件 + 兜底直接测量 iframe 内 body.scrollHeight
+ * —— 高度 = max(内容高度, 一屏最小高度)，和 ClozePage 一致
+ */
+function EmbeddedHtmlIframe({ src }: { src: string }) {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [h, setH] = useState(800);
+
+  useEffect(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+
+    // 通用高度测量（postMessage 丢失/延迟时兜底）
+    const measure = () => {
+      try {
+        const doc = iframe.contentDocument;
+        if (!doc) return;
+        const bodyH = doc.body.scrollHeight;
+        const docElH = doc.documentElement.scrollHeight;
+        const contentH = Math.min(bodyH, docElH);
+        const iframeTopInView = iframe.getBoundingClientRect().top;
+        const oneScreenH = Math.max(600, window.innerHeight - iframeTopInView);
+        setH(Math.max(contentH, oneScreenH));
+      } catch { /* 跨域忽略 */ }
+    };
+
+    // 监听子 HTML 发的 postMessage
+    const onMsg = (ev: MessageEvent) => {
+      if (ev.origin !== window.location.origin) return;
+      if (ev.data?.type === 'vocal-embedded-height') {
+        setTimeout(measure, 60);
+        setTimeout(measure, 250);
+      }
+    };
+    window.addEventListener('message', onMsg);
+
+    // iframe 加载完立即兜底测一次
+    const onLoad = () => {
+      measure();
+      const t = setInterval(() => {
+        measure();
+        // 停条件：内容高度稳定 2s 后
+      }, 1500);
+      const stopTimer = setTimeout(() => clearInterval(t), 6000);
+      iframe.dataset.stopTimer = String(stopTimer);
+    };
+    iframe.addEventListener('load', onLoad);
+
+    // resize 时也测
+    const onResize = () => measure();
+    window.addEventListener('resize', onResize);
+
+    return () => {
+      window.removeEventListener('message', onMsg);
+      window.removeEventListener('resize', onResize);
+      iframe.removeEventListener('load', onLoad);
+      const st = iframe.dataset.stopTimer;
+      if (st) clearTimeout(Number(st));
+    };
+  }, [src]);
+
+  return (
+    <div className="flex w-full overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]">
+      <iframe
+        ref={iframeRef}
+        src={src}
+        title="embedded"
+        className="w-full shrink-0"
+        style={{ height: h + 'px', border: 'none' }}
+      />
+    </div>
+  );
+}
+
 // 默认导出的 React 函数组件：词表导入页
 export default function UploadPage() {
   // useNavigate：路由跳转 Hook，用于跳转到词表选择学习模式页面
@@ -85,8 +161,8 @@ export default function UploadPage() {
   const [dragActive, setDragActive] = useState(false);
   const [bookSearch, setBookSearch] = useState('');
 
-  // ===== 右侧内容区 tab 切换：单词板块 / 听力精听 =====
-  const [activeSection, setActiveSection] = useState<'words' | 'listening' | 'cloze'>('words');
+  // ===== 右侧内容区 tab 切换：单词板块 / 听力精听 / 阅读填空 / 背景知识 / 阅读推荐 =====
+  const [activeSection, setActiveSection] = useState<'words' | 'listening' | 'cloze' | 'background' | 'reading'>('words');
   // 听力精听二级菜单当前选中的分类（传给内嵌 ListeningPage 的 activeCategory）
   const [listeningCategory, setListeningCategory] = useState<ListeningCategory>('toefl-new');
   // 听力精听二级菜单是否展开（默认展开，让用户看到有分类可选）
@@ -517,18 +593,30 @@ export default function UploadPage() {
               )}
             </div>
 
+            {/* 背景知识 - 内嵌 iframe 到右侧主内容区（不再 window.location.href 跳走） */}
             <button
-              onClick={() => window.location.href = '/background-handbook.html'}
-              className="group flex items-center gap-3 rounded-xl px-4 py-3 text-left text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F] transition"
+              onClick={() => setActiveSection('background')}
+              className={cn(
+                'group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition',
+                activeSection === 'background'
+                  ? 'bg-[#234C3F] text-white shadow-sm'
+                  : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+              )}
             >
-              <Globe2 className="h-[18px] w-[18px]" />
+              <Globe2 className={cn('h-[18px] w-[18px]', activeSection === 'background' && 'text-white')} />
               <span className="text-[15px] tracking-wide">背景知识</span>
             </button>
+            {/* 阅读推荐 - 内嵌 iframe */}
             <button
-              onClick={() => window.location.href = '/reading-shelf.html'}
-              className="group flex items-center gap-3 rounded-xl px-4 py-3 text-left text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F] transition"
+              onClick={() => setActiveSection('reading')}
+              className={cn(
+                'group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition',
+                activeSection === 'reading'
+                  ? 'bg-[#234C3F] text-white shadow-sm'
+                  : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+              )}
             >
-              <BookMarked className="h-[18px] w-[18px]" />
+              <BookMarked className={cn('h-[18px] w-[18px]', activeSection === 'reading' && 'text-white')} />
               <span className="text-[15px] tracking-wide">阅读推荐</span>
             </button>
           </nav>
@@ -782,6 +870,9 @@ export default function UploadPage() {
               <ClozePageEmbedded embedded />
             </Suspense>
           )}
+
+          {/* ======== 背景知识 / 阅读推荐 —— iframe 内嵌独立 HTML，高度自适应 ======== */}
+          {(activeSection === 'background' || activeSection === 'reading') && <EmbeddedHtmlIframe src={activeSection === 'background' ? '/background-handbook.html?embedded=1' : '/reading-shelf.html?embedded=1'} />}
         </main>
       </div>
 

@@ -6,9 +6,10 @@
 <title>TOEFL 听力 · 阅读背景知识全景手册</title>
 <style>
 :root{
-  --bg:#f5f6f8; --card:#ffffff; --ink:#1c263a; --body:#2c3a53; --muted:#8b95a8;
-  --line:#e6e9f0; --accent:#5b5bd6; --accent-bg:#f0f0fc;
-  --green:#2e9b6b; --green-bg:#e9f7ef; --gold:#d99a2b;
+  /* —— 米白 #FAF8F2 + 墨绿 #234C3F 主题色（与 UploadPage/ListeningPage/ClozePage 完全统一）—— */
+  --bg:#FAF8F2; --card:#ffffff; --ink:#234C3F; --body:#3a5c4d; --muted:#6B7B70;
+  --line:#E0E8DF; --accent:#234C3F; --accent-bg:#E8ECE3;
+  --green:#2e9b6b; --green-bg:#e9f7ef; --gold:#C7D5C0;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -19,11 +20,11 @@ body{margin:0;background:var(--bg);color:var(--body);
 
 /* ---------- Hero ---------- */
 .hero{background:var(--card);border:1px solid var(--line);border-radius:16px;
-  padding:40px 44px 34px;margin-bottom:22px;box-shadow:0 1px 3px rgba(28,38,58,.03)}
+  padding:40px 44px 34px;margin-bottom:22px;box-shadow:0 1px 3px rgba(35,76,63,.03)}
 .kicker{font-size:12px;letter-spacing:.16em;color:var(--accent);font-weight:700;margin-bottom:14px}
 .hero h1{font-size:36px;line-height:1.3;margin:0 0 10px;color:var(--ink);font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 /* ---------- 添加文章：标题旁 + 按钮 ---------- */
-.add-art{flex:0 0 auto;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid #d9d9f0;
+.add-art{flex:0 0 auto;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid #C7D5C0;
   background:var(--accent-bg);color:var(--accent);font-size:22px;line-height:1;font-weight:600;
   cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:.15s}
 .add-art:hover{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateY(-1px)}
@@ -36,20 +37,20 @@ body{margin:0;background:var(--bg);color:var(--body);
 .dlg h3{margin:0 0 6px;font-size:18px;color:var(--ink)}
 .dlg .tip{margin:0 0 16px;font-size:12px;line-height:1.7;color:var(--muted)}
 .field{margin-bottom:14px}
-.field label{display:block;margin-bottom:6px;font-size:13px;font-weight:600;color:#3d4a63}
+.field label{display:block;margin-bottom:6px;font-size:13px;font-weight:600;color:#3a5c4d}
 .field input,.field select,.field textarea{width:100%;box-sizing:border-box;border:1px solid #dfe3ec;
   border-radius:9px;padding:9px 11px;font-size:14px;color:var(--body);background:#fff;font-family:inherit;outline:none}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:#8b8be6;box-shadow:0 0 0 3px rgba(91,91,214,.12)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#234C3F;box-shadow:0 0 0 3px rgba(35,76,63,.12)}
 .field textarea{min-height:170px;resize:vertical;line-height:1.7}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .dlg-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
-.btn{border:1px solid #dfe3ec;background:#fff;color:#4a5568;font-size:14px;font-weight:600;
+.btn{border:1px solid #dfe3ec;background:#fff;color:#3a5c4d;font-size:14px;font-weight:600;
   padding:9px 18px;border-radius:9px;cursor:pointer}
-.btn:hover{border-color:#c3c8d6}
+.btn:hover{border-color:#B8C2BC}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.pri:hover{filter:brightness(1.06)}
 .card.flash{animation:cardflash 2.4s ease}
-@keyframes cardflash{0%,100%{box-shadow:0 1px 2px rgba(28,38,58,.04)}35%{box-shadow:0 0 0 3px rgba(91,91,214,.35)}}
+@keyframes cardflash{0%,100%{box-shadow:0 1px 2px rgba(35,76,63,.04)}35%{box-shadow:0 0 0 3px rgba(35,76,63,.35)}}
 @media(max-width:640px){.row2{grid-template-columns:1fr}.add-art{width:30px;height:30px;font-size:20px}}
 .hero .en-title{font-size:19px;color:#9aa4b7;font-weight:400;margin:0 0 20px}
 .hero .desc{font-size:15px;line-height:1.9;color:#5b6880;margin:0 0 24px;
@@ -74,7 +75,7 @@ body{margin:0;background:var(--bg);color:var(--body);
 .search{position:relative;margin-bottom:12px}
 .search input{width:100%;border:1px solid var(--line);background:#fff;border-radius:9px;
   padding:9px 10px 9px 30px;font-size:12.5px;color:var(--ink);outline:none;font-family:inherit}
-.search input:focus{border-color:#a9a9e8;box-shadow:0 0 0 3px rgba(91,91,214,.08)}
+.search input:focus{border-color:#234C3F;box-shadow:0 0 0 3px rgba(35,76,63,.08)}
 .search::before{content:"⌕";position:absolute;left:10px;top:5px;font-size:17px;color:var(--muted)}
 .nav-item{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;width:100%;
   border:0;border-left:2px solid transparent;background:transparent;color:#67748d;
@@ -99,7 +100,7 @@ section.cat{scroll-margin-top:24px;margin-bottom:38px}
 
 /* ---------- Article card (matching the screenshot) ---------- */
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
-  padding:34px 40px 30px;margin-bottom:20px;box-shadow:0 1px 3px rgba(28,38,58,.03);
+  padding:34px 40px 30px;margin-bottom:20px;box-shadow:0 1px 3px rgba(35,76,63,.03);
   scroll-margin-top:24px}
 .cat-line{display:flex;align-items:center;gap:9px;margin-bottom:16px;flex-wrap:wrap}
 .tag{font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-bg);
@@ -112,12 +113,12 @@ section.cat{scroll-margin-top:24px;margin-bottom:38px}
 .abtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;
   color:#5b6880;border-radius:8px;padding:7px 11px;font-size:12.5px;cursor:pointer;
   font-family:inherit;transition:.15s;line-height:1.4;margin:0;white-space:nowrap}
-.abtn:hover{border-color:#bcc4dc;color:var(--ink)}
+.abtn:hover{border-color:#B8C2BC;color:var(--ink)}
 .abtn .ic{font-size:14px;line-height:1}
 .abtn.read.on{background:var(--green-bg);border-color:#bfe6d1;color:var(--green)}
 .abtn.fav.on{background:#fff8e9;border-color:#f0dcae;color:var(--gold)}
-.abtn.quiz.on{background:var(--accent-bg);border-color:#c9c9f0;color:var(--accent)}
-.abtn.foldbtn.on{background:var(--accent-bg);border-color:#c9c9f0;color:var(--accent)}
+.abtn.quiz.on{background:var(--accent-bg);border-color:#E0E8DF;color:var(--accent)}
+.abtn.foldbtn.on{background:var(--accent-bg);border-color:#E0E8DF;color:var(--accent)}
 .meta{margin-left:auto;font-size:13px;color:#a3abbc;white-space:nowrap}
 .card p{font-size:16px;line-height:1.95;color:var(--body);margin:0 0 20px;letter-spacing:0;
   text-align:justify;text-justify:inter-ideograph;text-align-last:left;hyphens:auto}
@@ -152,10 +153,10 @@ section.cat{scroll-margin-top:24px;margin-bottom:38px}
 .tg h4{font-size:13px;color:var(--ink);margin:0 0 9px;font-weight:600}
 .tg .list{display:flex;flex-wrap:wrap;gap:7px}
 .tg .w{font-size:12.5px;background:#f7f8fb;border:1px solid var(--line);border-radius:6px;
-  padding:5px 9px;color:#4a5870}
+  padding:5px 9px;color:#3a5c4d}
 .tg .w i{font-style:normal;color:#98a2b5;margin-left:5px}
 a.w{text-decoration:none;cursor:pointer}
-a.w:hover{background:var(--accent-bg);border-color:#c9c9f0;color:var(--accent)}
+a.w:hover{background:var(--accent-bg);border-color:#E0E8DF;color:var(--accent)}
 footer{text-align:center;color:#a3abbc;font-size:12px;margin-top:34px;line-height:1.8}
 .empty{display:none;text-align:center;color:var(--muted);padding:70px 0;font-size:14px}
 
@@ -1263,6 +1264,49 @@ try{
     }
   }
 }catch(e){}
+</script>
+
+<!-- —— UploadPage 内嵌模式检测 + 高度自报 —— -->
+<script>
+(function(){
+  // 内嵌模式：URL ?embedded=1 → 隐藏自己的 sidebar（UploadPage 外面有固定侧边栏）
+  var params = new URLSearchParams(location.search);
+  if(params.get('embedded') === '1'){
+    document.documentElement.classList.add('embedded');
+    // 隐藏 .layout 里的 sidebar，main 占满
+    var style = document.createElement('style');
+    style.textContent = '.embedded .wrap{max-width:none;margin:0;padding:0 10px 40px !important;background:#FAF8F2!important;}' +
+      '.embedded .layout{display:block!important;}' +
+      '.embedded .sidebar{display:none!important;}' +
+      '.embedded main{width:100%!important;}' +
+      '.embedded .hero{margin-bottom:16px;padding:24px 28px 20px}' +
+      '.embedded .hero h1{font-size:24px}' +
+      '.embedded .stat-row{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));}' +
+      '.embedded section.cat{margin-bottom:22px}' +
+      '.embedded .card{padding:22px 28px 18px!important;margin-bottom:14px}' +
+      '.embedded .card h3{font-size:24px}' +
+      '.embedded .card .sub{font-size:17px;margin-bottom:14px}' +
+      '.embedded footer{display:none}';
+    document.head.appendChild(style);
+  }
+  // 高度自报给父 iframe（300ms 防抖）
+  var lastH = 0, t;
+  function report(){
+    try{
+      var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+      if(h !== lastH){ lastH = h; parent.postMessage({type:'vocal-embedded-height'}, '*'); }
+    }catch(e){}
+  }
+  function schedule(){ clearTimeout(t); t = setTimeout(report, 300); }
+  // DOM 变化时上报
+  if('MutationObserver' in window){
+    new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true, characterData:true});
+  }
+  // 初始 + 定时兜底
+  report();
+  setInterval(schedule, 1500);
+  window.addEventListener('resize', schedule);
+})();
 </script>
 </body>
 </html>
