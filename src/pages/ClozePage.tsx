@@ -141,12 +141,54 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
     };
   }, []);
 
-  /* ClozePage embedded：白卡容器有 h-[calc(100vh-10rem)]，iframe 用 h-full w-full 填满
-     cloze.html 内部自己 flex 撑满 + .grid overflow-y:auto 内部滚动
-     之前的 ResizeObserver 无限循环（measure 改 iframe 高度 → 触发 RO → 改高度...）
-     已经删掉。白卡高度由 Tailwind class 写死，不依赖任何 JS 测量。 */
+  /* ClozePage embedded：cloze.html renderDirectory/save 后 postMessage vocal-cloze-height
+     ClozePage 监听 message → 测量 cloze.html body.scrollHeight → 设 iframe 高度
+     没有 ResizeObserver！之前 RO 会无限循环（改 iframe 高度 → 触发 body 变化 → 再改） */
   useEffect(() => {
-    // no-op — 布局完全由 Tailwind 类处理
+    if (!embedded) return;
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+
+    const setHeight = () => {
+      try {
+        const doc = iframe.contentDocument;
+        if (!doc) return;
+        // body 完整滚动高度
+        const h = Math.max(
+          doc.documentElement.scrollHeight,
+          doc.body.scrollHeight,
+          600 // 最小 600px
+        );
+        if (iframe.style.height !== h + 'px') {
+          iframe.style.height = h + 'px';
+        }
+      } catch { /* 跨域忽略 */ }
+    };
+
+    const msgHandler = (ev: MessageEvent) => {
+      if (ev.origin !== window.location.origin) return;
+      const t = ev.data?.type;
+      if (t === 'vocal-cloze-height' || t === 'vocal-cloze-refresh' || t === 'vocal-cloze-sync') {
+        // 等 cloze.html DOM 更新完再测
+        setTimeout(setHeight, 60);
+        setTimeout(setHeight, 250);
+      }
+    };
+
+    const setup = () => {
+      setHeight();
+      window.addEventListener('message', msgHandler);
+    };
+
+    if (iframe.contentDocument?.body) {
+      setup();
+    } else {
+      iframe.addEventListener('load', setup, { once: true });
+    }
+
+    return () => {
+      window.removeEventListener('message', msgHandler);
+    };
   }, [embedded]);
 
   /* 拆分工具所在的 iframe 发来的单词 */
@@ -323,18 +365,20 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
         'mx-auto flex min-h-0 w-full flex-col',
         embedded ? '' : 'max-w-[1440px] flex-1 px-4 pb-4 pt-4'
       )}>
-        {/* iframe 容器：ListeningPage 风格白卡 — embedded 模式让 iframe 填满 calc 高度 */}
+        {/* iframe 容器：ListeningPage 风格白卡
+            embedded 模式只有 min-h-[600px]，随内容自然撑高（页面级滚动，和 ListeningPage 完全一致）
+            独立路由才给固定 calc 高度 */}
         <div className={cn(
-          'relative flex flex-col rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]',
+          'flex rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]',
           embedded
-            ? 'h-[calc(100vh-10rem)] overflow-hidden'
+            ? 'min-h-[600px]'
             : 'min-h-[calc(100vh-7rem)] lg:h-[calc(100vh-7rem)] lg:min-h-0 lg:overflow-hidden'
         )}>
           <iframe
             ref={iframeRef}
             src={iframeSrc}
             title="阅读填空 · 单词填空练习"
-            className="block h-full w-full border-0 bg-white"
+            className="block h-full min-h-[600px] w-full border-0 bg-white"
             allow="autoplay; clipboard-read; clipboard-write"
             referrerPolicy="no-referrer-when-downgrade"
           />
