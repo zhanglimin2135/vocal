@@ -52,7 +52,7 @@ function play(url: string) {
   a.play().catch(() => {});
 }
 
-export default function ClozePage({ embedded = false }: { embedded?: boolean }) {
+export default function ClozePage({ embedded = false, invisible = false }: { embedded?: boolean; invisible?: boolean }) {
   const navigate = useNavigate();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [searchParams] = useSearchParams();
@@ -397,7 +397,7 @@ export default function ClozePage({ embedded = false }: { embedded?: boolean }) 
             src={iframeSrc}
             title="阅读填空 · 单词填空练习"
             className="block w-full border-0"
-            style={{ height: '600px' }}
+            style={{ height: '600px', visibility: invisible ? 'hidden' : 'visible' }}
             allow="autoplay; clipboard-read; clipboard-write"
             referrerPolicy="no-referrer-when-downgrade"
           />
