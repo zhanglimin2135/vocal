@@ -94,6 +94,7 @@ export default function UploadPage() {
   // 阅读填空二级菜单展开状态 + 当前视图筛选
   const [clozeExpanded, setClozeExpanded] = useState(false);
   const [clozeView, setClozeView] = useState<'all' | 'done' | 'pending' | 'star'>('all');
+  const [clozeCurrentCatId, setClozeCurrentCatId] = useState<string>('');
   // cloze 分类列表 + 每个分类下题目数（从 clozeApi 读，跨模块广播同步）
   const [clozeCategories, setClozeCategories] = useState<ClozeCategory[]>([]);
   const [clozeExCount, setClozeExCount] = useState<Record<string, number>>({});
@@ -422,12 +423,13 @@ export default function UploadPage() {
                     { v: 'done', label: '已完成' },
                     { v: 'star', label: '标星 ★' },
                   ].map((item) => {
-                    const current = activeSection === 'cloze' && clozeView === item.v;
+                    const current = activeSection === 'cloze' && !clozeCurrentCatId && clozeView === item.v;
                     return (
                       <button
                         key={item.v}
                         onClick={() => {
                           setClozeView(item.v as typeof clozeView);
+                          setClozeCurrentCatId('');
                           setActiveSection('cloze');
                           notifyClozeView({ type: item.v });
                         }}
@@ -455,19 +457,27 @@ export default function UploadPage() {
                       还没有分类
                     </div>
                   ) : (
-                    clozeCategories.map((cat) => (
+                    clozeCategories.map((cat) => {
+                      const current = activeSection === 'cloze' && clozeCurrentCatId === cat.id;
+                      return (
                       <div key={cat.id} className="group flex items-center gap-1 rounded-lg px-2 py-0.5">
                         {/* 分类名（点击切换到该分类视图） */}
                         <button
                           onClick={() => {
                             setActiveSection('cloze');
+                            setClozeCurrentCatId(cat.id);
                             notifyClozeView({ type: 'cat', catId: cat.id });
                           }}
-                          className="flex-1 truncate text-left rounded-md px-1 py-1 text-[12.5px] text-[#6B7B70] hover:bg-[#E8E4D8] hover:text-[#234C3F] transition"
+                          className={cn(
+                            'flex-1 truncate text-left rounded-md px-1 py-1 text-[12.5px] transition',
+                            current
+                              ? 'bg-[#C7D5C0] font-semibold text-[#234C3F]'
+                              : 'text-[#6B7B70] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+                          )}
                           title={`查看「${cat.name}」下的题目`}
                         >
                           {cat.name}
-                          <span className="ml-1 text-[10.5px] text-[#AAA]">
+                          <span className="ml-1 text-[10.5px]" style={{ color: current ? '#234C3F' : '#AAA' }}>
                             · {clozeExCount[cat.id] ?? 0}
                           </span>
                         </button>
@@ -497,7 +507,8 @@ export default function UploadPage() {
                           <Trash2 className="h-3 w-3" />
                         </button>
                       </div>
-                    ))
+                      );
+                    })
                   )}
                 </div>
               )}
