@@ -748,10 +748,16 @@ var activeModal=null, pendingConfirm=null;
 function showModal(el){
   closeModal();
   activeModal=el; el.hidden=false; overlay.hidden=false; document.body.classList.add('no-scroll');
+  /* 通知外层页面滚到 modal 中心（iframe 视口高度 = iframe 元素高度，modal 的 top:50% 位置需要同步到浏览器视口） */
+  try{ if(window.parent!==window){ setTimeout(function(){
+    var r=el.getBoundingClientRect();
+    window.parent.postMessage({type:'vocal-cloze-modal-open', iframeTop: r.top, modalH: r.height}, location.origin);
+  },0); } }catch(e){}
 }
 function closeModal(){
   if(activeModal) activeModal.hidden=true;
   activeModal=null; pendingConfirm=null; overlay.hidden=true; document.body.classList.remove('no-scroll');
+  try{ if(window.parent!==window){ setTimeout(function(){ window.parent.postMessage({type:'vocal-cloze-modal-close'}, location.origin); },0); } }catch(e){}
 }
 /* 只有 X / 取消 / 关闭等按钮能关闭弹窗：点击遮罩或弹窗外区域、按 Esc 都不关闭 */
 $$('[data-close]').forEach(function(b){b.addEventListener('click',closeModal)});
@@ -983,8 +989,19 @@ function openCatManage(){
   });
   catManageEl.hidden=false;
   renderCatManageList();
+  /* 通知外层页面滚到 popup 可见位置 */
+  try{ if(window.parent!==window){ setTimeout(function(){
+    var popup=catManageEl.children[1];
+    if(popup){
+      var r=popup.getBoundingClientRect();
+      window.parent.postMessage({type:'vocal-cloze-modal-open', iframeTop: r.top, modalH: r.height}, location.origin);
+    }
+  },0); } }catch(e){}
 }
-function closeCatManage(){if(catManageEl){catManageEl.hidden=true;}}
+function closeCatManage(){
+  if(catManageEl){ catManageEl.hidden=true; }
+  try{ if(window.parent!==window){ setTimeout(function(){ window.parent.postMessage({type:'vocal-cloze-modal-close'}, location.origin); },0); } }catch(e){}
+}
 function renderCatManageList(){
   if(!catManageEl) return;
   var list=state.categories;

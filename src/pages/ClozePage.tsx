@@ -168,11 +168,34 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
 
     const msgHandler = (ev: MessageEvent) => {
       if (ev.origin !== window.location.origin) return;
-      const t = ev.data?.type;
+      const data = ev.data;
+      const t = data?.type;
       if (t === 'vocal-cloze-height' || t === 'vocal-cloze-refresh' || t === 'vocal-cloze-sync') {
         setTimeout(setHeight, 50);
         setTimeout(setHeight, 200);
         setTimeout(setHeight, 500);
+      } else if (t === 'vocal-cloze-modal-open') {
+        /* cloze.html 里的 modal 是 position:fixed（相对于 iframe 视口定位），
+           但 iframe 元素可能很长（如 11000+px），modal 会定位到 iframe 中间。
+           用户在页面顶部点击按钮时 modal 在浏览器视口下方，滚到它那里才能看到。 */
+        const iframeTop = Number(data.iframeTop || 0);
+        const modalH = Number(data.modalH || 500);
+        const tryScroll = () => {
+          try {
+            const iframe = iframeRef.current;
+            if (!iframe) return;
+            // iframe 在**页面**里的绝对 Y（不是浏览器视口相对）
+            const iframeDocY = window.scrollY + iframe.getBoundingClientRect().top;
+            // modal 在**页面**里的绝对 Y
+            const modalDocY = iframeDocY + iframeTop;
+            // 把浏览器视口中心对准 modal 中心
+            const targetScroll = Math.max(0, modalDocY - window.innerHeight / 2 + modalH / 2);
+            window.scrollTo({ top: targetScroll, behavior: 'smooth' });
+          } catch { /* 忽略 */ }
+        };
+        // 延迟让 modal DOM 稳定后再算位置
+        setTimeout(tryScroll, 80);
+        setTimeout(tryScroll, 200);
       }
     };
 
