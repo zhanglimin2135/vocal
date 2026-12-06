@@ -276,12 +276,12 @@ export default function ClozePage({ embedded = false }: { embedded?: boolean }) 
   };
 
   return (
-    <>
-      <div className={cn(
-        embedded ? 'w-full' : 'min-h-screen bg-[#FAF8F2]'
-      )}>
-        {/* 独立路由模式才显示顶部栏（embedded 模式下 UploadPage 已有返回栏） */}
-        {!embedded && (
+    <div className={cn(
+      'flex flex-col',
+      embedded ? 'w-full' : 'min-h-screen bg-[#FAF8F2]'
+    )}>
+      {/* 独立路由模式才显示顶部栏（embedded 模式下 UploadPage 已有返回栏） */}
+      {!embedded && (
         <div className="z-20 flex-none border-b border-slate-200/80 bg-white/80 backdrop-blur">
           <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-3">
             <button
