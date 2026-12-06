@@ -278,7 +278,7 @@ export default function ClozePage({ embedded = false }: { embedded?: boolean }) 
   return (
     <div className={cn(
       'flex flex-col overflow-hidden',
-      embedded ? 'flex-1 min-h-0 w-full' : 'min-h-screen bg-[#FAF8F2]'
+      embedded ? 'absolute inset-0 px-14 pt-16 pb-16' : 'min-h-screen bg-[#FAF8F2]'
     )}>
       {/* 独立路由模式才显示顶部栏（embedded 模式下 UploadPage 已有返回栏） */}
       {!embedded && (
