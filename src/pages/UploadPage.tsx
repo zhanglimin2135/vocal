@@ -109,6 +109,40 @@ export default function UploadPage() {
     open: false, mode: 'rename', category: null, value: '', err: ''
   });
 
+  // 背景知识 iframe 高度自适应 + 学科分类数据
+  const [bgIframeH, setBgIframeH] = useState(800);
+  const [bgCategories, setBgCategories] = useState<{ id: string; name: string; nameEn: string; count: number }[]>([]);
+  const bgIframeRef = useRef<HTMLIFrameElement | null>(null);
+  // 当前选中的学科分类（点击侧边栏二级项时 iframe 内部会滚动到对应学科）
+  const [bgActiveCat, setBgActiveCat] = useState<string>('all');
+
+  // 背景知识 iframe 加载后读取分类 + 监听高度
+  useEffect(() => {
+    if (activeSection !== 'background') return;
+    const iframe = bgIframeRef.current;
+    if (!iframe) return;
+
+    const onMsg = (e: MessageEvent) => {
+      if (e.data?.type === 'vocal-bg-height' && typeof e.data.height === 'number') {
+        setBgIframeH(Math.max(600, e.data.height));
+      }
+    };
+    window.addEventListener('message', onMsg);
+
+    const onLoad = () => {
+      try { iframe.contentWindow?.postMessage({ type: 'vocal-bg-request-height' }, '*'); } catch {}
+      try {
+        const cats = (iframe.contentWindow as unknown as { BG_CATEGORIES?: { id: string; name: string; nameEn: string; count: number }[] })?.BG_CATEGORIES;
+        if (Array.isArray(cats) && cats.length > 0) setBgCategories(cats);
+      } catch {}
+    };
+    iframe.addEventListener('load', onLoad);
+    return () => {
+      window.removeEventListener('message', onMsg);
+      iframe.removeEventListener('load', onLoad);
+    };
+  }, [activeSection]);
+
   // 订阅 cloze 分类变化：本页 clozeApi 操作 + cloze.html postMessage + storage 事件都能触发
   useEffect(() => {
     const refresh = () => {
@@ -543,18 +577,56 @@ export default function UploadPage() {
                 )} />
               </button>
               {bgExpanded && (
-                <div className="mt-1 ml-4 flex flex-col gap-0.5 border-l-2 border-[#E0E8DF] pl-3">
-                  <button
-                    onClick={() => setActiveSection('background')}
-                    className={cn(
-                      'rounded-lg px-3 py-1.5 text-left text-[13px] transition',
-                      activeSection === 'background'
-                        ? 'bg-[#C7D5C0] font-semibold text-[#234C3F]'
-                        : 'text-[#6B7B70] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
-                    )}
-                  >
-                    TOEFL 学科背景全景手册
-                  </button>
+                <div className="mt-1 ml-4 flex flex-col gap-0.5 border-l-2 border-[#E0E8DF] pl-3 max-h-[50vh] overflow-y-auto"
+                  style={{ scrollbarWidth: 'thin', scrollbarColor: '#C7D5C0 transparent' }}
+                >
+                  {/* 固定项：全部学科 + 收藏 + 已读 */}
+                  {[
+                    { id: 'all', label: '全部学科' },
+                    { id: 'fav', label: '★ 收藏篇章' },
+                    { id: 'read', label: '✓ 已读篇章' },
+                  ].map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={() => {
+                        setActiveSection('background');
+                        setBgActiveCat(item.id);
+                        bgIframeRef.current?.contentWindow?.postMessage({ type: 'vocal-bg-filter', filter: item.id }, '*');
+                      }}
+                      className={cn(
+                        'rounded-lg px-3 py-1.5 text-left text-[13px] transition',
+                        activeSection === 'background' && bgActiveCat === item.id
+                          ? 'bg-[#C7D5C0] font-semibold text-[#234C3F]'
+                          : 'text-[#6B7B70] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+                      )}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                  {/* 学科分类（动态从 background-handbook.html 的 BG_CATEGORIES 读取） */}
+                  {bgCategories.length > 0 && (
+                    <div className="mt-1 pt-1 border-t border-[#E0E8DF]">
+                      {bgCategories.map((cat) => (
+                        <button
+                          key={cat.id}
+                          onClick={() => {
+                            setActiveSection('background');
+                            setBgActiveCat(cat.id);
+                            bgIframeRef.current?.contentWindow?.postMessage({ type: 'vocal-bg-filter', filter: cat.id }, '*');
+                          }}
+                          className={cn(
+                            'flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-[13px] transition',
+                            activeSection === 'background' && bgActiveCat === cat.id
+                              ? 'bg-[#C7D5C0] font-semibold text-[#234C3F]'
+                              : 'text-[#6B7B70] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+                          )}
+                        >
+                          <span className="truncate">{cat.name}</span>
+                          <span className="ml-2 shrink-0 text-[11px] text-[#9AA59E]">{cat.count}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -849,14 +921,15 @@ export default function UploadPage() {
             </Suspense>
           )}
 
-          {/* ======== 背景知识（iframe 嵌入 TOEFL 学科背景手册） ======== */}
+          {/* ======== 背景知识（iframe 嵌入 TOEFL 学科背景手册，高度自适应内容） ======== */}
           {activeSection === 'background' && (
             <div className="w-full overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(91,91,214,.18)]">
               <iframe
+                ref={bgIframeRef}
                 src="/background-handbook.html"
                 title="背景知识"
                 className="block w-full border-0"
-                style={{ height: 'calc(100vh - 180px)', minHeight: 600 }}
+                style={{ height: bgIframeH }}
               />
             </div>
           )}

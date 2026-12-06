@@ -218,11 +218,6 @@ footer{text-align:center;color:#a3abbc;font-size:12px;margin-top:34px;line-heigh
 </style>
 </head>
 <body>
-<div style="position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:12px 20px">
-  <div style="max-width:1180px;margin:0 auto">
-    <a href="/" style="display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-size:13px;font-weight:600;text-decoration:none">← 返回首页</a>
-  </div>
-</div>
 <div class="wrap">
 
   <header class="hero">
@@ -1263,6 +1258,71 @@ try{
     }
   }
 }catch(e){}
+
+/* —— 嵌入 UploadPage 时：暴露分类数据 + 主动推送高度 —— */
+(function(){
+  // 暴露给父页面 UploadPage 读取（iframe.contentWindow.BG_CATEGORIES）
+  window.__bgGroups__ = GROUPS || [];
+  // 只暴露需要的字段（分类名 + 文章数），不要整个文章体
+  window.BG_CATEGORIES = (window.__bgGroups__ || []).map(function(g){
+    return { id: g.c, name: g.c, nameEn: g.e, count: (g.items || []).length };
+  });
+
+  // 主动推送高度给父页面（UploadPage 监听后设置 iframe 高度）
+  function sendHeight(){
+    var h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, document.documentElement.offsetHeight, document.body.offsetHeight);
+    try { window.parent && window.parent !== window && window.parent.postMessage({ type: 'vocal-bg-height', height: h }, '*'); } catch(e){}
+  }
+  // 页面加载完 + 内容变化后都发一次
+  window.addEventListener('load', function(){ sendHeight(); setTimeout(sendHeight, 500); setTimeout(sendHeight, 1500); });
+  // iframe 发请求也回传高度
+  window.addEventListener('message', function(ev){
+    if (ev.data && ev.data.type === 'vocal-bg-request-height') sendHeight();
+    // 侧边栏发来的分类筛选指令
+    if (ev.data && ev.data.type === 'vocal-bg-filter') {
+      var filter = ev.data.filter;
+      // 找到对应的 nav-item 并触发筛选
+      var btn = null;
+      // 特殊值：all / fav / read
+      if (filter === 'all' || filter === 'fav') {
+        btn = document.querySelector('.nav-item[data-cat="' + filter + '"]');
+      } else if (filter === 'read') {
+        // 已读：复用 nav-item 的逻辑，但加个 filter
+        btn = document.querySelector('.nav-item[data-cat="fav"]');
+        // 用 readSet 过滤
+      } else {
+        // 学科中文名 → 找到 GROUPS 里的索引
+        var idx = -1;
+        for (var i = 0; i < (GROUPS || []).length; i++) {
+          if (GROUPS[i].c === filter) { idx = i; break; }
+        }
+        if (idx >= 0) btn = document.querySelector('.nav-item[data-cat="' + idx + '"]');
+      }
+      if (btn) { btn.click(); btn.classList.add('on'); }
+      // 已读需要特殊处理（没有独立 nav-item）
+      if (filter === 'read') {
+        // 清空 fav 和 all 的筛选，只显示 readSet 里的卡片
+        var cats = document.querySelectorAll('.nav-item');
+        cats.forEach(function(c){ c.classList.remove('on'); });
+        // 用 readSet 过滤
+        var rs = new Set();
+        try { rs = new Set(JSON.parse(localStorage.getItem('toefl_bg_read') || '[]')); } catch(e) {}
+        document.querySelectorAll('.card').forEach(function(card){
+          card.style.display = rs.has(card.dataset.id) ? '' : 'none';
+        });
+        document.querySelectorAll('section.cat').forEach(function(sec){
+          var any = Array.from(sec.querySelectorAll('.card')).some(function(c){ return c.style.display !== 'none'; });
+          sec.style.display = any ? '' : 'none';
+        });
+      }
+    }
+  });
+  // DOM 变化时重发（加文章、切分类等）
+  if (typeof MutationObserver !== 'undefined') {
+    var mo = new MutationObserver(function(){ sendHeight(); });
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true });
+  }
+})();
 </script>
 </body>
 </html>
