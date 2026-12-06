@@ -76,7 +76,7 @@ function persist(state: ClozeState): void {
   } catch {
     /* 忽略存储不足 */
   }
-  window.dispatchEvent(new CustomEvent('vocal-cloze-change', { detail: { state } }));
+  window.dispatchEvent(new CustomEvent('vocal-cloze-change', { detail: state }));
   cloudPush(state);
 }
 
@@ -287,9 +287,9 @@ export function registerIframe(win: Window | null): () => void {
   if (!win) return () => {};
   if (!_iframes.includes(win)) _iframes.push(win);
   const handler = (ev: Event) => {
-    const detail = (ev as CustomEvent).detail as { state?: ClozeState } | undefined;
-    if (!detail?.state) return;
-    win.postMessage({ type: 'vocal-cloze-refresh', state: detail.state }, '*');
+    const detail = (ev as CustomEvent).detail as ClozeState | undefined;
+    if (!detail) return;
+    win.postMessage({ type: 'vocal-cloze-refresh', state: detail }, '*');
   };
   window.addEventListener('vocal-cloze-change', handler);
   // 首次也发一下，让 iframe 立即拿到最新分类
