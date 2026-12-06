@@ -141,21 +141,12 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
     };
   }, []);
 
-  /* ClozePage embedded：cloze.html 内部自己 flex 撑满 + 内部 grid 滚动
+  /* ClozePage embedded：白卡容器有 h-[calc(100vh-10rem)]，iframe 用 h-full w-full 填满
+     cloze.html 内部自己 flex 撑满 + .grid overflow-y:auto 内部滚动
      之前的 ResizeObserver 无限循环（measure 改 iframe 高度 → 触发 RO → 改高度...）
-     删掉！给 iframe 一个 calc 高度填满 UploadPage main 区域，内部 grid overflow-y:auto */
+     已经删掉。白卡高度由 Tailwind class 写死，不依赖任何 JS 测量。 */
   useEffect(() => {
-    if (!embedded) return;
-    const iframe = iframeRef.current;
-    if (!iframe) return;
-    const calcHeight = () => {
-      // UploadPage main 有 pt-16 pb-16 (4rem * 2 = 8rem = 128px)，再加一点冗余
-      const h = `calc(100vh - 10rem)`;
-      iframe.style.height = h;
-    };
-    calcHeight();
-    window.addEventListener('resize', calcHeight);
-    return () => window.removeEventListener('resize', calcHeight);
+    // no-op — 布局完全由 Tailwind 类处理
   }, [embedded]);
 
   /* 拆分工具所在的 iframe 发来的单词 */
@@ -332,19 +323,18 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
         'mx-auto flex min-h-0 w-full flex-col',
         embedded ? '' : 'max-w-[1440px] flex-1 px-4 pb-4 pt-4'
       )}>
-        {/* iframe 容器：ListeningPage 风格白卡 — embedded 模式让 iframe 自己测高度撑满 */}
+        {/* iframe 容器：ListeningPage 风格白卡 — embedded 模式让 iframe 填满 calc 高度 */}
         <div className={cn(
-          'relative z-[1] flex flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]',
+          'relative flex flex-col rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]',
           embedded
-            ? ''  // 高度由 iframe 动态测量决定，这里不固定
+            ? 'h-[calc(100vh-10rem)] overflow-hidden'
             : 'min-h-[calc(100vh-7rem)] lg:h-[calc(100vh-7rem)] lg:min-h-0 lg:overflow-hidden'
         )}>
           <iframe
             ref={iframeRef}
             src={iframeSrc}
             title="阅读填空 · 单词填空练习"
-            className="block w-full border-0 bg-white"
-            style={{ height: embedded ? 'calc(100vh - 10rem)' : '600px' }}
+            className="block h-full w-full border-0 bg-white"
             allow="autoplay; clipboard-read; clipboard-write"
             referrerPolicy="no-referrer-when-downgrade"
           />
