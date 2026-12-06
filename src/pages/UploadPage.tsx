@@ -98,13 +98,7 @@ export default function UploadPage() {
   const [clozeCategories, setClozeCategories] = useState<ClozeCategory[]>([]);
   const [clozeExCount, setClozeExCount] = useState<Record<string, number>>({});
   const CLOZE_ADMIN_PASS = '11111111111';
-  const [clozeAdminUnlocked, setClozeAdminUnlocked] = useState<boolean>(() => {
-    try { return localStorage.getItem('vocal.clozeAdmin') === '1'; } catch { return false; }
-  });
-  // 解锁状态变化时持久化
-  useEffect(() => {
-    try { localStorage.setItem('vocal.clozeAdmin', clozeAdminUnlocked ? '1' : '0'); } catch { /* ignore */ }
-  }, [clozeAdminUnlocked]);
+  const [clozeAdminUnlocked, setClozeAdminUnlocked] = useState<boolean>(false);
   const [clozePwOpen, setClozePwOpen] = useState(false);
   const [clozePwValue, setClozePwValue] = useState('');
   const [clozePwErr, setClozePwErr] = useState('');
