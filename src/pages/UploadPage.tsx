@@ -572,8 +572,13 @@ export default function UploadPage() {
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          // 已取消密码保护，直接打开新建分类输入框
-                          setClozeAddOpen(true);
+                          if (clozeAdminUnlocked) {
+                            setClozeAddOpen(true);
+                          } else {
+                            setClozePwValue('');
+                            setClozePwErr('');
+                            setClozePwOpen(true);
+                          }
                         }}
                         className="flex w-full items-center gap-1 rounded-lg px-3 py-1 text-[12px] text-[#9AA59E] hover:bg-[#E8E4D8] hover:text-[#234C3F] transition"
                       >

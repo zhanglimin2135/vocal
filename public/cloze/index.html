@@ -784,15 +784,16 @@ function toast(msg){
   clearTimeout(toastTimer); toastTimer=setTimeout(function(){el.classList.remove('show')},2300);
 }
 
-/* ---------- 管理密码：已取消密码保护（所有操作直接允许） ---------- */
-var ADMIN_PASS='';
-var adminUnlocked=true;  // 永久解锁，requireAdmin 直接执行 fn
+/* ---------- 管理密码 ---------- */
+var ADMIN_PASS='11111111111';
+var adminUnlocked=false;  // 密码保护开启
 var pwCallback=null;
 /* requireAdmin 函数定义在下方（美化版） */
 function closePw(){
   var ov=document.getElementById('pwOverlay');
   if(ov) ov.hidden=true;
   pwCallback=null;
+  try{ if(window.parent!==window){ setTimeout(function(){ window.parent.postMessage({type:'vocal-cloze-pw-close'},location.origin); },0); } }catch(e){}
 }
 function submitPw(){
   var i=$('#pwInput'), err=$('#pwErr');
@@ -1071,6 +1072,11 @@ function requireAdmin(fn,force){
     $('#pwInput').addEventListener('keydown',function(e){ if(e.key==='Enter'){e.preventDefault();submitPw();} if(e.key==='Escape') closePw(); });
   }
   ov.hidden=false;
+  /* 通知 ClozePage 滚到让密码弹窗居中（pwOverlay flex center 到 iframe 视口中心） */
+  try{ if(window.parent!==window){ setTimeout(function(){
+    var centerY=Math.floor(window.innerHeight/2);
+    window.parent.postMessage({type:'vocal-cloze-modal-open', iframeTop:centerY, modalH:200},location.origin);
+  },0); } }catch(e){}
   setTimeout(function(){var i=$('#pwInput');if(i){i.value='';$('#pwErr').textContent='';i.focus();}},40);
 }
 
