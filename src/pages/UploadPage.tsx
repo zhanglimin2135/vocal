@@ -69,82 +69,6 @@ import type { ListeningCategory } from '@/types';
 // 上传状态的联合类型定义：空闲 / 加载中 / 成功 / 失败
 type UploadStatus = 'idle' | 'loading' | 'success' | 'error';
 
-/**
- * 内嵌独立 HTML 文件的 iframe 包装器（用于背景知识 / 阅读推荐）。
- * —— 子 HTML 通过 postMessage({type:'vocal-embedded-height'}) 自报高度
- * —— 监听 message 事件 + 兜底直接测量 iframe 内 body.scrollHeight
- * —— 高度 = max(内容高度, 一屏最小高度)，和 ClozePage 一致
- */
-function EmbeddedHtmlIframe({ src }: { src: string }) {
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-  const [h, setH] = useState(800);
-
-  useEffect(() => {
-    const iframe = iframeRef.current;
-    if (!iframe) return;
-
-    // 通用高度测量（postMessage 丢失/延迟时兜底）
-    const measure = () => {
-      try {
-        const doc = iframe.contentDocument;
-        if (!doc) return;
-        const bodyH = doc.body.scrollHeight;
-        const docElH = doc.documentElement.scrollHeight;
-        const contentH = Math.min(bodyH, docElH);
-        const iframeTopInView = iframe.getBoundingClientRect().top;
-        const oneScreenH = Math.max(600, window.innerHeight - iframeTopInView);
-        setH(Math.max(contentH, oneScreenH));
-      } catch { /* 跨域忽略 */ }
-    };
-
-    // 监听子 HTML 发的 postMessage
-    const onMsg = (ev: MessageEvent) => {
-      if (ev.origin !== window.location.origin) return;
-      if (ev.data?.type === 'vocal-embedded-height') {
-        setTimeout(measure, 60);
-        setTimeout(measure, 250);
-      }
-    };
-    window.addEventListener('message', onMsg);
-
-    // iframe 加载完立即兜底测一次
-    const onLoad = () => {
-      measure();
-      const t = setInterval(() => {
-        measure();
-        // 停条件：内容高度稳定 2s 后
-      }, 1500);
-      const stopTimer = setTimeout(() => clearInterval(t), 6000);
-      iframe.dataset.stopTimer = String(stopTimer);
-    };
-    iframe.addEventListener('load', onLoad);
-
-    // resize 时也测
-    const onResize = () => measure();
-    window.addEventListener('resize', onResize);
-
-    return () => {
-      window.removeEventListener('message', onMsg);
-      window.removeEventListener('resize', onResize);
-      iframe.removeEventListener('load', onLoad);
-      const st = iframe.dataset.stopTimer;
-      if (st) clearTimeout(Number(st));
-    };
-  }, [src]);
-
-  return (
-    <div className="flex w-full overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]">
-      <iframe
-        ref={iframeRef}
-        src={src}
-        title="embedded"
-        className="w-full shrink-0"
-        style={{ height: h + 'px', border: 'none' }}
-      />
-    </div>
-  );
-}
-
 // 默认导出的 React 函数组件：词表导入页
 export default function UploadPage() {
   // useNavigate：路由跳转 Hook，用于跳转到词表选择学习模式页面
@@ -161,7 +85,7 @@ export default function UploadPage() {
   const [dragActive, setDragActive] = useState(false);
   const [bookSearch, setBookSearch] = useState('');
 
-  // ===== 右侧内容区 tab 切换：单词板块 / 听力精听 / 阅读填空 / 背景知识 / 阅读推荐 =====
+  // ===== 右侧内容区 tab 切换：单词板块 / 听力精听 =====
   const [activeSection, setActiveSection] = useState<'words' | 'listening' | 'cloze' | 'background' | 'reading'>('words');
   // 听力精听二级菜单当前选中的分类（传给内嵌 ListeningPage 的 activeCategory）
   const [listeningCategory, setListeningCategory] = useState<ListeningCategory>('toefl-new');
@@ -171,6 +95,9 @@ export default function UploadPage() {
   const [clozeExpanded, setClozeExpanded] = useState(false);
   const [clozeView, setClozeView] = useState<'all' | 'done' | 'pending' | 'star'>('all');
   const [clozeCurrentCatId, setClozeCurrentCatId] = useState<string>('');
+  // 背景知识 / 阅读推荐 二级菜单展开状态
+  const [bgExpanded, setBgExpanded] = useState(false);
+  const [readExpanded, setReadExpanded] = useState(false);
   // cloze 分类列表 + 每个分类下题目数（从 clozeApi 读，跨模块广播同步）
   const [clozeCategories, setClozeCategories] = useState<ClozeCategory[]>([]);
   const [clozeExCount, setClozeExCount] = useState<Record<string, number>>({});
@@ -593,32 +520,83 @@ export default function UploadPage() {
               )}
             </div>
 
-            {/* 背景知识 - 内嵌 iframe 到右侧主内容区（不再 window.location.href 跳走） */}
-            <button
-              onClick={() => setActiveSection('background')}
-              className={cn(
-                'group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition',
-                activeSection === 'background'
-                  ? 'bg-[#234C3F] text-white shadow-sm'
-                  : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+            {/* 背景知识 - 展开后 iframe 嵌入内容页 */}
+            <div>
+              <button
+                onClick={() => {
+                  setActiveSection('background');
+                  setBgExpanded((v) => !v);
+                }}
+                className={cn(
+                  'group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition',
+                  activeSection === 'background'
+                    ? 'bg-[#234C3F] text-white shadow-sm'
+                    : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+                )}
+              >
+                <Globe2 className={cn('h-[18px] w-[18px]', activeSection === 'background' && 'text-white')} />
+                <span className="flex-1 text-[15px] tracking-wide">背景知识</span>
+                <ChevronDown className={cn(
+                  'h-4 w-4 transition-transform duration-200',
+                  bgExpanded && 'rotate-180',
+                  activeSection === 'background' ? 'text-white' : 'text-current'
+                )} />
+              </button>
+              {bgExpanded && (
+                <div className="mt-1 ml-4 flex flex-col gap-0.5 border-l-2 border-[#E0E8DF] pl-3">
+                  <button
+                    onClick={() => setActiveSection('background')}
+                    className={cn(
+                      'rounded-lg px-3 py-1.5 text-left text-[13px] transition',
+                      activeSection === 'background'
+                        ? 'bg-[#C7D5C0] font-semibold text-[#234C3F]'
+                        : 'text-[#6B7B70] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+                    )}
+                  >
+                    TOEFL 学科背景全景手册
+                  </button>
+                </div>
               )}
-            >
-              <Globe2 className={cn('h-[18px] w-[18px]', activeSection === 'background' && 'text-white')} />
-              <span className="text-[15px] tracking-wide">背景知识</span>
-            </button>
-            {/* 阅读推荐 - 内嵌 iframe */}
-            <button
-              onClick={() => setActiveSection('reading')}
-              className={cn(
-                'group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition',
-                activeSection === 'reading'
-                  ? 'bg-[#234C3F] text-white shadow-sm'
-                  : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+            </div>
+
+            {/* 阅读推荐 - 展开后 iframe 嵌入书架 */}
+            <div>
+              <button
+                onClick={() => {
+                  setActiveSection('reading');
+                  setReadExpanded((v) => !v);
+                }}
+                className={cn(
+                  'group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition',
+                  activeSection === 'reading'
+                    ? 'bg-[#234C3F] text-white shadow-sm'
+                    : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+                )}
+              >
+                <BookMarked className={cn('h-[18px] w-[18px]', activeSection === 'reading' && 'text-white')} />
+                <span className="flex-1 text-[15px] tracking-wide">阅读推荐</span>
+                <ChevronDown className={cn(
+                  'h-4 w-4 transition-transform duration-200',
+                  readExpanded && 'rotate-180',
+                  activeSection === 'reading' ? 'text-white' : 'text-current'
+                )} />
+              </button>
+              {readExpanded && (
+                <div className="mt-1 ml-4 flex flex-col gap-0.5 border-l-2 border-[#E0E8DF] pl-3">
+                  <button
+                    onClick={() => setActiveSection('reading')}
+                    className={cn(
+                      'rounded-lg px-3 py-1.5 text-left text-[13px] transition',
+                      activeSection === 'reading'
+                        ? 'bg-[#C7D5C0] font-semibold text-[#234C3F]'
+                        : 'text-[#6B7B70] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+                    )}
+                  >
+                    精读书架
+                  </button>
+                </div>
               )}
-            >
-              <BookMarked className={cn('h-[18px] w-[18px]', activeSection === 'reading' && 'text-white')} />
-              <span className="text-[15px] tracking-wide">阅读推荐</span>
-            </button>
+            </div>
           </nav>
         </aside>
 
@@ -871,8 +849,29 @@ export default function UploadPage() {
             </Suspense>
           )}
 
-          {/* ======== 背景知识 / 阅读推荐 —— iframe 内嵌独立 HTML，高度自适应 ======== */}
-          {(activeSection === 'background' || activeSection === 'reading') && <EmbeddedHtmlIframe src={activeSection === 'background' ? '/background-handbook.html?embedded=1' : '/reading-shelf.html?embedded=1'} />}
+          {/* ======== 背景知识（iframe 嵌入 TOEFL 学科背景手册） ======== */}
+          {activeSection === 'background' && (
+            <div className="w-full overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(91,91,214,.18)]">
+              <iframe
+                src="/background-handbook.html"
+                title="背景知识"
+                className="block w-full border-0"
+                style={{ height: 'calc(100vh - 180px)', minHeight: 600 }}
+              />
+            </div>
+          )}
+
+          {/* ======== 阅读推荐（iframe 嵌入精读书架） ======== */}
+          {activeSection === 'reading' && (
+            <div className="w-full overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(91,91,214,.18)]">
+              <iframe
+                src="/reading-shelf.html"
+                title="阅读推荐"
+                className="block w-full border-0"
+                style={{ height: 'calc(100vh - 180px)', minHeight: 600 }}
+              />
+            </div>
+          )}
         </main>
       </div>
 
