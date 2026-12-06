@@ -128,6 +128,7 @@ export default function UploadPage() {
   const [bgPwOpen, setBgPwOpen] = useState(false);
   const [bgPwValue, setBgPwValue] = useState('');
   const [bgPwErr, setBgPwErr] = useState('');
+  const [bgPwSource, setBgPwSource] = useState<'bg' | 'reading'>('bg'); // 区分密码弹窗来自哪个 iframe
 
   // 背景知识 - 添加文章表单（React 弹窗，层级最高）
   const [bgAddOpen, setBgAddOpen] = useState(false);
@@ -141,10 +142,11 @@ export default function UploadPage() {
   // 全局 message listener：高度 + 密码弹窗请求
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
-      // 密码弹窗请求（来自背景知识 iframe 的 + 按钮）
+      // 密码弹窗请求（来自背景知识 / 阅读推荐 iframe 的 + 按钮）
       if (e.data?.type === 'vocal-bg-open-pw') {
         setBgPwValue('');
         setBgPwErr('');
+        setBgPwSource(e.data?.source === 'reading' ? 'reading' : 'bg');
         setBgPwOpen(true);
         return;
       }
@@ -1083,16 +1085,27 @@ export default function UploadPage() {
 
       {/* 背景知识 iframe 发来的密码弹窗（+ 按钮 → 新增文章） */}
       {bgPwOpen && (() => {
+        const isReading = bgPwSource === 'reading';
         const onOk = () => {
           if (bgPwValue !== BG_ADMIN_PASS) { setBgPwErr('密码错误'); return; }
-          // 密码对了：关闭密码弹窗 → 直接打开 React 上传弹窗（绝对在最上层）
+          // 密码对了：关闭密码弹窗 → 等 DOM 消失 → 根据来源决定后续
           setBgPwOpen(false);
           setBgPwValue('');
           setBgPwErr('');
-          // 通知 iframe 清理内部密码弹窗（它自己不会打开 addMask 了）
-          try { bgIframeRef.current?.contentWindow?.postMessage({ type: 'vocal-bg-pw-result', ok: true }, '*'); } catch {}
-          // 等密码弹窗 DOM 先消失，再显示上传弹窗
-          setTimeout(() => setBgAddOpen(true), 30);
+          setTimeout(() => {
+            if (isReading) {
+              // 阅读推荐 → 让 reading iframe 自己打开内部添加书目弹窗
+              try {
+                readIframeRef.current?.contentWindow?.postMessage({
+                  type: 'vocal-bg-pw-result', ok: true, source: 'reading',
+                }, '*');
+              } catch {}
+            } else {
+              // 背景知识 → 打开 UploadPage React 上传弹窗
+              try { bgIframeRef.current?.contentWindow?.postMessage({ type: 'vocal-bg-pw-result', ok: true }, '*'); } catch {}
+              setBgAddOpen(true);
+            }
+          }, 50); // 等密码弹窗 DOM 先消失
         };
         const onClose = () => {
           setBgPwOpen(false);

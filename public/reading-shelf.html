@@ -3681,6 +3681,26 @@ body.embedded > div:first-child{display:none!important} /* 隐藏 sticky 返回�
     document.getElementById("fWhere").value = "zh";
     document.getElementById("modal").classList.remove("hidden");
     setTimeout(function(){ document.getElementById("fTitle").focus(); }, 40);
+    if (typeof window !== 'undefined') { window.openAdd = openAdd; }
+  }
+  // 暴露给父页面 UploadPage 调用（跳过 authed 检查，因为密码已经在 UploadPage 层验过了）
+  if (typeof window !== 'undefined') {
+    window.openAddFromParent = function(){
+      renderCatOptions();
+      var form = document.getElementById("addForm");
+      form.reset();
+      state.pendingFile = null;
+      document.getElementById("modalFile").value = "";
+      var ft = document.getElementById("fText"); if(ft) ft.value = "";
+      setSrcMode("file");
+      renderModalFilePill();
+      document.getElementById("fCat").value = "";
+      document.getElementById("newPanel").classList.add("hidden");
+      document.getElementById("groupNameWrap").classList.add("hidden");
+      document.getElementById("fWhere").value = "zh";
+      document.getElementById("modal").classList.remove("hidden");
+      setTimeout(function(){ document.getElementById("fTitle").focus(); }, 40);
+    };
   }
   function closeAdd(){ document.getElementById("modal").classList.add("hidden"); }
   document.getElementById("srcSwitch").addEventListener("click", function(e){
@@ -4185,6 +4205,24 @@ body.embedded > div:first-child{display:none!important} /* 隐藏 sticky 返回�
   // 接收侧边栏筛选指令
   window.addEventListener('message', function(ev){
     if (ev.data?.type === 'vocal-bg-request-height') { reportHeight(); }
+    // UploadPage 发来的密码校验结果（source: 'reading' 才处理）
+    if (ev.data?.type === 'vocal-bg-pw-result' && ev.data.source === 'reading') {
+      if (ev.data.ok) {
+        try {
+          var pwdOverlay = document.getElementById("pwdOverlay");
+          if (pwdOverlay) pwdOverlay.classList.add("hidden");
+          // 直接调暴露的函数（跳过 authed 检查）
+          if (typeof window.openAddFromParent === 'function') {
+            window.openAddFromParent();
+          } else {
+            // 兜底：直接打开 modal
+            var modal = document.getElementById("modal");
+            if (modal) modal.classList.remove("hidden");
+          }
+        } catch(e) {}
+      }
+      return;
+    }
     if (ev.data?.type === 'vocal-bg-filter') {
       var filter = ev.data.filter;
       // 调用内部 state 切换视图 —— 但 state 在 IIFE 闭包里，没法直接调
@@ -4207,6 +4245,23 @@ body.embedded > div:first-child{display:none!important} /* 隐藏 sticky 返回�
       }
     }
   });
+
+  // embedded 模式下拦截 + 按钮（capture → stopPropagation → postMessage 给 UploadPage）
+  setTimeout(function(){
+    try {
+      var addBtn = document.getElementById("openAdd");
+      if (addBtn) {
+        addBtn.addEventListener('click', function(e){
+          e.stopPropagation();
+          e.preventDefault();
+          try {
+            window.parent && window.parent !== window && window.parent.postMessage({ type: 'vocal-bg-open-pw', source: 'reading' }, '*');
+          } catch(e){}
+          return false;
+        }, true); // capture 阶段，先于原始 handler
+      }
+    } catch(e){}
+  }, 100);
 })();
 </script>
 </body>
