@@ -314,7 +314,7 @@ export default function UploadPage() {
   // Render：页面主体渲染部分
   // ============================================
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[#FAF8F2]">
+    <div className="min-h-screen w-full bg-[#FAF8F2]">
       <div className="mx-auto flex min-h-screen w-full max-w-[1600px] lg:max-w-[1600px] xl:max-w-[1800px]">
 
         {/* ======== 左侧侧边栏 ======== */}
