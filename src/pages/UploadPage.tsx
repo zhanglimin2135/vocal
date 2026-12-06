@@ -650,19 +650,31 @@ export default function UploadPage() {
               </div>
             )}
 
-            {/* —— 密码验证弹窗（新建分类等管理员操作前触发） —— */}
+            {/* —— 密码验证弹窗（统一样式：需要密码 / 该操作受保护 / 输入框 / 取消 + ✓确定） —— */}
             {clozePwOpen && (
               <div
                 onClick={() => setClozePwOpen(false)}
-                className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm"
+                className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/30 backdrop-blur-[2px]"
               >
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="w-[340px] rounded-2xl bg-white p-5 shadow-2xl text-center"
+                  className="relative w-[380px] rounded-2xl bg-white p-6 shadow-[0_24px_60px_-16px_rgba(30,40,60,.28)]"
                 >
-                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#E8ECE3] text-[#234C3F] text-xl">🔒</div>
-                  <h3 className="text-[15px] font-semibold text-[#234C3F]">管理员密码</h3>
-                  <p className="mt-1 text-[12px] text-[#9AA59E]">请输入密码以新建分类</p>
+                  {/* 关闭按钮（右上角 ×） */}
+                  <button
+                    onClick={() => setClozePwOpen(false)}
+                    className="absolute right-4 top-4 h-7 w-7 rounded-full text-[#B8C2BC] hover:bg-[#F0EEE6] hover:text-[#234C3F] transition flex items-center justify-center"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
+                  {/* 标题行：🔒 + 需要密码 */}
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E8ECE3] text-[#234C3F] text-[15px]">🔒</span>
+                    <h3 className="text-[16px] font-semibold text-[#234C3F]">需要密码</h3>
+                  </div>
+                  {/* 副标题 */}
+                  <p className="mt-2.5 text-[13px] text-[#6B7B70]">该操作受保护，请输入密码后继续</p>
+                  {/* 输入框 */}
                   <input
                     autoFocus
                     type="password"
@@ -682,13 +694,14 @@ export default function UploadPage() {
                       }
                     }}
                     placeholder="请输入密码"
-                    className="mt-4 w-full rounded-xl border border-[#C7D5C0] bg-[#FAF8F2] px-3 py-2 text-[13px] text-[#234C3F] outline-none transition focus:border-[#234C3F] focus:ring-2 focus:ring-[#C7D5C0]/50"
+                    className="mt-4 w-full rounded-xl border border-[#C7D5C0] bg-white px-4 py-3 text-[14px] text-[#234C3F] outline-none transition focus:border-[#234C3F] focus:ring-2 focus:ring-[#C7D5C0]/40"
                   />
-                  {clozePwErr && <p className="mt-2 text-[12px] text-[#8B3A2E]">{clozePwErr}</p>}
-                  <div className="mt-4 flex justify-end gap-2">
+                  {clozePwErr && <p className="mt-2 text-[12px] text-[#8B3A2E]">⚠ {clozePwErr}</p>}
+                  {/* 按钮行 */}
+                  <div className="mt-5 flex items-center justify-end gap-3">
                     <button
                       onClick={() => setClozePwOpen(false)}
-                      className="rounded-lg px-3 py-1.5 text-[12.5px] text-[#9AA59E] hover:bg-[#E8E4D8]"
+                      className="rounded-lg px-4 py-2 text-[13px] text-[#6B7B70] hover:bg-[#F0EEE6] transition"
                     >
                       取消
                     </button>
@@ -702,9 +715,10 @@ export default function UploadPage() {
                           setClozePwErr('密码不正确');
                         }
                       }}
-                      className="rounded-lg bg-[#234C3F] px-4 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#1E3A30]"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#234C3F] px-5 py-2 text-[13px] font-semibold text-white shadow-sm hover:bg-[#1E3A30] transition"
                     >
-                      确认
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      确定
                     </button>
                   </div>
                 </div>
