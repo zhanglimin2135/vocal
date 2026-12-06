@@ -17,7 +17,7 @@
   --orange:#E8A54B;--orange-soft:#FDF3E4;
 }
 /* body 必须 100% 高，否则 iframe 里高度塌到 0 */
-html,body{height:100%}
+html,body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
 body.no-scroll{overflow:hidden}
 button{font-family:inherit}
@@ -25,8 +25,9 @@ h1,h2,h3,p{margin:0}
 .muted{color:var(--muted);font-size:12px;font-weight:400}
 
 /* ================= 主容器 ================= */
-/* .main 填满 iframe 或独立页 */
-.main{display:flex;flex-direction:column;height:100%;width:100%;min-height:0}
+/* embedded 模式下 iframe 高度由 ResizeObserver 测量 body.scrollHeight 决定，
+   所以这里不要 height:100% 或 flex:1，让内容自然流动 */
+.main{display:flex;flex-direction:column;width:100%}
 
 /* ================= 顶部栏（ListeningPage 风格） ================= */
 .lp-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px 10px}
@@ -50,10 +51,10 @@ h1,h2,h3,p{margin:0}
 .btn.ghost:hover:not(:disabled){border-color:var(--border-accent);background:var(--accent-soft)}
 .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 
-/* ================= shell + grid（必须填满剩余高度） ================= */
-.shell{flex:1;min-height:0;padding:4px 20px 0;display:flex;flex-direction:column}
-/* grid 必须有 flex:1 + overflow-y:auto，底部 padding 让最后一行卡片不被截断 */
-.grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start;padding:6px 4px 80px 2px;margin:0 -4px 0 0}
+/* ================= shell + grid（自然流动，不单独滚动） ================= */
+.shell{padding:4px 20px 0;display:flex;flex-direction:column}
+/* grid 不设 overflow-y:auto，滚动交给外层 UploadPage 主内容区（和 ListeningPage 一致） */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start;padding:6px 4px 80px 2px;margin:0 -4px 0 0}
 .grid.single{grid-template-columns:1fr}
 
 /* ================= 卡片 ================= */
@@ -1234,6 +1235,8 @@ function renderDirectory(){
     grid.classList.remove('single');
     grid.innerHTML=list.map(cardHtml).join('');
   }
+  /* 通知父页面（ClozePage）iframe 内容高度变了，请重新测量 */
+  try{ if(window.parent!==window){ window.parent.postMessage({type:'vocal-cloze-height'},'*'); } }catch(e){}
 }
 $('#searchInput').addEventListener('input',function(e){
   searchQuery=e.target.value.trim();renderDirectory();
