@@ -154,10 +154,14 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
       try {
         const doc = iframe.contentDocument;
         if (!doc) return;
-        const h = Math.max(
+        const contentH = Math.max(
           doc.documentElement.scrollHeight,
           doc.body.scrollHeight
         );
+        /* 容器最小一屏高：不够一屏也显示一屏（和 ListeningPage 一致） */
+        const iframeTopInView = iframe.getBoundingClientRect().top;
+        const oneScreenH = Math.max(600, window.innerHeight - iframeTopInView);
+        const h = Math.max(contentH, oneScreenH);
         if (h !== lastH) {
           lastH = h;
           iframe.style.height = h + 'px';
