@@ -154,10 +154,11 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
       try {
         const doc = iframe.contentDocument;
         if (!doc) return;
-        const contentH = Math.max(
-          doc.documentElement.scrollHeight,
-          doc.body.scrollHeight
-        );
+        /* body.scrollHeight 在 cloze.html 内切换 view/cat 时能实时反映正确内容高度；
+           documentElement.scrollHeight 可能保留上一次渲染的旧值，取较小那个更准确 */
+        const bodyH = doc.body.scrollHeight;
+        const docElH = doc.documentElement.scrollHeight;
+        const contentH = Math.min(bodyH, docElH);
         /* 容器最小一屏高：不够一屏也显示一屏（和 ListeningPage 一致） */
         const iframeTopInView = iframe.getBoundingClientRect().top;
         const oneScreenH = Math.max(600, window.innerHeight - iframeTopInView);
