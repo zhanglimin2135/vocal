@@ -423,36 +423,29 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   /**
-   * 分批懒加载内置词表：
-   *   第 1 批：四级词汇（首页默认展示）
-   *   第 2 批：高中词汇 + 初中词汇
-   *   第 3 批：托福词汇
-   * 每加载完一批就写入 store，首页统计数字会随之更新。
+   * 并行懒加载全部 4 份内置词表。
+   * Promise.all 并发发起 4 次 dynamic import，压缩等待时间；
+   * 加载完一次性 set，避免串行 append 触发多次 React re-render。
    */
   loadBuiltInBooks: () => {
     if (get().builtInBooks.length > 0) return Promise.resolve();
     if (builtInLoading) return builtInLoading;
-    const task = (async () => {
-      const append = (book: VocabularyBook) => {
-        set((state) =>
-          state.builtInBooks.some((b) => b.id === book.id)
-            ? state
-            : { builtInBooks: [...state.builtInBooks, book] },
-        );
-      };
-      const cet4 = await import('@/data/cet4Embedded');
-      append(cet4.CET4_EMBEDDED_BOOK);
-      const senior = await import('@/data/seniorEmbedded');
-      append(senior.SENIOR_EMBEDDED_BOOK);
-      const junior = await import('@/data/juniorEmbedded');
-      append(junior.JUNIOR_EMBEDDED_BOOK);
-      const toefl = await import('@/data/toeflEmbedded');
-      append(toefl.TOEFL_EMBEDDED_BOOK);
-    })().catch(() => {
-      // 网络抖动等失败场景允许下次重试
-      builtInLoading = null;
-    });
-    builtInLoading = task;
-    return task;
+    builtInLoading = (async () => {
+      const [cet4, senior, junior, toefl] = await Promise.all([
+        import('@/data/cet4Embedded'),
+        import('@/data/seniorEmbedded'),
+        import('@/data/juniorEmbedded'),
+        import('@/data/toeflEmbedded'),
+      ]);
+      set({
+        builtInBooks: [
+          cet4.CET4_EMBEDDED_BOOK,
+          senior.SENIOR_EMBEDDED_BOOK,
+          junior.JUNIOR_EMBEDDED_BOOK,
+          toefl.TOEFL_EMBEDDED_BOOK,
+        ],
+      });
+    })().catch(() => { builtInLoading = null; });
+    return builtInLoading;
   },
 }));

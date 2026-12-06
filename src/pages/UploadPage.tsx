@@ -188,10 +188,14 @@ export default function UploadPage() {
   // useAppStore：从全局状态读取【设置当前选中词表】方法，进入学习前先选定词表
   const setCurrentBook = useAppStore((s) => s.setCurrentBook);
 
-  // 首页不再主动加载内置词表（避免拖慢首屏）—— 用户点击固定词表卡片时才触发加载（openBuiltInBook 内 await loadBuiltInBooks）
+  // 首页空闲 1.5 秒后预加载内置词表 —— 用户点击卡片时大概率已好
+  // 用纯 setTimeout 避免 requestIdleCallback 的兼容性风险
   useEffect(() => {
-    // 首页完全不主动加载，等用户点击时再拉
-  }, []);
+    const t = window.setTimeout(() => {
+      loadBuiltInBooks().catch(() => {});
+    }, 1500);
+    return () => { window.clearTimeout(t); };
+  }, [loadBuiltInBooks]);
 
   // 进入内置词表：若数据还没加载完，先等它准备好再跳转，避免选择页空白
   const openBuiltInBook = useCallback(
