@@ -180,7 +180,10 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
            用户在页面顶部点击按钮时 modal 在浏览器视口下方，滚到它那里才能看到。 */
         const iframeTop = Number(data.iframeTop || 0);
         const modalH = Number(data.modalH || 500);
-        const tryScroll = () => {
+        // 延迟到 DOM 稳定后算一次 targetScroll，记住这个值，后面只滚这同一个值
+        // 避免中间 setHeight 改变 iframe 位置导致二次计算出错
+        setTimeout(() => {
+          let targetScroll = 0;
           try {
             const iframe = iframeRef.current;
             if (!iframe) return;
@@ -189,13 +192,13 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
             // modal 在**页面**里的绝对 Y
             const modalDocY = iframeDocY + iframeTop;
             // 把浏览器视口中心对准 modal 中心
-            const targetScroll = Math.max(0, modalDocY - window.innerHeight / 2 + modalH / 2);
-            window.scrollTo({ top: targetScroll, behavior: 'auto' });
-          } catch { /* 忽略 */ }
-        };
-        // 延迟让 modal DOM 稳定后再算位置
-        setTimeout(tryScroll, 80);
-        setTimeout(tryScroll, 200);
+            targetScroll = Math.max(0, modalDocY - window.innerHeight / 2 + modalH / 2);
+          } catch { return; }
+          // 立即滚 + 延迟再滚一次（确保 scroll 到位）
+          window.scrollTo({ top: targetScroll, behavior: 'auto' });
+          setTimeout(() => window.scrollTo({ top: targetScroll, behavior: 'auto' }), 150);
+          setTimeout(() => window.scrollTo({ top: targetScroll, behavior: 'auto' }), 500);
+        }, 120);
       }
     };
 
