@@ -399,36 +399,24 @@ export default function UploadPage() {
               <span className="text-[15px] tracking-wide font-semibold">单词板块</span>
             </button>
 
-            {/* 听力精听 - 文字点击跳转，箭头只展开/收起 */}
+            {/* 听力精听 - 点击一级菜单只展开/收起二级菜单 */}
             <div>
-              <div className="flex items-center">
-                <button
-                  onClick={() => setActiveSection('listening')}
-                  className={cn(
-                    'group flex flex-1 items-center gap-3 rounded-xl px-4 py-3 text-left transition',
-                    activeSection === 'listening'
-                      ? 'bg-[#234C3F] text-white shadow-sm'
-                      : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
-                  )}
-                >
-                  <Volume2 className={cn('h-[18px] w-[18px]', activeSection === 'listening' && 'text-white')} />
-                  <span className="flex-1 text-[15px] tracking-wide">听力精听</span>
-                </button>
-                <button
-                  onClick={() => setListeningExpanded((v) => !v)}
-                  className={cn(
-                    'ml-1 grid h-9 w-9 shrink-0 place-items-center rounded-lg transition',
-                    activeSection === 'listening'
-                      ? 'text-white hover:bg-[#3a6855]'
-                      : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
-                  )}
-                >
-                  <ChevronDown className={cn(
-                    'h-4 w-4 transition-transform duration-200',
-                    listeningExpanded && 'rotate-180'
-                  )} />
-                </button>
-              </div>
+              <button
+                onClick={() => setListeningExpanded((v) => !v)}
+                className={cn(
+                  'group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition',
+                  listeningExpanded
+                    ? 'bg-[#E8E4D8] text-[#234C3F]'
+                    : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+                )}
+              >
+                <Volume2 className={cn('h-[18px] w-[18px]', listeningExpanded && 'text-[#234C3F]')} />
+                <span className="flex-1 text-[15px] tracking-wide">听力精听</span>
+                <ChevronDown className={cn(
+                  'h-4 w-4 transition-transform duration-200',
+                  listeningExpanded && 'rotate-180'
+                )} />
+              </button>
               {/* 二级菜单：四个精听分类 */}
               {listeningExpanded && (
                 <div className="mt-1 ml-4 flex flex-col gap-0.5 border-l-2 border-[#E0E8DF] pl-3">
@@ -456,36 +444,24 @@ export default function UploadPage() {
               )}
             </div>
 
-            {/* 阅读填空 - 文字点击跳转，箭头只展开/收起 */}
+            {/* 阅读填空 - 点击一级菜单只展开/收起二级菜单 */}
             <div>
-              <div className="flex items-center">
-                <button
-                  onClick={() => setActiveSection('cloze')}
-                  className={cn(
-                    'group flex flex-1 items-center gap-3 rounded-xl px-4 py-3 text-left transition',
-                    activeSection === 'cloze'
-                      ? 'bg-[#234C3F] text-white shadow-sm'
-                      : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
-                  )}
-                >
-                  <PenLine className={cn('h-[18px] w-[18px]', activeSection === 'cloze' && 'text-white')} />
-                  <span className="flex-1 text-[15px] tracking-wide">阅读填空</span>
-                </button>
-                <button
-                  onClick={() => setClozeExpanded((v) => !v)}
-                  className={cn(
-                    'ml-1 grid h-9 w-9 shrink-0 place-items-center rounded-lg transition',
-                    activeSection === 'cloze'
-                      ? 'text-white hover:bg-[#3a6855]'
-                      : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
-                  )}
-                >
-                  <ChevronDown className={cn(
-                    'h-4 w-4 transition-transform duration-200',
-                    clozeExpanded && 'rotate-180'
-                  )} />
-                </button>
-              </div>
+              <button
+                onClick={() => setClozeExpanded((v) => !v)}
+                className={cn(
+                  'group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition',
+                  clozeExpanded
+                    ? 'bg-[#E8E4D8] text-[#234C3F]'
+                    : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+                )}
+              >
+                <PenLine className={cn('h-[18px] w-[18px]', clozeExpanded && 'text-[#234C3F]')} />
+                <span className="flex-1 text-[15px] tracking-wide">阅读填空</span>
+                <ChevronDown className={cn(
+                  'h-4 w-4 transition-transform duration-200',
+                  clozeExpanded && 'rotate-180'
+                )} />
+              </button>
               {/* 二级菜单 */}
               {clozeExpanded && (
                 <div className="mt-1 ml-4 flex flex-col gap-0.5 border-l-2 border-[#E0E8DF] pl-3">
@@ -584,36 +560,24 @@ export default function UploadPage() {
               )}
             </div>
 
-            {/* 背景知识 - 文字点击跳转，箭头只展开/收起 */}
+            {/* 背景知识 - 点击一级菜单只展开/收起二级菜单 */}
             <div>
-              <div className="flex items-center">
-                <button
-                  onClick={() => setActiveSection('background')}
-                  className={cn(
-                    'group flex flex-1 items-center gap-3 rounded-xl px-4 py-3 text-left transition',
-                    activeSection === 'background'
-                      ? 'bg-[#234C3F] text-white shadow-sm'
-                      : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
-                  )}
-                >
-                  <Globe2 className={cn('h-[18px] w-[18px]', activeSection === 'background' && 'text-white')} />
-                  <span className="flex-1 text-[15px] tracking-wide">背景知识</span>
-                </button>
-                <button
-                  onClick={() => setBgExpanded((v) => !v)}
-                  className={cn(
-                    'ml-1 grid h-9 w-9 shrink-0 place-items-center rounded-lg transition',
-                    activeSection === 'background'
-                      ? 'text-white hover:bg-[#3a6855]'
-                      : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
-                  )}
-                >
-                  <ChevronDown className={cn(
-                    'h-4 w-4 transition-transform duration-200',
-                    bgExpanded && 'rotate-180'
-                  )} />
-                </button>
-              </div>
+              <button
+                onClick={() => setBgExpanded((v) => !v)}
+                className={cn(
+                  'group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition',
+                  bgExpanded
+                    ? 'bg-[#E8E4D8] text-[#234C3F]'
+                    : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+                )}
+              >
+                <Globe2 className={cn('h-[18px] w-[18px]', bgExpanded && 'text-[#234C3F]')} />
+                <span className="flex-1 text-[15px] tracking-wide">背景知识</span>
+                <ChevronDown className={cn(
+                  'h-4 w-4 transition-transform duration-200',
+                  bgExpanded && 'rotate-180'
+                )} />
+              </button>
               {bgExpanded && (
                 <div className="mt-1 ml-4 flex flex-col gap-0.5 border-l-2 border-[#E0E8DF] pl-3">
                   {/* 固定项：全部学科 + 收藏 + 已读 */}
@@ -667,36 +631,24 @@ export default function UploadPage() {
               )}
             </div>
 
-            {/* 阅读推荐 - 文字点击跳转，箭头只展开/收起 */}
+            {/* 阅读推荐 - 点击一级菜单只展开/收起二级菜单 */}
             <div>
-              <div className="flex items-center">
-                <button
-                  onClick={() => setActiveSection('reading')}
-                  className={cn(
-                    'group flex flex-1 items-center gap-3 rounded-xl px-4 py-3 text-left transition',
-                    activeSection === 'reading'
-                      ? 'bg-[#234C3F] text-white shadow-sm'
-                      : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
-                  )}
-                >
-                  <BookMarked className={cn('h-[18px] w-[18px]', activeSection === 'reading' && 'text-white')} />
-                  <span className="flex-1 text-[15px] tracking-wide">阅读推荐</span>
-                </button>
-                <button
-                  onClick={() => setReadExpanded((v) => !v)}
-                  className={cn(
-                    'ml-1 grid h-9 w-9 shrink-0 place-items-center rounded-lg transition',
-                    activeSection === 'reading'
-                      ? 'text-white hover:bg-[#3a6855]'
-                      : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
-                  )}
-                >
-                  <ChevronDown className={cn(
-                    'h-4 w-4 transition-transform duration-200',
-                    readExpanded && 'rotate-180'
-                  )} />
-                </button>
-              </div>
+              <button
+                onClick={() => setReadExpanded((v) => !v)}
+                className={cn(
+                  'group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition',
+                  readExpanded
+                    ? 'bg-[#E8E4D8] text-[#234C3F]'
+                    : 'text-[#5A6B60] hover:bg-[#E8E4D8] hover:text-[#234C3F]'
+                )}
+              >
+                <BookMarked className={cn('h-[18px] w-[18px]', readExpanded && 'text-[#234C3F]')} />
+                <span className="flex-1 text-[15px] tracking-wide">阅读推荐</span>
+                <ChevronDown className={cn(
+                  'h-4 w-4 transition-transform duration-200',
+                  readExpanded && 'rotate-180'
+                )} />
+              </button>
               {readExpanded && (
                 <div className="mt-1 ml-4 flex flex-col gap-0.5 border-l-2 border-[#E0E8DF] pl-3">
                   {/* 固定视图项：全部书目 / 正在阅读 / 已读完 / 书架 / 笔记 */}
