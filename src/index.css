@@ -20,6 +20,13 @@
   body,
   #root {
     height: 100%;
+    width: 100%;
+  }
+
+  html {
+    /* 移动端浏览器地址栏伸缩时 100vh 抖动问题 — 用 svh 适配小屏，大屏保留稳定行为 */
+    min-height: 100%;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
@@ -29,6 +36,9 @@
     background-color: #FAF8F2 !important;
     background-image: none !important;
     color: #234C3F;
+    /* 防止 iOS 点击高亮和弹性滚动干扰 */
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
   }
 
   html {

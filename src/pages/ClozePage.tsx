@@ -432,14 +432,14 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
       )}
 
       <div className={cn(
-        'mx-auto flex min-h-0 w-full flex-col',
+        'mx-auto flex min-h-0 w-full flex-col overflow-hidden',
         embedded ? '' : 'max-w-[1440px] flex-1 px-4 pb-4 pt-4'
       )}>
         {/* iframe 容器：ListeningPage 风格白卡
             embedded 模式：高度完全跟随 iframe（cloze.html body.scrollHeight 动态测量），无固定 min-h
             独立路由才给固定 calc 高度 */}
         <div className={cn(
-          'flex overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]',
+          'flex w-full overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]',
           embedded
             ? ''
             : 'min-h-[calc(100vh-7rem)] lg:h-[calc(100vh-7rem)] lg:min-h-0'
