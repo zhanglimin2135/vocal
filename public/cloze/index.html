@@ -1074,8 +1074,11 @@ function requireAdmin(fn,force){
   ov.hidden=false;
   /* 通知 ClozePage 滚到让密码弹窗居中（pwOverlay flex center 到 iframe 视口中心） */
   try{ if(window.parent!==window){ setTimeout(function(){
-    var centerY=Math.floor(window.innerHeight/2);
-    window.parent.postMessage({type:'vocal-cloze-modal-open', iframeTop:centerY, modalH:200},location.origin);
+    var panel=ov.children[0];
+    if(panel){
+      var r=panel.getBoundingClientRect();
+      window.parent.postMessage({type:'vocal-cloze-modal-open', iframeTop:r.top, modalH:r.height},location.origin);
+    }
   },0); } }catch(e){}
   setTimeout(function(){var i=$('#pwInput');if(i){i.value='';$('#pwErr').textContent='';i.focus();}},40);
 }

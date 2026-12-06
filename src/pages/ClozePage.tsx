@@ -190,7 +190,7 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
             const modalDocY = iframeDocY + iframeTop;
             // 把浏览器视口中心对准 modal 中心
             const targetScroll = Math.max(0, modalDocY - window.innerHeight / 2 + modalH / 2);
-            window.scrollTo({ top: targetScroll, behavior: 'smooth' });
+            window.scrollTo({ top: targetScroll, behavior: 'auto' });
           } catch { /* 忽略 */ }
         };
         // 延迟让 modal DOM 稳定后再算位置
