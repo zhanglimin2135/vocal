@@ -129,6 +129,15 @@ export default function UploadPage() {
   const [bgPwValue, setBgPwValue] = useState('');
   const [bgPwErr, setBgPwErr] = useState('');
 
+  // 背景知识 - 添加文章表单（React 弹窗，层级最高）
+  const [bgAddOpen, setBgAddOpen] = useState(false);
+  const [bgAddCatSel, setBgAddCatSel] = useState<string>('0'); // __new__ 表示新学科
+  const [bgAddNewCatName, setBgAddNewCatName] = useState('');
+  const [bgAddNewCatEn, setBgAddNewCatEn] = useState('');
+  const [bgAddTitle, setBgAddTitle] = useState('');
+  const [bgAddTitleEn, setBgAddTitleEn] = useState('');
+  const [bgAddBody, setBgAddBody] = useState('');
+
   // 全局 message listener：高度 + 密码弹窗请求
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
@@ -137,6 +146,14 @@ export default function UploadPage() {
         setBgPwValue('');
         setBgPwErr('');
         setBgPwOpen(true);
+        return;
+      }
+      // 保存成功 → 关闭 React 上传弹窗
+      if (e.data?.type === 'vocal-bg-save-done') {
+        setBgAddOpen(false);
+        // 清空表单
+        setBgAddTitle(''); setBgAddTitleEn(''); setBgAddBody('');
+        setBgAddCatSel('0'); setBgAddNewCatName(''); setBgAddNewCatEn('');
         return;
       }
       if (e.data?.type !== 'vocal-bg-height' || typeof e.data.height !== 'number') return;
@@ -1068,43 +1085,14 @@ export default function UploadPage() {
       {bgPwOpen && (() => {
         const onOk = () => {
           if (bgPwValue !== BG_ADMIN_PASS) { setBgPwErr('密码错误'); return; }
-          // 密码对了：先关闭 React 密码弹窗，等 DOM 更新后再打开 iframe 里的上传弹窗
+          // 密码对了：关闭密码弹窗 → 直接打开 React 上传弹窗（绝对在最上层）
           setBgPwOpen(false);
           setBgPwValue('');
           setBgPwErr('');
-          // 等一个 tick 让 UploadPage 密码弹窗先从 DOM 移除，确保不会盖住 iframe 里的弹窗
-          setTimeout(() => {
-            const iframe = bgIframeRef.current;
-            if (!iframe || !iframe.contentWindow) return;
-            const iw = iframe.contentWindow as any;
-            // 方式 1：postMessage（标准路径）
-            iw.postMessage({ type: 'vocal-bg-pw-result', ok: true }, '*');
-            // 方式 2：直接操作 iframe DOM（双重保险，postMessage 链路可能不稳定）
-            try {
-              // 关闭 iframe 内部的 pwdMask（如果还在的话）
-              const pwdMask = iw.document.getElementById('pwdMask');
-              if (pwdMask) pwdMask.classList.remove('on');
-              // 优先调用 iframe 里的 openDlg 函数（如果存在）
-              if (typeof iw.openDlg === 'function') {
-                iw.openDlg();
-              } else {
-                // 兜底：直接手动打开 addMask
-                const addMask = iw.document.getElementById('addMask');
-                if (addMask) {
-                  addMask.classList.add('on');
-                  // 填充分类下拉
-                  const catSel = iw.document.getElementById('addCat');
-                  const groups = iw.GROUPS || [];
-                  if (catSel && groups.length) {
-                    catSel.innerHTML =
-                      groups.map((g: any, i: number) =>
-                        '<option value="' + i + '">' + (g.c || '') + '</option>'
-                      ).join('') + '<option value="__new__">＋ 添加为新学科</option>';
-                  }
-                }
-              }
-            } catch (e) { /* 跨域安全，忽略 */ }
-          }, 50);
+          // 通知 iframe 清理内部密码弹窗（它自己不会打开 addMask 了）
+          try { bgIframeRef.current?.contentWindow?.postMessage({ type: 'vocal-bg-pw-result', ok: true }, '*'); } catch {}
+          // 等密码弹窗 DOM 先消失，再显示上传弹窗
+          setTimeout(() => setBgAddOpen(true), 30);
         };
         const onClose = () => {
           setBgPwOpen(false);
@@ -1131,6 +1119,109 @@ export default function UploadPage() {
               <div className="mt-4 flex items-center justify-end gap-3">
                 <button onClick={onClose} className="border-none bg-transparent text-[#6B7B70] text-[13px] font-medium px-4 py-2 rounded-lg cursor-pointer hover:bg-[#F0EEE6]">取消</button>
                 <button onClick={onOk} className="border-none bg-[#234C3F] text-white text-[13px] font-semibold px-5 py-2 rounded-lg cursor-pointer inline-flex items-center gap-1.5 shadow-[0_1px_2px_rgba(35,76,63,.2)] hover:bg-[#1E3A30]">✓ 确定</button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* 背景知识 - 添加文章 React 弹窗（绝对在最上层，不依赖 iframe 内部弹窗） */}
+      {bgAddOpen && (() => {
+        const isNewCat = bgAddCatSel === '__new__';
+        const onSubmit = () => {
+          // 简单前端校验，完整校验在 iframe 的 saveArticleFromParent 里
+          if (!bgAddTitle.trim()) { alert('请填写标题'); return; }
+          if (!bgAddBody.trim()) { alert('请填写主要内容'); return; }
+          if (isNewCat && !bgAddNewCatName.trim()) { alert('请填写新学科名称'); return; }
+          try {
+            bgIframeRef.current?.contentWindow?.postMessage({
+              type: 'vocal-bg-save-article',
+              data: {
+                title: bgAddTitle,
+                titleEn: bgAddTitleEn,
+                body: bgAddBody,
+                catSel: bgAddCatSel,
+                newCatName: bgAddNewCatName,
+                newCatEn: bgAddNewCatEn,
+              },
+            }, '*');
+          } catch (e) { alert('保存失败，请重试'); }
+        };
+        const onClose = () => {
+          setBgAddOpen(false);
+          setBgAddTitle(''); setBgAddTitleEn(''); setBgAddBody('');
+          setBgAddCatSel('0'); setBgAddNewCatName(''); setBgAddNewCatEn('');
+        };
+        // 构建分类选项：从 bgCategories 取名字，value 用数字索引（匹配 iframe GROUPS）
+        const catOptions = bgCategories.map((cat, i) => ({ value: String(i), label: cat.name }));
+        return (
+          <div onClick={onClose} className="fixed inset-0 z-[9999] flex items-center justify-center bg-[rgba(23,31,54,.3)] backdrop-blur-[2px] p-4">
+            <div onClick={(e) => e.stopPropagation()} className="relative w-[min(560px,100%)] max-h-[90vh] overflow-y-auto rounded-2xl bg-white px-7 pb-6 pt-6 shadow-[0_24px_60px_-16px_rgba(30,40,60,.28)]">
+              <button onClick={onClose} className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full border-none bg-transparent text-[#B8C2BC] cursor-pointer text-[14px] hover:bg-[#F0EEE6] hover:text-[#234C3F]">✕</button>
+              <h3 className="m-0 text-[17px] font-semibold text-[#234C3F]">添加文章</h3>
+              <p className="mt-1 mb-0 text-[12.5px] leading-relaxed text-[#9AA59E]">正文中的「中文（English）」会自动转为核心词标注；手册里已有的学术术语也会自动标注。</p>
+
+              {/* 学科分类 */}
+              <div className="mt-4">
+                <label className="block mb-1 text-[13px] font-semibold text-[#3d4a63]">学科分类</label>
+                <select
+                  value={bgAddCatSel}
+                  onChange={(e) => setBgAddCatSel(e.target.value)}
+                  className="w-full rounded-xl border border-[#C7D5C0] bg-white px-3 py-2.5 text-[14px] text-[#234C3F] outline-none focus:border-[#234C3F] focus:shadow-[0_0_0_3px_rgba(199,213,192,.4)]"
+                >
+                  {catOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  <option value="__new__">＋ 添加为新学科</option>
+                </select>
+              </div>
+
+              {/* 新学科名称/英文名 */}
+              {isNewCat && (
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block mb-1 text-[13px] font-semibold text-[#3d4a63]">新学科名称</label>
+                    <input value={bgAddNewCatName} onChange={(e) => setBgAddNewCatName(e.target.value)}
+                      placeholder="如：艺术史"
+                      className="w-full rounded-xl border border-[#C7D5C0] bg-white px-3 py-2.5 text-[14px] text-[#234C3F] outline-none focus:border-[#234C3F] focus:shadow-[0_0_0_3px_rgba(199,213,192,.4)]" />
+                  </div>
+                  <div>
+                    <label className="block mb-1 text-[13px] font-semibold text-[#3d4a63]">英文名称（选填）</label>
+                    <input value={bgAddNewCatEn} onChange={(e) => setBgAddNewCatEn(e.target.value)}
+                      placeholder="Art History"
+                      className="w-full rounded-xl border border-[#C7D5C0] bg-white px-3 py-2.5 text-[14px] text-[#234C3F] outline-none focus:border-[#234C3F] focus:shadow-[0_0_0_3px_rgba(199,213,192,.4)]" />
+                  </div>
+                </div>
+              )}
+
+              {/* 标题 */}
+              <div className="mt-3">
+                <label className="block mb-1 text-[13px] font-semibold text-[#3d4a63]">标题</label>
+                <input autoFocus value={bgAddTitle} onChange={(e) => setBgAddTitle(e.target.value)}
+                  placeholder="中文标题"
+                  className="w-full rounded-xl border border-[#C7D5C0] bg-white px-3 py-2.5 text-[14px] text-[#234C3F] outline-none focus:border-[#234C3F] focus:shadow-[0_0_0_3px_rgba(199,213,192,.4)]" />
+              </div>
+
+              {/* 英文标题 */}
+              <div className="mt-3">
+                <label className="block mb-1 text-[13px] font-semibold text-[#3d4a63]">英文标题（选填）</label>
+                <input value={bgAddTitleEn} onChange={(e) => setBgAddTitleEn(e.target.value)}
+                  placeholder="English Title"
+                  className="w-full rounded-xl border border-[#C7D5C0] bg-white px-3 py-2.5 text-[14px] text-[#234C3F] outline-none focus:border-[#234C3F] focus:shadow-[0_0_0_3px_rgba(199,213,192,.4)]" />
+              </div>
+
+              {/* 主要内容 */}
+              <div className="mt-3">
+                <label className="block mb-1 text-[13px] font-semibold text-[#3d4a63]">主要内容</label>
+                <textarea value={bgAddBody} onChange={(e) => setBgAddBody(e.target.value)}
+                  placeholder="粘贴或输入文章正文，可用换行分段…"
+                  rows={8}
+                  className="w-full rounded-xl border border-[#C7D5C0] bg-white px-3 py-2.5 text-[14px] text-[#234C3F] outline-none focus:border-[#234C3F] focus:shadow-[0_0_0_3px_rgba(199,213,192,.4)] resize-y"
+                />
+              </div>
+
+              {/* 按钮 */}
+              <div className="mt-5 flex items-center justify-end gap-3 border-t border-[#E0E8DF] pt-4">
+                <button onClick={onClose} className="border-none bg-transparent text-[#6B7B70] text-[13px] font-medium px-4 py-2 rounded-lg cursor-pointer hover:bg-[#F0EEE6]">取消</button>
+                <button onClick={onSubmit} className="border-none bg-[#234C3F] text-white text-[13px] font-semibold px-5 py-2 rounded-lg cursor-pointer inline-flex items-center gap-1.5 shadow-[0_1px_2px_rgba(35,76,63,.2)] hover:bg-[#1E3A30]">添加</button>
               </div>
             </div>
           </div>

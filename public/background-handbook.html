@@ -335,33 +335,112 @@ footer{text-align:center;color:#a3abbc;font-size:12px;margin-top:34px;line-heigh
       // 接收父页面发来的密码校验结果
       window.addEventListener('message', function(ev){
         if (ev.data?.type === 'vocal-bg-pw-result') {
-          if (ev.data.ok) {
-            // 密码对了，执行 openDlg
-            if (typeof window.openDlg === 'function') {
-              window.openDlg();
-            } else {
-              // 兜底：手动打开 addMask（openDlg 还没被调用过，没挂 window）
-              var addMask = document.getElementById('addMask');
-              if (addMask) addMask.classList.add('on');
-              // 也把 openDlg 挂到 window 上（下次可用）
-              setTimeout(function(){
-                if (typeof window.openDlg !== 'function') {
-                  var catSel = document.getElementById('addCat');
-                  var g = window.__bgGroups__ || [];
-                  if (catSel && g.length) {
-                    catSel.innerHTML = g.map(function(x,i){
-                      return '<option value="'+i+'">'+x.c+'</option>';
-                    }).join('') + '<option value="__new__">＋ 添加为新学科</option>';
-                  }
-                }
-              }, 10);
-            }
-            // 关闭 iframe 内部可能存在的密码弹窗
-            const pwdMask = document.getElementById('pwdMask');
-            if (pwdMask) pwdMask.classList.remove('on');
-          }
+          // 密码通过后不再打开 iframe 内部弹窗 — UploadPage 会自己渲染
+          // 这里只做清理：关闭 iframe 内部可能遗留的密码弹窗
+          const pwdMask = document.getElementById('pwdMask');
+          if (pwdMask) pwdMask.classList.remove('on');
+          return;
+        }
+        // 接收父页面发来的文章保存请求（UploadPage React 弹窗提交）
+        if (ev.data?.type === 'vocal-bg-save-article') {
+          saveArticleFromParent(ev.data.data);
+          return;
         }
       });
+
+      // 从父页面接收表单数据，执行保存（复用 addSave 按钮的逻辑）
+      function saveArticleFromParent(d){
+        try {
+          const title = (d.title || '').trim();
+          const en = (d.titleEn || '').trim();
+          const body = (d.body || '').trim();
+          if(!title){ alert('请填写标题'); return; }
+          if(!body){ alert('请填写主要内容'); return; }
+
+          let catName = '', catEn = '', gi = -1;
+          if(d.catSel === '__new__'){
+            catName = (d.newCatName || '').trim();
+            catEn = (d.newCatEn || '').trim();
+            if(!catName){ alert('请填写新学科名称'); return; }
+            gi = (typeof GROUPS !== 'undefined' ? GROUPS : []).findIndex(function(g){ return g.c===catName; });
+          } else {
+            gi = Number(d.catSel);
+            catName = GROUPS[gi].c;
+            catEn = GROUPS[gi].e || '';
+          }
+
+          function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+          function buildGlossary(){
+            const map = {};
+            GROUPS.forEach(function(g){
+              (g.items||[]).forEach(function(it){
+                const txt = (it.p||[]).join(''); let m;
+                const r = /\[\[([^\]|]+)\|([^\]]+)\]\]/g;
+                while((m=r.exec(txt))!==null){ if(!map[m[2]]) map[m[2]] = m[1]; }
+              });
+            });
+            return map;
+          }
+          function annotate(text, glossary){
+            const keep = [];
+            let s = text.replace(/\[\[[^\]]+\]\]/g,function(m){
+              keep.push(m); return '\u0001'+(keep.length-1)+'\u0001';
+            });
+            s = s.replace(/([\u4e00-\u9fa5][\u4e00-\u9fa5—·\-]*)\s*[（(]\s*([A-Za-z][A-Za-z0-9\-'. ]*?)\s*[）)]/g,
+              function(m,cn,en){ return '[['+cn+'|'+en.trim()+']]'; });
+            s = s.replace(/[（(]\s*([\u4e00-\u9fa5][\u4e00-\u9fa5—·\-]*)\s*[）)]\s*([A-Za-z][A-Za-z0-9\-'.]*)/g,
+              function(m,cn,en){ return '[['+cn+'|'+en+']]'; });
+            const marked = {};
+            keep.forEach(function(m){
+              const mm = m.match(/\[\[[^\]|]+\|([^\]]+)\]\]/);
+              if(mm) marked[mm[1].toLowerCase()] = 1;
+            });
+            s.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g,function(m,cn,en){
+              marked[en.toLowerCase()] = 1; return m;
+            });
+            const terms = Object.keys(glossary).sort(function(a,b){ return b.length-a.length; });
+            const parts = s.split(/(\[\[[^\]]+\]\])/);
+            for(let i=0;i<parts.length;i++){
+              if(parts[i].indexOf('[[')===0) continue;
+              for(let k=0;k<terms.length;k++){
+                const en = terms[k];
+                if(en.length<3 || marked[en.toLowerCase()]) continue;
+                const safe = en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+                const re = new RegExp('(^|[^A-Za-z])('+safe+')(?![A-Za-z])','i');
+                if(re.test(parts[i])){
+                  parts[i] = parts[i].replace(re,function(m,pre){
+                    return pre+'[['+glossary[en]+'|'+en+']]';
+                  });
+                  marked[en.toLowerCase()] = 1;
+                }
+              }
+            }
+            return parts.join('').replace(/\u0001(\d+)\u0001/g,function(m,i){ return keep[Number(i)]; });
+          }
+
+          const glossary = buildGlossary();
+          const paras = body.split(/\n+/)
+            .map(function(p){ return p.trim(); })
+            .filter(Boolean)
+            .map(function(p){ return annotate(esc(p), glossary); });
+          const item = { t: esc(title), en: esc(en), tag: '新增文章', p: paras };
+
+          let CUSTOM = [];
+          try { CUSTOM = JSON.parse(localStorage.getItem('toefl_bg_custom_v1') || '[]'); } catch(e) { CUSTOM = []; }
+          let entry = null;
+          for(let i=0;i<CUSTOM.length;i++){ if(CUSTOM[i].c===catName){ entry = CUSTOM[i]; break; } }
+          if(!entry){ entry = { c: catName, e: catEn, items: [] }; CUSTOM.push(entry); }
+          entry.items.push(item);
+          try { localStorage.setItem('toefl_bg_custom_v1', JSON.stringify(CUSTOM)); } catch(err) {}
+
+          // 成功后通知父页面关闭弹窗
+          try { window.parent && window.parent.postMessage({ type: 'vocal-bg-save-done' }, '*'); } catch(e){}
+          // reload iframe 显示新内容
+          location.reload();
+        } catch(err) {
+          try { window.parent && window.parent.postMessage({ type: 'vocal-bg-save-error', msg: String(err) }, '*'); } catch(e){}
+        }
+      }
     }
   } catch(e){}
 })();
