@@ -52,18 +52,30 @@ function play(url: string) {
   a.play().catch(() => {});
 }
 
-export default function ClozePage({ embedded = false, invisible = false }: { embedded?: boolean; invisible?: boolean }) {
+export default function ClozePage({
+  embedded = false,
+  invisible = false,
+  /** embedded 模式下父组件直接传入当前视图（绕过 clozeApi 间接链路） */
+  embeddedView,
+}: {
+  embedded?: boolean;
+  invisible?: boolean;
+  embeddedView?: { type: string; catId?: string };
+}) {
   const navigate = useNavigate();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [searchParams] = useSearchParams();
-  /* clozeView：UploadPage 首页二级菜单选择的视图/分类（embedded 模式下会从 clozeApi 同步过来） */
-  const [clozeView, setClozeView] = useState<{ type: string; catId?: string }>(() => {
-    const v = searchParams.get('view');
-    const cid = searchParams.get('catId');
-    if (cid) return { type: 'cat', catId: cid };
-    if (['all', 'done', 'pending', 'star'].includes(v || '')) return { type: v! };
-    return { type: 'all' };
-  });
+
+  /* clozeView：embedded 模式完全由父组件 props 驱动；独立路由模式从 URL 读 */
+  const clozeView: { type: string; catId?: string } = embedded && embeddedView
+    ? embeddedView
+    : (() => {
+        const v = searchParams.get('view');
+        const cid = searchParams.get('catId');
+        if (cid) return { type: 'cat', catId: cid };
+        if (['all', 'done', 'pending', 'star'].includes(v || '')) return { type: v! };
+        return { type: 'all' };
+      })();
 
   /* iframe src：embedded 模式用 clozeView 拼参数；独立路由模式用 URL query */
   const iframeSrc = useMemo(() => {
@@ -74,33 +86,16 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
     return CLOZE_URL + (qs ? '?' + qs : '');
   }, [clozeView]);
 
-  /* 关键：embedded 模式下 clozeView 变化时，主动 postMessage 给 cloze.html iframe 切换视图，
-     而不是靠 iframe src 变化触发 reload（reload 有时序问题 + 体验差）。
-     cloze.html 已经监听 vocal-cloze-view-change 消息来切换 view。 */
-  useEffect(() => {
-    if (!embedded) return;
-    const iframe = iframeRef.current;
-    if (!iframe?.contentWindow) return;
-    try {
-      iframe.contentWindow.postMessage(
-        {
-          type: 'vocal-cloze-view-change',
-          view: clozeView.catId ? 'cat' : clozeView.type,
-          catId: clozeView.catId || '',
-        },
-        window.location.origin
-      );
-    } catch { /* cross-origin 忽略 */ }
-  }, [clozeView, embedded]);
-
   /* cloze.html 改分类后通知父页面；UploadPage 首页改 view/catId 后也需要同步到这里 */
   useEffect(() => {
     const handler = (ev: MessageEvent) => {
       if (ev.origin !== window.location.origin) return;
       const data = ev.data as { type?: string; view?: string; catId?: string } | undefined;
       if (!data) return;
-      if (data.type === 'vocal-cloze-view-change') {
-        setClozeView({
+      if (data.type === 'vocal-cloze-view-change' && !embedded) {
+        // embedded 模式下视图由 props 驱动，不再响应 postMessage
+        // （避免和父组件 prop 竞争导致闪烁/延迟）
+        setLocalClozeView({
           type: data.catId ? 'cat' : (data.view || 'all'),
           catId: data.catId,
         });
@@ -108,7 +103,31 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
     };
     window.addEventListener('message', handler);
     return () => window.removeEventListener('message', handler);
-  }, []);
+  }, [embedded]);
+
+  /* ---------- clozeView state（仅独立路由模式用；embedded 模式下完全由 props 驱动） ---------- */
+  const [localClozeView, setLocalClozeView] = useState<{ type: string; catId?: string }>(() => {
+    const v = searchParams.get('view');
+    const cid = searchParams.get('catId');
+    if (cid) return { type: 'cat', catId: cid };
+    if (['all', 'done', 'pending', 'star'].includes(v || '')) return { type: v! };
+    return { type: 'all' };
+  });
+
+  /* embedded 模式：clozeView（computed from props）变化时立即 postMessage 给 iframe 切换视图，
+     同时 iframe src 也会跟着变（作为 fallback，刷新页面时 URL 参数能记住状态）。
+     这样 cloze.html 收到消息 → renderDirectory 切分类，不用等 iframe reload。 */
+  useEffect(() => {
+    if (!embedded) return;
+    const iframe = iframeRef.current;
+    if (!iframe?.contentWindow) return;
+    try {
+      iframe.contentWindow.postMessage(
+        { type: 'vocal-cloze-view-change', view: clozeView.catId ? 'cat' : clozeView.type, catId: clozeView.catId || '' },
+        window.location.origin
+      );
+    } catch { /* 忽略 */ }
+  }, [embedded, clozeView.type, clozeView.catId]);
 
   /* ---------- 生词导入弹窗 ---------- */
   const [open, setOpen] = useState(false);

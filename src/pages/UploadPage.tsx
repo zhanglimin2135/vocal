@@ -982,7 +982,14 @@ export default function UploadPage() {
                 <span className="ml-3 text-sm text-[#5A6B60]">加载阅读填空…</span>
               </div>
             }>
-              <ClozePageEmbedded embedded />
+              <ClozePageEmbedded
+                embedded
+                embeddedView={
+                  clozeCurrentCatId
+                    ? { type: 'cat', catId: clozeCurrentCatId }
+                    : { type: clozeView }
+                }
+              />
             </Suspense>
           )}
 
