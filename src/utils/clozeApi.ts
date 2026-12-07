@@ -318,6 +318,8 @@ export function setClozeView(view: { type: string; catId?: string }): void {
       /* iframe 已销毁 */
     }
   });
-  // 也广播 window message（ClozePage 本身在当前 window，监听自己发的 message 也 OK）
-  // 这里不再 dispatchEvent，因为 ClozePage 通过 postMessage 监听来自己触发
+  // 关键：同时广播到当前 window，让 ClozePage（embedded 模式的宿主 React 组件）
+  // 自己的 window message handler 也能收到并重新拼 iframeSrc 刷新 iframe。
+  // 之前漏掉这行，导致第一次点分类时 iframe 还没注册进 _iframes → 消息丢失。
+  try { window.postMessage(msg, window.location.origin); } catch {}
 }
