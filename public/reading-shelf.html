@@ -690,10 +690,26 @@ body.embedded header.hero{padding:22px 28px 18px}
 body.embedded .hero h1{font-size:22px}
 body.embedded .hero .sub{font-size:13px}
 body.embedded > div:first-of-type{display:none!important} /* 隐藏 sticky 返回首页 bar */
-/* embedded 模式：列表页留合理宽度 + 阅读页完全打破 flex 高度约束 */
+/* embedded 模式：列表页留合理宽度 + 阅读页完全打破 fixed + flex 高度约束 */
 body.embedded .page{max-width:1200px!important;margin:0 auto;padding:20px 0 40px!important}
+/* 关键第 0 步：把 .reader 从 position:fixed; inset:0 打回正常文档流 */
+body.embedded .reader{
+  position:static!important;
+  inset:auto!important;
+  z-index:auto!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  display:block!important;
+  overflow:visible!important;
+}
 /* 关键：打破 reader 祖先链的 flex min-height:0 约束，让高度能撑开 */
-body.embedded .reader,
+body.embedded .reader-head{
+  position:static!important;
+  height:auto!important;
+  flex:none!important;
+  overflow:visible!important;
+}
 body.embedded .reader-book,
 body.embedded .reader-stage{
   display:block!important;
@@ -715,8 +731,11 @@ body.embedded .reader-paper{
   min-height:auto!important;
   box-shadow:0 3px 16px rgba(32,40,76,.08)!important;
 }
-/* embedded 下翻页导航按钮隐藏（没用了，整体滚动） */
+/* embedded 下翻页导航按钮、侧栏 Drawer 隐藏（整体滚动不需要） */
 body.embedded .page-nav{display:none!important}
+body.embedded .drawer{display:none!important}
+body.embedded .head-divider{display:none!important}
+body.embedded .reader-tools{display:none!important}
 /* embedded 下列表页的 book-card 宽度自适应，但两边有空间 */
 body.embedded .workspace{gap:18px!important}
 /* embedded 独立搜索条 */
