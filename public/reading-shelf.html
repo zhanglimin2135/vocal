@@ -2129,16 +2129,22 @@ body.embedded .es-hint.no-result{color:#8B3A2E}
         var first = document.querySelector("#readerStage mark.hit");
         if(first){ first.scrollIntoView({ block:"center" }); return; }
       }
-      paper.scrollTop = (paper.scrollHeight - paper.clientHeight) * (state.readingPct / 100);
+      // embedded 模式下 paper 不滚，不需要恢复 scrollTop
+      if (!document.body.classList.contains('embedded')) {
+        paper.scrollTop = (paper.scrollHeight - paper.clientHeight) * (state.readingPct / 100);
+      }
     });
-    paper.onscroll = function(){
-      var max = paper.scrollHeight - paper.clientHeight;
-      if(max <= 0) return;
-      state.readingPct = Math.round(paper.scrollTop / max * 100);
-      syncProgressUI(state.readingPct);
-      clearTimeout(state.progressTimer);
-      state.progressTimer = setTimeout(function(){ commitProgress(false); }, 450);
-    };
+    // embedded 模式下 paper 不滚，不需要监听 onscroll
+    if (!document.body.classList.contains('embedded')) {
+      paper.onscroll = function(){
+        var max = paper.scrollHeight - paper.clientHeight;
+        if(max <= 0) return;
+        state.readingPct = Math.round(paper.scrollTop / max * 100);
+        syncProgressUI(state.readingPct);
+        clearTimeout(state.progressTimer);
+        state.progressTimer = setTimeout(function(){ commitProgress(false); }, 450);
+      };
+    }
     refreshHits();
   }
 
@@ -2950,6 +2956,22 @@ body.embedded .es-hint.no-result{color:#8B3A2E}
     document.getElementById("readerSub").textContent = b.subtitle || (b.file ? b.file.ext + " 原书" : "示例正文");
     syncProgressUI(state.readingPct);
     document.getElementById("reader").classList.remove("hidden");
+    // embedded 模式：隐藏 workspace 和 hero，让 reader 作为唯一内容
+    if (document.body.classList.contains('embedded')) {
+      try {
+        var ws = document.querySelector(".workspace");
+        var hero = document.querySelector("header.hero");
+        var searchBar = document.getElementById("embeddedSearchBar");
+        if (ws) ws.style.display = "none";
+        if (hero) hero.style.display = "none";
+        if (searchBar) searchBar.style.display = "none";
+        // 强制 paper 不内部滚动
+        setTimeout(function(){
+          var p = document.getElementById("readerPaper");
+          if (p) { p.style.overflow = "visible"; p.style.height = "auto"; }
+        }, 80);
+      } catch(e) {}
+    }
     document.getElementById("searchBar").classList.add("hidden");
     syncPageNav();
     document.getElementById("selBar").classList.add("hidden");
@@ -2967,6 +2989,17 @@ body.embedded .es-hint.no-result{color:#8B3A2E}
     document.getElementById("notePop").classList.add("hidden");
     state.notePop = null;
     document.getElementById("reader").classList.add("hidden");
+    // embedded 模式：恢复 workspace/hero/searchBar 显示
+    if (document.body.classList.contains('embedded')) {
+      try {
+        var ws = document.querySelector(".workspace");
+        var hero = document.querySelector("header.hero");
+        var searchBar = document.getElementById("embeddedSearchBar");
+        if (ws) ws.style.display = "";
+        if (hero) hero.style.display = "";
+        if (searchBar) searchBar.style.display = "";
+      } catch(e) {}
+    }
     if(state.readerUrl){ URL.revokeObjectURL(state.readerUrl); state.readerUrl = null; }
     var paper = document.getElementById("readerPaper");
     if(paper) paper.onscroll = null;
