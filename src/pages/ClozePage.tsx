@@ -74,6 +74,25 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
     return CLOZE_URL + (qs ? '?' + qs : '');
   }, [clozeView]);
 
+  /* 关键：embedded 模式下 clozeView 变化时，主动 postMessage 给 cloze.html iframe 切换视图，
+     而不是靠 iframe src 变化触发 reload（reload 有时序问题 + 体验差）。
+     cloze.html 已经监听 vocal-cloze-view-change 消息来切换 view。 */
+  useEffect(() => {
+    if (!embedded) return;
+    const iframe = iframeRef.current;
+    if (!iframe?.contentWindow) return;
+    try {
+      iframe.contentWindow.postMessage(
+        {
+          type: 'vocal-cloze-view-change',
+          view: clozeView.catId ? 'cat' : clozeView.type,
+          catId: clozeView.catId || '',
+        },
+        window.location.origin
+      );
+    } catch { /* cross-origin 忽略 */ }
+  }, [clozeView, embedded]);
+
   /* cloze.html 改分类后通知父页面；UploadPage 首页改 view/catId 后也需要同步到这里 */
   useEffect(() => {
     const handler = (ev: MessageEvent) => {
@@ -114,17 +133,27 @@ export default function ClozePage({ embedded = false, invisible = false }: { emb
     };
   }, []);
 
-  /* iframe 就绪后向 clozeApi 注册，让 clozeApi 在首页改分类时能 postMessage 通知 iframe 刷新 */
+  /* iframe 就绪后向 clozeApi 注册，并立即同步当前 clozeView */
   useEffect(() => {
     const iframe = iframeRef.current;
     if (!iframe) return;
+    const syncView = () => {
+      // iframe load 完立即同步 clozeView（防止用户在 iframe load 期间就点了分类）
+      if (!embedded) return;
+      try {
+        iframe.contentWindow?.postMessage(
+          { type: 'vocal-cloze-view-change', view: clozeView.catId ? 'cat' : clozeView.type, catId: clozeView.catId || '' },
+          window.location.origin
+        );
+      } catch { /* 忽略 */ }
+    };
     const onLoad = () => {
       if (!iframe.contentWindow) return;
       const unsub = registerIframe(iframe.contentWindow);
       iframe.dataset._clozeUnsub = String(unsub);
+      syncView(); // ← iframe 注册后立即同步一次
     };
     if (iframe.contentWindow) {
-      // 已经加载过
       onLoad();
     } else {
       iframe.addEventListener('load', onLoad, { once: true });
