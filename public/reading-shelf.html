@@ -690,6 +690,17 @@ body.embedded header.hero{padding:22px 28px 18px}
 body.embedded .hero h1{font-size:22px}
 body.embedded .hero .sub{font-size:13px}
 body.embedded > div:first-of-type{display:none!important} /* 隐藏 sticky 返回首页 bar */
+/* embedded 模式放宽内容宽度 + 内部不滚动 */
+body.embedded .page{max-width:none!important;padding:0}
+body.embedded .reader-stage{padding:16px 24px!important;overflow:visible!important}
+body.embedded .reader-paper{
+  max-width:none!important;
+  width:100%!important;
+  padding:36px 52px 44px!important;
+  overflow:visible!important; /* 关键：去掉内部滚动 */
+  box-shadow:0 3px 16px rgba(32,40,76,.08)!important;
+}
+body.embedded .reader-stage{justify-content:stretch!important}
 /* embedded 独立搜索条 */
 body.embedded .embedded-only-search{
   display:block!important;
