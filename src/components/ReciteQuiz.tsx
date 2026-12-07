@@ -361,8 +361,9 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
 
           {/* 主体 */}
           <div className="px-6 py-7 sm:px-8 sm:py-8">
-            {/* 倒计时环 */}
+            {/* 倒计时环（无限制模式不渲染） */}
             <div className="mb-6 flex flex-col items-center">
+              {seconds > 0 && (
               <div className="relative h-20 w-20">
                 <svg className="h-20 w-20 -rotate-90" viewBox="0 0 36 36">
                   <path
@@ -391,6 +392,7 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
                   </span>
                 </div>
               </div>
+              )}
               {starred.has(index) && (
                 <div className="mt-2 flex items-center gap-1 text-xs font-medium text-amber-600">
                   <Star className="h-3 w-3 fill-current" />

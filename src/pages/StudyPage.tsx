@@ -2713,41 +2713,43 @@ export default function StudyPage() {
 
               {/* —— 单词展示区 —— 倒计时环居中置于顶部，内容根据模式展示 */}
               <div className="px-8 py-8">
-                {/* 顶部居中：圆形倒计时 + 标星状态 */}
+                {/* 顶部居中：圆形倒计时 + 标星状态（无限制模式不渲染圆环） */}
                 <div className="mb-6 flex flex-col items-center">
-                  <div className="relative h-20 w-20">
-                    <svg className="h-20 w-20 -rotate-90" viewBox="0 0 36 36">
-                      {/* 底色轨道 */}
-                      <path
-                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                        fill="none" stroke="#e2e8f0" strokeWidth="3" strokeLinecap="round"
-                      />
-                      {/* 进度弧：圆头 + CSS 动画线性递减并伴随颜色渐变（紫→橙→红） */}
-                      <path
-                        key={`${reciteIndex}-${reciteSeconds}`}
-                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                        fill="none"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        strokeDasharray="100"
-                        style={{
-                          animation: `recite-deplete ${reciteSeconds}s linear forwards, recite-color-fade ${reciteSeconds}s linear forwards`,
-                        }}
-                      />
-                    </svg>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      {/* 数字颜色与圆环同步：紫 → 橙 → 红，随时间平滑过渡 */}
-                      <span
-                        key={`num-${reciteIndex}-${reciteSeconds}`}
-                        className="font-mono text-2xl font-black tabular-nums"
-                        style={{
-                          animation: `recite-text-color-fade ${reciteSeconds}s linear forwards`,
-                        }}
-                      >
-                        {reciteRemaining}
-                      </span>
+                  {reciteSeconds > 0 && (
+                    <div className="relative h-20 w-20">
+                      <svg className="h-20 w-20 -rotate-90" viewBox="0 0 36 36">
+                        {/* 底色轨道 */}
+                        <path
+                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                          fill="none" stroke="#e2e8f0" strokeWidth="3" strokeLinecap="round"
+                        />
+                        {/* 进度弧：圆头 + CSS 动画线性递减并伴随颜色渐变（紫→橙→红） */}
+                        <path
+                          key={`${reciteIndex}-${reciteSeconds}`}
+                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                          fill="none"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                          strokeDasharray="100"
+                          style={{
+                            animation: `recite-deplete ${reciteSeconds}s linear forwards, recite-color-fade ${reciteSeconds}s linear forwards`,
+                          }}
+                        />
+                      </svg>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        {/* 数字颜色与圆环同步：紫 → 橙 → 红，随时间平滑过渡 */}
+                        <span
+                          key={`num-${reciteIndex}-${reciteSeconds}`}
+                          className="font-mono text-2xl font-black tabular-nums"
+                          style={{
+                            animation: `recite-text-color-fade ${reciteSeconds}s linear forwards`,
+                          }}
+                        >
+                          {reciteRemaining}
+                        </span>
+                      </div>
                     </div>
-                  </div>
+                  )}
                   {starred && (
                     <div className="mt-2 flex items-center gap-1 text-xs font-medium text-amber-600">
                       <Star className="h-3 w-3 fill-current" />
