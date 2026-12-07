@@ -139,6 +139,8 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
   // 每词倒计时
   useEffect(() => {
     if (finished || !cur) return;
+    // 无限制模式（seconds=0）不启动倒计时
+    if (seconds <= 0) return;
     const t = window.setInterval(() => {
       setRemaining((r) => {
         if (r <= 1) {

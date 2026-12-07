@@ -588,17 +588,22 @@ export default function CollectionPage() {
               </button>
             </div>
             <div className="grid grid-cols-2 gap-3 px-6 py-5">
-              {[5, 7, 10, 15].map((s) => (
+              {[
+                { sec: 0, label: '无限制', sub: '手动操作' },
+                { sec: 7, label: '7', sub: '秒 / 词' },
+                { sec: 10, label: '10', sub: '秒 / 词' },
+                { sec: 15, label: '15', sub: '秒 / 词' },
+              ].map((opt) => (
                 <button
-                  key={s}
+                  key={opt.sec}
                   onClick={() => {
-                    setQuiz({ unitId: quizPick.unitId, mode: quizPick.mode, seconds: s, title: quizPick.title });
+                    setQuiz({ unitId: quizPick.unitId, mode: quizPick.mode, seconds: opt.sec, title: quizPick.title });
                     setQuizPick(null);
                   }}
                   className="flex flex-col items-center gap-1 rounded-2xl border-2 border-[#C7D5C0] bg-white py-5 transition-all hover:border-[#234C3F] hover:bg-[#E8ECE3] active:translate-y-0.5"
                 >
-                  <span className="font-mono text-3xl font-semibold text-[#234C3F]">{s}</span>
-                  <span className="text-xs font-medium text-[#5A6B60]">秒 / 词</span>
+                  <span className="font-mono text-3xl font-semibold text-[#234C3F]">{opt.label}</span>
+                  <span className="text-xs font-medium text-[#5A6B60]">{opt.sub}</span>
                 </button>
               ))}
             </div>

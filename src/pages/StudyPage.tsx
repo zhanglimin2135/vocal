@@ -1414,6 +1414,8 @@ export default function StudyPage() {
       setReciteActive(false);
       return;
     }
+    // 无限制模式（reciteSeconds=0）不启动倒计时，手动操作为主
+    if (reciteSeconds <= 0) return;
 
     const timerId = window.setInterval(() => {
       setReciteRemaining((prev) => {
@@ -2602,16 +2604,21 @@ export default function StudyPage() {
                 </p>
               </div>
             </div>
-            {/* 4 个时间选项 */}
+            {/* 4 个时间选项（5 秒改为无限制） */}
             <div className="grid grid-cols-2 gap-3">
-              {[5, 7, 10, 15].map((sec) => (
+              {[
+                { sec: 0, label: '无限制', sub: '手动操作' },
+                { sec: 7, label: '7', sub: '秒 / 词' },
+                { sec: 10, label: '10', sub: '秒 / 词' },
+                { sec: 15, label: '15', sub: '秒 / 词' },
+              ].map((opt) => (
                 <button
-                  key={sec}
-                  onClick={() => startRecite(sec)}
+                  key={opt.sec}
+                  onClick={() => startRecite(opt.sec)}
                   className="flex flex-col items-center gap-1 rounded-2xl border-2 border-[#C7D5C0] bg-white py-5 transition-all hover:border-[#234C3F] hover:bg-[#E8ECE3] active:translate-y-0.5"
                 >
-                  <span className="font-mono text-3xl font-black text-[#234C3F]">{sec}</span>
-                  <span className="text-xs font-medium text-[#5A6B60]">秒 / 词</span>
+                  <span className="font-mono text-3xl font-black text-[#234C3F]">{opt.label}</span>
+                  <span className="text-xs font-medium text-[#5A6B60]">{opt.sub}</span>
                 </button>
               ))}
             </div>

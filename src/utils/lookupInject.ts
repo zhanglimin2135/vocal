@@ -812,14 +812,19 @@ const LOOKUP_SCRIPT = String.raw`
     pickCard.appendChild(top);
 
     var grid = el('div', 'pickGrid');
-    var secs = [5, 7, 10, 15];
+    var secs = [
+      { sec: 0, label: '无限制', sub: '手动操作' },
+      { sec: 7, label: '7', sub: '秒 / 词' },
+      { sec: 10, label: '10', sub: '秒 / 词' },
+      { sec: 15, label: '15', sub: '秒 / 词' },
+    ];
     for (var i = 0; i < secs.length; i++) {
-      (function (sec) {
+      (function (opt) {
         var b = el('button', 'pickBtn');
         b.type = 'button';
-        b.appendChild(el('b', null, String(sec)));
-        b.appendChild(el('span', null, '秒 / 词'));
-        b.onclick = function () { closePicker(); startQuiz(sec); };
+        b.appendChild(el('b', null, opt.label));
+        b.appendChild(el('span', null, opt.sub));
+        b.onclick = function () { closePicker(); startQuiz(opt.sec); };
         grid.appendChild(b);
       })(secs[i]);
     }
@@ -894,9 +899,11 @@ const LOOKUP_SCRIPT = String.raw`
     quizGo(game.index + 1);
   }
 
-  /** 每词独立倒计时：归零 = 自动标星并进入下一词 */
+  /** 每词独立倒计时：归零 = 自动标星并进入下一词。无限制模式（seconds=0）不启动 */
   function startTimer() {
     stopTimer();
+    var game = quizState;
+    if (!game || game.seconds <= 0) return;
     quizTimer = setInterval(function () {
       var game = quizState;
       if (!game) { stopTimer(); return; }
@@ -965,17 +972,19 @@ const LOOKUP_SCRIPT = String.raw`
 
     var body = el('div', 'rbody');
 
-    // 圆形倒计时（环随秒数递减并变色）
-    var ring = el('div', 'ring');
-    ring.innerHTML = '<svg viewBox="0 0 36 36">' +
-      '<circle cx="18" cy="18" r="15.9155" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"></circle>' +
-      '<circle cx="18" cy="18" r="15.9155" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="100" ' +
-      'style="animation:deplete ' + game.seconds + 's linear forwards,tone ' + game.seconds + 's linear forwards"></circle>' +
-      '</svg>';
-    var num = el('div', 'ringNum', String(game.remaining));
-    num.style.animation = 'toneText ' + game.seconds + 's linear forwards';
-    ring.appendChild(num);
-    body.appendChild(ring);
+    // 圆形倒计时（环随秒数递减并变色）——无限制模式不渲染
+    if (game.seconds > 0) {
+      var ring = el('div', 'ring');
+      ring.innerHTML = '<svg viewBox="0 0 36 36">' +
+        '<circle cx="18" cy="18" r="15.9155" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"></circle>' +
+        '<circle cx="18" cy="18" r="15.9155" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="100" ' +
+        'style="animation:deplete ' + game.seconds + 's linear forwards,tone ' + game.seconds + 's linear forwards"></circle>' +
+        '</svg>';
+      var num = el('div', 'ringNum', String(game.remaining));
+      num.style.animation = 'toneText ' + game.seconds + 's linear forwards';
+      ring.appendChild(num);
+      body.appendChild(ring);
+    }
 
     if (game.starred[cur.word]) {
       var tag = el('div', 'starTag');
