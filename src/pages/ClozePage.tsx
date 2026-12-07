@@ -77,14 +77,11 @@ export default function ClozePage({
         return { type: 'all' };
       })();
 
-  /* iframe src：embedded 模式用 clozeView 拼参数；独立路由模式用 URL query */
-  const iframeSrc = useMemo(() => {
-    const sp = new URLSearchParams();
-    if (clozeView.catId) sp.set('catId', clozeView.catId);
-    else sp.set('view', clozeView.type);
-    const qs = sp.toString();
-    return CLOZE_URL + (qs ? '?' + qs : '');
-  }, [clozeView]);
+  /* iframe src：固定 CLOZE_URL（不带参数），所有视图切换全靠 postMessage 驱动。
+     这样 iframe 永远不 reload → 没有初始化 race condition → 切换立即生效。
+     URL 参数解析（parseUrlView）只在 cloze.html 首次加载时跑一次，
+     之后 vocal-cloze-view-change postMessage 接管所有切换。 */
+  const iframeSrc = useMemo(() => CLOZE_URL, []);
 
   /* cloze.html 改分类后通知父页面；UploadPage 首页改 view/catId 后也需要同步到这里 */
   useEffect(() => {
