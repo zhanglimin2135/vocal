@@ -80,7 +80,23 @@ const LOOKUP_SCRIPT = String.raw`
 
     /* 取这一句的释义：先按常见类名找，找不到就把句子/时间以外的文字当释义 */
     function rowTranslation(row, sentEl) {
-      var sels = ['.zh', '.cn', '.tr', '.trans', '.translation', '.m1', '.m3', '.mean', '.def', '.cnText'];
+      /* 第一优先级：精准匹配纯译文容器，排除标签和来源 */
+      var tx = row.querySelector('.tx');
+      if (tx) {
+        var tt = String(tx.textContent || '').trim();
+        if (tt) return tt;
+      }
+      /* 第二优先级：匹配 .tr 容器但要排除里面的 .tag（释义）和 .src（有道翻译/Google翻译等来源标签） */
+      var tr = row.querySelector('.tr');
+      if (tr) {
+        var clone = tr.cloneNode(true);
+        var toRemove = clone.querySelectorAll('.src, .tag, .source, .from, .srcTag');
+        for (var k = 0; k < toRemove.length; k++) toRemove[k].remove();
+        var ct = String(clone.textContent || '').trim();
+        if (ct) return ct;
+      }
+      /* 第三优先级：其他常见译文选择器 */
+      var sels = ['.zh', '.cn', '.trans', '.translation', '.m1', '.m3', '.mean', '.def', '.cnText'];
       for (var i = 0; i < sels.length; i++) {
         var el = row.querySelector(sels[i]);
         if (el) {
@@ -88,12 +104,15 @@ const LOOKUP_SCRIPT = String.raw`
           if (t) return t;
         }
       }
+      /* 兜底：找 row 里除 m2/idx/src/tag/句子 之外最长的文本 */
       var cand = '';
       var nodes = row.querySelectorAll('div,span,p');
       for (var j = 0; j < nodes.length; j++) {
         var n = nodes[j];
         if (sentEl && (n === sentEl || n.contains(sentEl) || sentEl.contains(n))) continue;
-        if (n.classList && (n.classList.contains('m2') || n.classList.contains('idx'))) continue;
+        if (n.classList && (n.classList.contains('m2') || n.classList.contains('idx') ||
+            n.classList.contains('src') || n.classList.contains('tag') ||
+            n.classList.contains('source') || n.classList.contains('txt'))) continue;
         if (n.querySelector && n.querySelector('.txt')) continue;
         var t2 = String(n.textContent || '').trim();
         if (t2 && t2.length <= 400 && t2.length > cand.length) cand = t2;

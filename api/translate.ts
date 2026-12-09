@@ -3,10 +3,10 @@
  *
  * 译准率优先，按以下顺序挑选，前一个拿到可信结果就不再往下走：
  *   1. 有道词典「双语例句」里与原文完全一致的句子 → 专业人工译文，质量最高
- *   2. 有道词典「网络释义」里与原文一致的短语（≤ 4 个词）→ 人工约定俗成的译法
- *   3. Google 翻译（无需 key 的 web 通道）→ 通用机器翻译，语境把握较好
- *   4. MyMemory 兜底：只在启发式校验通过（原文功能词在译文中有对应）时采用其记忆库译文，
- *      否则用它的 MT 结果 —— 之前直接取第一条，导致 "Really?" 被译成 "发光?" 这类脏翻译。
+ *   2. 有道词典 dictapi 的整句翻译（web_trans / ec.word / blng_sents_part）→ 有道机器翻译，用户要优先
+ *   3. Bing 翻译（LLM，质量好）
+ *   4. Google 翻译（无需 key 的 web 通道）
+ *   5. MyMemory 兜底
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
 
@@ -107,7 +107,77 @@ async function youdaoTranslate(
   }
 }
 
-/* ============================ 3：Bing 翻译（LLM，质量最好） ============================ */
+/* ============================ 2：有道词典整句翻译 ============================ */
+/** dict.youdao.com/jsonapi：从 web_trans / ec.word / blng_sents_part 里取整句译文 */
+async function youdaoDictTranslate(
+  q: string,
+  toCN: boolean,
+): Promise<{ text: string; source: string } | null> {
+  const { signal, done } = withTimeout();
+  try {
+    const r = await fetch(
+      "https://dict.youdao.com/jsonapi?le=" + (toCN ? "en" : "zh-CHS") + "&t=1&q=" + encodeURIComponent(q),
+      { headers: { "User-Agent": UA, Referer: "https://dict.youdao.com/" }, signal },
+    );
+    if (!r.ok) return null;
+    const j = (await r.json()) as Record<string, any>;
+
+    /* a) web_trans：整句翻译（有道机器翻译） */
+    const wt = (j?.web_trans?.["web-translation"] || []) as Array<{
+      key?: string;
+      trans?: Array<{ value?: string }>;
+    }>;
+    if (wt.length) {
+      const vals = wt[0]?.trans || [];
+      for (const v of vals) {
+        const t = String(v.value || "").trim();
+        if (t && (toCN ? hasCN(t) : /[A-Za-z]/.test(t)) && t.length >= 1) {
+          return { text: t, source: "有道翻译" };
+        }
+      }
+    }
+
+    /* b) ec.word / simpleDict 下的 translations（整句人工译文） */
+    const transList = j?.simpleDict?.translations || j?.ec?.word?.translations;
+    if (Array.isArray(transList)) {
+      for (const t of transList) {
+        if (Array.isArray(t?.trs)) {
+          for (const tr of t.trs) {
+            const segments = Array.isArray(tr) ? tr : [tr];
+            for (const seg of segments) {
+              const text = String(seg?.l?.i || "").trim();
+              if (text && (toCN ? hasCN(text) : /[A-Za-z]/.test(text))) {
+                return { text, source: "有道翻译" };
+              }
+            }
+          }
+        }
+      }
+    }
+
+    /* c) blng_sents_part：双语例句里找第一句（整句翻译兜底，不取完全匹配的——已在 youdaoTranslate 里处理） */
+    const pairs = (j?.blng_sents_part?.["sentence-pair"] || []) as Array<{
+      sentence?: string;
+      "sentence-translation"?: string;
+    }>;
+    if (pairs.length) {
+      for (const p of pairs) {
+        const trans = String(p["sentence-translation"] || "").trim();
+        if (trans && (toCN ? hasCN(trans) : /[A-Za-z]/.test(trans)) && trans.length >= 1) {
+          return { text: trans, source: "有道翻译" };
+        }
+      }
+    }
+
+    return null;
+  } catch {
+    return null;
+  } finally {
+    done();
+  }
+}
+
+/* ============================ 3：Bing 翻译（LLM，质量好） ============================ */
 type BingToken = { host: string; ig: string; iid: string; token: string; key: number; exp: number };
 let bingCache: BingToken | null = null;
 
@@ -346,35 +416,38 @@ let googleDownUntil = 0;
 
 async function translateText(q: string) {
   const toCN = !hasCN(q);
-  const sentence = isSentence(q);
 
-  /* 1) 整句先看有道「双语例句」里有没有完全一致的人工译文 */
-  if (sentence) {
+  /* 1) 有道双语例句完全匹配（人工译文，质量最高） */
+  if (isSentence(q)) {
     const yd = await youdaoTranslate(q, false);
     if (yd && (toCN ? hasCN(yd.text) : /[A-Za-z]/.test(yd.text))) {
       return { ok: true, text: polish(q, yd.text), source: yd.source };
     }
   }
 
-  /* 2) Bing 翻译（LLM 引擎，语境与口语表达最自然） */
+  /* 2) 有道词典整句翻译（web_trans / ec.word / blng_sents_part）——用户要求优先于 Google */
+  const yd2 = await youdaoDictTranslate(q, toCN);
+  if (yd2) return { ok: true, text: polish(q, yd2.text), source: yd2.source };
+
+  /* 3) Bing 翻译（LLM 引擎） */
   if (Date.now() > bingDownUntil) {
     const b = await bingTranslate(q, toCN);
     if (b) return { ok: true, text: polish(q, b), source: "Bing 翻译" };
     bingDownUntil = Date.now() + 60 * 1000;
   }
 
-  /* 3) Google 机器翻译 */
+  /* 4) Google 机器翻译 */
   if (Date.now() > googleDownUntil) {
     const g = await googleTranslate(q, toCN);
     if (g) return { ok: true, text: polish(q, g), source: "Google 翻译" };
     googleDownUntil = Date.now() + 60 * 1000;
   }
 
-  /* 4) 有道网络释义（短语） */
-  const yd2 = await youdaoTranslate(q, true);
-  if (yd2) return { ok: true, text: polish(q, yd2.text), source: yd2.source };
+  /* 5) 有道网络释义（短语，兜底） */
+  const yd3 = await youdaoTranslate(q, true);
+  if (yd3) return { ok: true, text: polish(q, yd3.text), source: yd3.source };
 
-  /* 5) MyMemory 兜底 */
+  /* 6) MyMemory 兜底 */
   const mm = await myMemoryTranslate(q, toCN);
   if (mm) return { ok: true, text: polish(q, mm.text), source: mm.source };
 
