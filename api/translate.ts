@@ -107,37 +107,44 @@ async function youdaoTranslate(
   }
 }
 
-/* ============================ 2：有道词典整句翻译 ============================ */
-/** dict.youdao.com/jsonapi：从 web_trans / ec.word / blng_sents_part 里取整句译文 */
+/* ============================ 2：有道词典整句兜底 ============================ */
+/**
+ * dict.youdao.com/jsonapi 只对单词返回 web_trans，
+ * 对整句只会返回 blng_sents_part（双语例句里的人工译文）。
+ * 这里取第一条可用的双语例句译文——虽然不一定完全匹配，
+ * 但那是有道人工翻译的，质量远好于 Google 机器翻译。
+ *
+ * 注意：不能加 t=1 参数，加了会让 blng_sents_part 返回空！
+ */
 async function youdaoDictTranslate(
   q: string,
   toCN: boolean,
 ): Promise<{ text: string; source: string } | null> {
   const { signal, done } = withTimeout();
   try {
+    /* 只加 le 指定源语言方向，不要加 t=1 */
+    const le = toCN ? "en" : "zh-CHS";
     const r = await fetch(
-      "https://dict.youdao.com/jsonapi?le=" + (toCN ? "en" : "zh-CHS") + "&t=1&q=" + encodeURIComponent(q),
+      "https://dict.youdao.com/jsonapi?le=" + le + "&q=" + encodeURIComponent(q),
       { headers: { "User-Agent": UA, Referer: "https://dict.youdao.com/" }, signal },
     );
     if (!r.ok) return null;
     const j = (await r.json()) as Record<string, any>;
 
-    /* a) web_trans：整句翻译（有道机器翻译） */
+    /* a) web_trans：整句翻译（web_trans 对整句大多是空的，但单词短语会有） */
     const wt = (j?.web_trans?.["web-translation"] || []) as Array<{
-      key?: string;
       trans?: Array<{ value?: string }>;
     }>;
-    if (wt.length) {
-      const vals = wt[0]?.trans || [];
-      for (const v of vals) {
+    for (const entry of wt) {
+      for (const v of entry.trans || []) {
         const t = String(v.value || "").trim();
-        if (t && (toCN ? hasCN(t) : /[A-Za-z]/.test(t)) && t.length >= 1) {
+        if (t && (toCN ? hasCN(t) : /[A-Za-z]/.test(t))) {
           return { text: t, source: "有道翻译" };
         }
       }
     }
 
-    /* b) ec.word / simpleDict 下的 translations（整句人工译文） */
+    /* b) simpleDict / ec.word 的 translations */
     const transList = j?.simpleDict?.translations || j?.ec?.word?.translations;
     if (Array.isArray(transList)) {
       for (const t of transList) {
@@ -155,15 +162,16 @@ async function youdaoDictTranslate(
       }
     }
 
-    /* c) blng_sents_part：双语例句里找第一句（整句翻译兜底，不取完全匹配的——已在 youdaoTranslate 里处理） */
+    /* c) blng_sents_part 双语例句兜底（有道人工翻译）——取第一条可用译文 */
     const pairs = (j?.blng_sents_part?.["sentence-pair"] || []) as Array<{
       sentence?: string;
       "sentence-translation"?: string;
     }>;
     if (pairs.length) {
       for (const p of pairs) {
+        if (String(p.sentence || "").includes(":")) continue; /* 跳过 "Dean:" 前缀 */
         const trans = String(p["sentence-translation"] || "").trim();
-        if (trans && (toCN ? hasCN(trans) : /[A-Za-z]/.test(trans)) && trans.length >= 1) {
+        if (trans && (toCN ? hasCN(trans) : /[A-Za-z]/.test(trans)) && trans.length >= 2) {
           return { text: trans, source: "有道翻译" };
         }
       }
