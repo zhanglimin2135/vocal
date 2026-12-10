@@ -994,52 +994,66 @@ export default function UploadPage() {
           )}
 
           {/* ======== 背景知识（iframe 嵌入 TOEFL 学科背景手册，高度自适应内容） ======== */}
-          {activeSection === 'background' && (
-            <div className="w-full overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(91,91,214,.18)]">
-              <iframe
-                ref={bgIframeRef}
-                src="/background-handbook.html?embedded=1"
-                title="背景知识"
-                className="block w-full border-0"
-                style={{ height: bgIframeH }}
-                onLoad={() => {
-                  // iframe 加载完后：请求高度 + 读取学科分类数据（延迟等 IIFE 执行完）
-                  setTimeout(() => {
-                    try { bgIframeRef.current?.contentWindow?.postMessage({ type: 'vocal-bg-request-height' }, '*'); } catch {}
-                    try {
-                      const cats = bgIframeRef.current?.contentWindow && (bgIframeRef.current.contentWindow as any).BG_CATEGORIES;
-                      if (Array.isArray(cats) && cats.length > 0) setBgCategories(cats);
-                    } catch {}
-                  }, 100);
-                }}
-              />
-            </div>
-          )}
+          {/* 始终渲染 iframe（CSS 隐藏不展示），让分类数据在首次 mount 时就加载好 */}
+          <div className={'w-full overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(91,91,214,.18)] ' + (activeSection !== 'background' ? 'hidden' : '')}>
+            <iframe
+              ref={bgIframeRef}
+              src="/background-handbook.html?embedded=1"
+              title="背景知识"
+              className="block w-full border-0"
+              style={{ height: bgIframeH }}
+              onLoad={() => {
+                // iframe 加载完后：请求高度 + 读取学科分类数据
+                // 注意：IIFE 可能在 DOMContentLoaded 后才挂 BG_CATEGORIES，用重试兜底
+                let tries = 0;
+                const tryRead = () => {
+                  try {
+                    const cats = bgIframeRef.current?.contentWindow && (bgIframeRef.current.contentWindow as any).BG_CATEGORIES;
+                    if (Array.isArray(cats) && cats.length > 0) {
+                      setBgCategories(cats);
+                      return;
+                    }
+                  } catch {}
+                  tries++;
+                  if (tries < 15) setTimeout(tryRead, 100); // 最多重试 15 次 = 1.5s
+                };
+                setTimeout(tryRead, 100);
+                // 请求高度也一起发
+                try { bgIframeRef.current?.contentWindow?.postMessage({ type: 'vocal-bg-request-height' }, '*'); } catch {}
+              }}
+            />
+          </div>
 
           {/* ======== 阅读推荐（iframe 嵌入精读书架，高度自适应） ======== */}
-          {activeSection === 'reading' && (
-            <div className="w-full overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(91,91,214,.18)]">
-              <iframe
-                ref={readIframeRef}
-                src="/reading-shelf.html?embedded=1"
-                title="阅读推荐"
-                className="block w-full border-0"
-                style={{ height: readIframeH }}
-                onLoad={() => {
-                  setTimeout(() => {
-                    try { readIframeRef.current?.contentWindow?.postMessage({ type: 'vocal-bg-request-height' }, '*'); } catch {}
-                    try {
-                      const w = readIframeRef.current?.contentWindow as any;
-                      const fixed = w?.SHELF_FIXED;
-                      const groups = w?.SHELF_CATEGORIES;
-                      if (Array.isArray(fixed) && fixed.length > 0) setReadFixed(fixed);
-                      if (Array.isArray(groups) && groups.length > 0) setReadGroups(groups);
-                    } catch {}
-                  }, 100);
-                }}
-              />
-            </div>
-          )}
+          {/* 始终渲染 iframe（CSS 隐藏不展示），让分类数据在首次 mount 时就加载好 */}
+          <div className={'w-full overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(91,91,214,.18)] ' + (activeSection !== 'reading' ? 'hidden' : '')}>
+            <iframe
+              ref={readIframeRef}
+              src="/reading-shelf.html?embedded=1"
+              title="阅读推荐"
+              className="block w-full border-0"
+              style={{ height: readIframeH }}
+              onLoad={() => {
+                // 阅读推荐：固定视图项 + 分类分组（带重试兜底）
+                let tries = 0;
+                const tryRead = () => {
+                  try {
+                    const w = readIframeRef.current?.contentWindow as any;
+                    const fixed = w?.SHELF_FIXED;
+                    const groups = w?.SHELF_CATEGORIES;
+                    let got = false;
+                    if (Array.isArray(fixed) && fixed.length > 0) { setReadFixed(fixed); got = true; }
+                    if (Array.isArray(groups) && groups.length > 0) { setReadGroups(groups); got = true; }
+                    if (got) return; // 两个都拿到了就停
+                  } catch {}
+                  tries++;
+                  if (tries < 15) setTimeout(tryRead, 100);
+                };
+                setTimeout(tryRead, 100);
+                try { readIframeRef.current?.contentWindow?.postMessage({ type: 'vocal-bg-request-height' }, '*'); } catch {}
+              }}
+            />
+          </div>
         </main>
       </div>
 
