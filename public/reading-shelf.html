@@ -686,9 +686,7 @@ html:has(body.embedded), body.embedded, body.embedded .page, body.embedded .work
 }
 body.embedded .workspace{grid-template-columns:1fr!important}
 body.embedded .sidebar{display:none!important}
-body.embedded header.hero{padding:22px 28px 18px}
-body.embedded .hero h1{font-size:22px}
-body.embedded .hero .sub{font-size:13px}
+body.embedded header.hero{display:none!important} /* 隐藏 hero 大标题，和 cloze 一样直接开始内容 */
 body.embedded > div:first-of-type{display:none!important} /* 隐藏 sticky 返回首页 bar */
 /* embedded 模式：列表页留合理宽度 + 阅读页完全打破 fixed + flex 高度约束 */
 body.embedded .page{max-width:1200px!important;margin:0 auto;padding:28px 24px 60px!important}

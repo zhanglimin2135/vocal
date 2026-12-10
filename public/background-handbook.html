@@ -219,13 +219,11 @@ footer{text-align:center;color:#a3abbc;font-size:12px;margin-top:34px;line-heigh
 /* ========== 嵌入 UploadPage 时的样式调整 ========== */
 .embedded .sidebar{display:none!important}
 .embedded .layout{grid-template-columns:1fr!important}
-.embedded .hero{padding:22px 28px 18px;margin-bottom:12px}
-.embedded .hero h1{font-size:24px}
-.embedded .hero .sub{font-size:14px}
-.embedded .hero .howto{display:none!important}
+.embedded .hero{display:none!important} /* 隐藏 hero 大标题，和 cloze 一样从搜索条/分类卡片直接开始 */
 .embedded .stat-row{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 .embedded section.cat{margin-bottom:18px}
 .embedded footer{display:none}
+.embedded .embedded-only-search{margin-top:12px!important}
 
 /* embedded 模式下独立搜索条 — 有设计感的卡片式 */
 .embedded .embedded-only-search{
