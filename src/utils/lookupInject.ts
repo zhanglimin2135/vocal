@@ -21,6 +21,14 @@ const LOOKUP_SCRIPT = String.raw`
   if (window.__vocalLookupInstalled) return;
   window.__vocalLookupInstalled = true;
 
+  /* ===== 兜底：某些播放页导出工具漏定义的函数，空实现防报错 ===== */
+  try {
+    if (typeof window.focusRowIfPinned !== 'function') {
+      window.focusRowIfPinned = function () {};
+    }
+    /* 未来还可能有别的函数漏定义，都在这补空实现 */
+  } catch (e) { /* ignore */ }
+
   var host = document.createElement('div');
   host.id = '__vocal_lookup_root';
   host.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;z-index:2147483647;';
