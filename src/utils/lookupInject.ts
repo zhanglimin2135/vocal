@@ -224,19 +224,23 @@ const LOOKUP_SCRIPT = String.raw`
     }
 
     /**
-     * 修正播放页 row 点击行为 —— 直接调 audio.play()，绕过原始 toggle 逻辑。
+     * 修正播放页 row 点击行为 —— 放行原始 handler 但注入正确状态。
      *
-     * 为什么之前 playBtn.click() 不稳定：
-     *   .click() 是合成事件，Chrome autoplay 策略对合成事件的信任不稳定。
-     *   有的 playBtn handler 闭包里存了 toggle 状态（不是看 DOM class），
-     *   所以即使我们 resetPlayBtn 清了 class，闭包变量还记得"上次是播放"，
-     *   下一次 click 就走暂停分支 → 用户看到点一次是选择、第二次暂停、第三次才播。
+     * 问题：
+     *   原始 row handler 有 toggle 逻辑：第一次点 → 加 playing（只选中不播放）；
+     *   第二次点 → 触发 playBtn → 播放。同时原始 handler 里有驱动进度条的逻辑（setInterval
+     *   或 timeupdate 监听），如果我们 stopPropagation 把它干掉，进度条就不动了。
      *
-     * 现在的方案：
-     *   1. stopPropagation 阻止原始 row handler（toggle 逻辑）
-     *   2. 直接找到全局 <audio id="au">，设 currentTime 到本句开头
-     *   3. audio.play() —— 在用户原生 click handler 的同步栈里，100% 通过 autoplay 检查
-     *   4. 上一句立即恢复无色（清所有 row.playing，给当前 row 加）
+     * 解决方案：
+     *   捕获阶段先给 row 加 playing（让原始 handler 以为是"第二次点击"），
+     *   同时把 playBtn 的 playing/on/active class 清掉（让 playBtn handler 走"开始播放"分支）。
+     *   然后 **不 stopPropagation**，让原始 handler 完整冒泡：
+     *     - row handler 看到 playing 已存在 → 触发 playBtn
+     *     - playBtn 没 playing class → 走播放分支 → 调 audio.play()
+     *     - 原始 handler 的进度条驱动逻辑正常跑 → 进度条动起来 ✅
+     *
+     *   额外：我们自己加一个 audio timeupdate 监听来做"到句尾自动暂停"，
+     *   原始 handler 不知道句尾在哪，但我们有 parseRowTime()。
      */
     function parseRowTime(row) {
       var tmEl = row.querySelector('.m2 span');
@@ -245,6 +249,13 @@ const LOOKUP_SCRIPT = String.raw`
       if (!g) return null;
       return { s: Number(g[1]) * 60 + Number(g[2]), e: Number(g[3]) * 60 + Number(g[4]) };
     }
+    function findPlayBtn(row) {
+      var btns = row.querySelectorAll('button');
+      for (var i = 0; i < btns.length; i++) {
+        if (!btns[i].classList.contains('vocal-copy')) return btns[i];
+      }
+      return null;
+    }
     function fixRowPlayback() {
       var rows = document.querySelectorAll('#list .row');
       for (var i = 0; i < rows.length; i++) {
@@ -252,42 +263,49 @@ const LOOKUP_SCRIPT = String.raw`
         if (row.dataset.vocalFixed === '1') continue;
         row.dataset.vocalFixed = '1';
         row.addEventListener('click', function (e) {
-          // 用户直接点按钮（playBtn / vocal-copy）→ 不拦截，让按钮自己跑
+          // 用户直接点按钮（playBtn / vocal-copy）→ 不拦截
           if (e.target.closest('button')) return;
           var self = this;
-          // 阻止原始 row handler —— 它有 toggle 逻辑，第一次只选中不播放
-          e.stopPropagation();
-          e.preventDefault();
-          // 上一句立即恢复无色：清所有 row.playing
+          // 1) 上一句立即恢复无色
           document.querySelectorAll('#list .row.playing').forEach(function (r) {
-            r.classList.remove('playing');
+            if (r !== self) r.classList.remove('playing');
           });
-          // 给当前 row 加 playing
+          // 2) 给当前 row 加 playing —— 让原始 row handler 以为是"第二次点击"
           self.classList.add('playing');
-          // 直接操作全局 audio 元素，绕过原始 playBtn 的 toggle
-          var audioEl = document.getElementById('au');
+          // 3) 清 playBtn 的 playing/on/active class —— 让 playBtn handler 走"播放"分支
+          var playBtn = findPlayBtn(self);
+          if (playBtn) {
+            playBtn.classList.remove('playing', 'on', 'active', 'is-playing', 'current');
+          }
+          // 4) 不 stopPropagation！让原始 row handler 完整冒泡：
+          //    它看到 playing 已存在 → 调 playBtn → 走播放分支
+          //    它的进度条驱动逻辑也正常跑 ✅
+          //    风险：如果原始 handler 是 toggle 逻辑（有 playing 就 remove），
+          //    那它跑完后 playing 被清了。用 setTimeout 在原始 handler 执行栈之后补回 playing。
           var range = parseRowTime(self);
-          if (!audioEl) return;
-          try {
-            // 清掉之前的自动暂停定时器（如果有的话）
+          var audioEl = document.getElementById('au');
+          // 给原始 handler 一点时间跑（它可能需要先处理完事件栈），然后兜底：
+          setTimeout(function () {
+            self.classList.add('playing');
+            // 如果原始 handler 因为 toggle/闭包状态没触发播放，我们兜底播
+            if (audioEl && audioEl.paused && range) {
+              try {
+                audioEl.currentTime = Math.max(0, range.s);
+                audioEl.play().catch(function () { /* ignore */ });
+              } catch (err) { /* ignore */ }
+            }
+          }, 50);
+          // 5) 设置"到句尾自动暂停"——原始 handler 不知道句尾，但我们有时间戳
+          if (audioEl && range) {
             if (fixRowPlayback._autoPauseTimer) {
               clearTimeout(fixRowPlayback._autoPauseTimer);
               fixRowPlayback._autoPauseTimer = null;
             }
-            if (range) audioEl.currentTime = Math.max(0, range.s);
-            else audioEl.currentTime = 0;
-            var p = audioEl.play();
-            if (p && p.catch) p.catch(function () { /* ignore */ });
-            // 到句子结尾自动暂停（仅播放这一句）
-            if (range && range.e > range.s) {
-              var ms = Math.max(300, (range.e - range.s) * 1000);
-              fixRowPlayback._autoPauseTimer = setTimeout(function () {
-                try { audioEl.pause(); } catch (err) { /* ignore */ }
-                fixRowPlayback._autoPauseTimer = null;
-              }, ms);
-            }
-          } catch (err) {
-            /* ignore */
+            var ms = Math.max(300, (range.e - range.s) * 1000 + 150); // +150ms 缓冲
+            fixRowPlayback._autoPauseTimer = setTimeout(function () {
+              try { audioEl.pause(); } catch (err) { /* ignore */ }
+              fixRowPlayback._autoPauseTimer = null;
+            }, ms);
           }
         }, true);
       }
