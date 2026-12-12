@@ -1039,13 +1039,13 @@ export default function UploadPage() {
           {/* ======== 阅读推荐（iframe 嵌入精读书架，高度自适应） ======== */}
           {/* 始终渲染 iframe（CSS 隐藏不展示），让分类数据在首次 mount 时就加载好 */}
           <div className={'mx-auto flex w-full min-h-0 flex-col ' + (activeSection !== 'reading' ? 'hidden' : '')}>
-            <div className="flex w-full overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]">
+            <div className={`flex w-full overflow-hidden ${readerImmersive ? '' : 'rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_40px_-14px_rgba(79,70,229,.18)]'}`}>
               <iframe
                 ref={readIframeRef}
                 src="/reading-shelf.html?embedded=1"
                 title="阅读推荐"
                 className="block w-full shrink-0 border-0 bg-white"
-                style={{ height: readIframeH }}
+                style={{ height: readerImmersive ? '100vh' : readIframeH }}
                 onLoad={() => {
                   // 阅读推荐：固定视图项 + 分类分组（带重试兜底）
                   let tries = 0;

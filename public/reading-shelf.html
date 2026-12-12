@@ -2942,11 +2942,7 @@ body.embedded .es-hint.no-result{color:#8B3A2E}
         if (searchBar) searchBar.style.display = "none";
         // 通知父页面（UploadPage）隐藏侧边栏，让阅读完全沉浸式
         try { window.parent && window.parent !== window && window.parent.postMessage({ type: 'vocal-reader-open' }, '*'); } catch(e){}
-        // 强制 paper 不内部滚动
-        setTimeout(function(){
-          var p = document.getElementById("readerPaper");
-          if (p) { p.style.overflow = "visible"; p.style.height = "auto"; }
-        }, 80);
+        // reader 本身就是 position:fixed; inset:0，paper 内部滚动，完全原生行为
       } catch(e) {}
     }
     document.getElementById("searchBar").classList.add("hidden");
