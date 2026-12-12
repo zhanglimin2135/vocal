@@ -41,46 +41,19 @@ const LOOKUP_SCRIPT = String.raw`
       /* 句子之间拉开距离：每句一张卡片 */
       '#list .row{position:relative !important;background:#fff !important;border:1px solid #eef1f6 !important;',
       'border-radius:14px !important;box-shadow:0 2px 12px rgba(32,40,76,.05) !important;margin:0 0 12px !important;}',
-      /* 正在播放的那一句：明快的嫩绿高亮 */
-      '#list .row.playing{background:rgba(106,176,97,.25) !important;border-color:#5DAE55 !important;',
-      'box-shadow:0 0 0 2px rgba(106,176,97,.3),0 4px 14px rgba(35,76,63,.1) !important;}',
-      '#list .row.waiting{background:rgba(248,232,166,.55) !important;border-color:#cbb357 !important;}',
-      /* 我们自己的进度条（覆盖原始播放页进度条） */
-      '#list .row.vocal-progress{position:absolute;left:14px;right:14px;bottom:6px;height:3px;' +
-      'background:rgba(35,76,63,.1);border-radius:3px;overflow:hidden;pointer-events:none;z-index:3;}',
-      '#list .row.vocal-progress-fill{height:100%;background:#234C3F;border-radius:3px;' +
-      'width:0%;transition:width .08s linear;}',
-      /* 原始播放页的内部进度条 —— 全部隐藏，只留我们自己的 */
-      '#list .row [id*="prg"]:not(.vocal-progress),' +
-      '#list .row [class*="prg"]:not(.vocal-progress),' +
-      '#list .row .bar:not(.vocal-progress),' +
-      '#list .row .wave:not(.vocal-progress),' +
-      '#list .row [class*="seek"],' +
-      '#list .row [class*="slider"],' +
-      '#list .row [class*="progress"]:not(.vocal-progress){' +
-      'display:none !important;width:0 !important;height:0 !important;overflow:hidden !important;}',
-      /* 播放 / 复制按钮：圆角胶囊 + 墨绿色边框 + 墨绿色图标/文字 */
-      '#list .row button{border-radius:999px !important;' +
-      'border-color:#234C3F !important;color:#234C3F !important;' +
-      'box-shadow:none !important;outline:none !important;}',
-      '#list .row button:hover{background:rgba(35,76,63,.08) !important;}',
-      '#list .row button svg *{stroke:#234C3F !important;fill:#234C3F !important;}',
-      /* 序号、时间戳等小字 → 墨绿色 */
-      '#list .row .m1,#list .row .m3,#list .row .num,#list .row .idx,' +
-      '#list .row .m1 *,#list .row .m3 *,#list .row .num *,#list .row .idx *{' +
-      'color:#234C3F !important;}',
-      /* 原始播放页的内部进度条（如果有的话）也染成墨绿 */
-      '#list .row [id*="prg"]:not(.vocal-progress),#list .row [class*="prg"]:not(.vocal-progress),' +
-      '#list .row .bar,#list .row .wave,#list .row [class*="seek"],#list .row [class*="slider"]{' +
-      'color:#234C3F !important;background:#234C3F !important;}',
-      /* 右下角有「有道翻译」来源标签时，进度条右侧留出位置 */
+      /* 正在播放的那一句：明显高亮 */
+      '#list .row.playing{background:#fff6f7 !important;border-color:#f9a8b8 !important;',
+      'box-shadow:0 0 0 3px rgba(244,63,94,.12),0 4px 16px rgba(244,63,94,.10) !important;}',
+      '#list .row.waiting{background:#fffdf3 !important;border-color:#fbd88a !important;}',
+      /* 右下角有「有道翻译」来源标签时，进度条右侧留出位置，避免压住标签 */
       '#list .row.vocal-has-src .m2{padding-right:92px !important;}',
       /* 句子字号略增 */
       '#list .txt{font-size:17px !important;line-height:1.7 !important;color:#252b3d !important;}',
-      '.vocal-copy{cursor:pointer;border-color:#234C3F !important;color:#234C3F !important;' +
-      'transition:color .15s,border-color .15s,background .15s;}',
-      '.vocal-copy:hover{background:rgba(35,76,63,.08) !important;}',
-      '.vocal-copy.done{background:rgba(35,76,63,.1) !important;border-color:#234C3F !important;color:#234C3F !important;}',
+      /* 播放 / 复制按钮：圆角胶囊 */
+      '#list .row button{border-radius:999px !important;}',
+      '.vocal-copy{cursor:pointer;transition:color .15s,border-color .15s,background .15s;}',
+      '.vocal-copy:hover{border-color:#c7bdf7 !important;color:#6556d9 !important;}',
+      '.vocal-copy.done{background:#ecfdf5 !important;border-color:#a7f3d0 !important;color:#047857 !important;}',
       '.vocal-copy svg{width:13px;height:13px;display:block;}'
     ].join('');
     (document.head || document.documentElement).appendChild(pageCss);
@@ -250,215 +223,17 @@ const LOOKUP_SCRIPT = String.raw`
       }
     }
 
-    /**
-     * 修正播放页 row 点击行为 —— 放行原始 handler 但注入正确状态。
-     *
-     * 问题：
-     *   原始 row handler 有 toggle 逻辑：第一次点 → 加 playing（只选中不播放）；
-     *   第二次点 → 触发 playBtn → 播放。同时原始 handler 里有驱动进度条的逻辑（setInterval
-     *   或 timeupdate 监听），如果我们 stopPropagation 把它干掉，进度条就不动了。
-     *
-     * 解决方案：
-     *   捕获阶段先给 row 加 playing（让原始 handler 以为是"第二次点击"），
-     *   同时把 playBtn 的 playing/on/active class 清掉（让 playBtn handler 走"开始播放"分支）。
-     *   然后 **不 stopPropagation**，让原始 handler 完整冒泡：
-     *     - row handler 看到 playing 已存在 → 触发 playBtn
-     *     - playBtn 没 playing class → 走播放分支 → 调 audio.play()
-     *     - 原始 handler 的进度条驱动逻辑正常跑 → 进度条动起来 ✅
-     *
-     *   额外：我们自己加一个 audio timeupdate 监听来做"到句尾自动暂停"，
-     *   原始 handler 不知道句尾在哪，但我们有 parseRowTime()。
-     */
-    /**
-     * 解析 row 里的时间戳。支持多种格式和多种位置：
-     *   分隔符：→ / / ~ / – / - / 空格 都支持
-     *   位置：.m2 span / .m2 / .time / [class*="time"] / [class*="ts"] / row 本身文本内容
-     */
-    function parseRowTime(row) {
-      // 候选选择器：时间戳可能在这些元素里
-      var tmSelectors = ['.m2 span', '.m2', '.time span', '.time', '.ts', '.timestamp', '[class*="time"]', '[class*="ts"]'];
-      var text = '';
-      for (var i = 0; i < tmSelectors.length; i++) {
-        var el = row.querySelector(tmSelectors[i]);
-        if (el && el.textContent && /\d+[:\.]/.test(el.textContent)) {
-          text = String(el.textContent);
-          break;
-        }
-      }
-      if (!text) return null;
-      // 格式1: mm:ss → mm:ss（秒可以有小数）
-      //   分隔符统一匹配 → / ~ / – / - / 空格
-      var sep = '\\s*[→\\-~–—]\\s*';
-      var g = text.match(new RegExp('(\\d+):(\\d+(?:\\.\\d+)?)' + sep + '(\\d+):(\\d+(?:\\.\\d+)?)'));
-      if (g) return { s: Number(g[1]) * 60 + Number(g[2]), e: Number(g[3]) * 60 + Number(g[4]) };
-      // 格式2: mm:ss.xxx → mm:ss.xxx（毫秒用点分隔）
-      g = text.match(new RegExp('(\\d+):(\\d+)\\.(\\d+)' + sep + '(\\d+):(\\d+)\\.(\\d+)'));
-      if (g) return { s: Number(g[1]) * 60 + Number(g[2]) + Number('0.' + g[3]), e: Number(g[4]) * 60 + Number(g[5]) + Number('0.' + g[6]) };
-      // 格式3: 只有起点 mm:ss（没有终点）—— 无法算范围，返回 null
-      // 放弃，让兜底逻辑处理
-      return null;
-    }
-    function findPlayBtn(row) {
-      var btns = row.querySelectorAll('button');
-      for (var i = 0; i < btns.length; i++) {
-        if (!btns[i].classList.contains('vocal-copy')) return btns[i];
-      }
-      return null;
-    }
-    /**
-     * 自己驱动进度条 —— 不管原始 handler 有没有处理。
-     *
-     * 架构：
-     *   - row click: 捕获阶段加 playing、清 playBtn playing class、放行原始 handler、兜底播
-     *   - audio timeupdate 监听（全局只建一个）:
-     *       * 找到 playing row，按 .m2 span 时间戳算进度，更新 vocal-progress-fill 宽度
-     *   - playBtn 图标切换：完全交给原始 handler —— 不同播放页生成器的 playBtn 内容/尺寸/图标系统都不一样，
-     *     我们不替换 innerHTML，保持原样，原始 handler 自己管 playing/paused 状态的 class 切换。
-     */
-
-    /** 给 row 插入我们自己的进度条 DOM（一次性） */
-    function ensureProgressBar(row) {
-      if (row.querySelector('.vocal-progress')) return;
-      var bar = document.createElement('div');
-      bar.className = 'vocal-progress';
-      bar.innerHTML = '<div class="vocal-progress-fill"></div>';
-      row.appendChild(bar);
-    }
-
-    /** 全局 audio 监听：timeupdate —— 只驱动进度条，图标交给原始 handler 自己管 */
-    function hookAudioGlobal() {
-      if (hookAudioGlobal._done) return;
-      hookAudioGlobal._done = true;
-      var audioEl = document.getElementById('au');
-      if (!audioEl) {
-        setTimeout(hookAudioGlobal, 400);
-        return;
-      }
-      function syncProgress() {
-        var playingRow = document.querySelector('#list .row.playing');
-        if (!playingRow) return;
-        ensureProgressBar(playingRow);
-        var range = parseRowTime(playingRow);
-        var barFill = playingRow.querySelector('.vocal-progress-fill');
-        if (barFill) {
-          if (range && range.e > range.s) {
-            var pct = Math.max(0, Math.min(100, (audioEl.currentTime - range.s) / (range.e - range.s) * 100));
-            barFill.style.width = pct.toFixed(1) + '%';
-          } else if (audioEl.duration && audioEl.duration > 0) {
-            // parseRowTime 失败时，兜底用 audio 总时长算（虽然不准，但至少能动）
-            barFill.style.width = Math.min(100, audioEl.currentTime / audioEl.duration * 100).toFixed(1) + '%';
-          } else {
-            barFill.style.width = '0%';
-          }
-        }
-      }
-      audioEl.addEventListener('timeupdate', syncProgress, false);
-      audioEl.addEventListener('play', syncProgress, false);
-      // 句尾自动暂停（来自 setTimeout）或原始 handler 暂停 → 清 playing
-      audioEl.addEventListener('pause', function () {
-        var playingRow = document.querySelector('#list .row.playing');
-        if (!playingRow) return;
-        var range = parseRowTime(playingRow);
-        var shouldClear = false;
-        if (range && range.e > range.s) {
-          var pct = (audioEl.currentTime - range.s) / (range.e - range.s);
-          if (pct >= 0.9) shouldClear = true; // 接近句尾，判定为自动暂停
-        } else if (fixRowPlayback._autoPauseTimer) {
-          // parseRowTime 失败 + 有我们的自动暂停定时器 → 大概率是 30 秒兜底暂停
-          shouldClear = true;
-        }
-        if (shouldClear) {
-          playingRow.classList.remove('playing');
-          var bar = playingRow.querySelector('.vocal-progress-fill');
-          if (bar) bar.style.width = '0%';
-          fixRowPlayback._currentRow = null;
-        }
-      }, false);
-      audioEl.addEventListener('ended', function () {
-        // 播放完整个音频 → 清除所有 playing + 重置进度条
-        document.querySelectorAll('#list .row.playing').forEach(function (r) {
-          r.classList.remove('playing');
-          var bar = r.querySelector('.vocal-progress-fill');
-          if (bar) bar.style.width = '0%';
-        });
-      }, false);
-    }
-
-    function fixRowPlayback() {
-      hookAudioGlobal();
-      var rows = document.querySelectorAll('#list .row');
-      for (var i = 0; i < rows.length; i++) {
-        var row = rows[i];
-        if (row.dataset.vocalFixed === '1') continue;
-        row.dataset.vocalFixed = '1';
-        ensureProgressBar(row);
-        row.addEventListener('click', function (e) {
-          // 用户直接点按钮（playBtn / vocal-copy）→ 不拦截
-          if (e.target.closest('button')) return;
-          var self = this;
-          // 1) 上一句立即恢复无色
-          document.querySelectorAll('#list .row.playing').forEach(function (r) {
-            if (r !== self) r.classList.remove('playing');
-          });
-          // 2) 清 playBtn 的 playing/on/active class —— 让 playBtn handler 走"播放"分支
-          var playBtn = findPlayBtn(self);
-          if (playBtn) {
-            playBtn.classList.remove('playing', 'on', 'active', 'is-playing', 'current');
-          }
-          // 3) 给当前 row 加 playing —— 让原始 row handler 以为是"第二次点击"
-          self.classList.add('playing');
-          // 4) 不 stopPropagation！让原始 row handler 完整冒泡
-          var range = parseRowTime(self);
-          var audioEl = document.getElementById('au');
-          // 5) 兜底：50ms 后如果 audio 还是 paused，我们自己播（确保进度条能动）
-          setTimeout(function () {
-            self.classList.add('playing');
-            if (audioEl && audioEl.paused && range) {
-              try {
-                audioEl.currentTime = Math.max(0, range.s);
-                var p = audioEl.play();
-                if (p && p.catch) p.catch(function () { /* ignore */ });
-              } catch (err) { /* ignore */ }
-            }
-          }, 50);
-          // 6) 到句尾自动暂停（原始 handler 不知道句尾）
-          if (fixRowPlayback._autoPauseTimer) {
-            clearTimeout(fixRowPlayback._autoPauseTimer);
-            fixRowPlayback._autoPauseTimer = null;
-          }
-          if (audioEl) {
-            fixRowPlayback._currentRow = self; // 记录当前 row，pause 事件兜底用
-            if (range && range.e > range.s) {
-              var ms = Math.max(300, (range.e - range.s) * 1000 + 150);
-              fixRowPlayback._autoPauseTimer = setTimeout(function () {
-                try { audioEl.pause(); } catch (err) { /* ignore */ }
-                fixRowPlayback._autoPauseTimer = null;
-              }, ms);
-            } else {
-              // parseRowTime 失败：保守 30 秒后自动暂停（防止无限播放）
-              fixRowPlayback._autoPauseTimer = setTimeout(function () {
-                try { audioEl.pause(); } catch (err) { /* ignore */ }
-                fixRowPlayback._autoPauseTimer = null;
-              }, 30000);
-            }
-          }
-        }, true);
-      }
-    }
-
     addCopyButtons();
-    fixRowPlayback();
     var timer = null;
     var mo = new MutationObserver(function () {
       if (timer) clearTimeout(timer);
-      timer = setTimeout(function () { addCopyButtons(); fixRowPlayback(); }, 120);
+      timer = setTimeout(addCopyButtons, 120);
     });
     (function observe() {
       var list = document.getElementById('list');
       if (list) {
         mo.observe(list, { childList: true, subtree: true });
         addCopyButtons();
-        fixRowPlayback();
       } else {
         setTimeout(observe, 400);
       }
