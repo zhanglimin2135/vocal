@@ -122,21 +122,24 @@ const LOOKUP_SCRIPT = String.raw`
 
     /* 「有道翻译」这类来源标签：固定到卡片右下角，正好在复制按钮下面靠右 */
     function placeSource(row) {
+      if (row.dataset.vocalSrcPlaced === '1') return; // guard: 不重复处理
       var el = row.querySelector('.src, .from, .source, .srcTag');
       if (!el) {
         var cands = row.querySelectorAll('span,small,em,i');
         for (var i = 0; i < cands.length; i++) {
           var t = String(cands[i].textContent || '').trim();
-          if (t && t.length <= 8 && /(有道|百度|谷歌|腾讯|机器)翻译$/.test(t)) { el = cands[i]; break; }
+          // 更严格：不仅要匹配，还要排除可能是句子文本/注释的长 span
+          if (t && t.length <= 10 && t.length >= 3 && /(有道|百度|谷歌|腾讯|机器|DeepL).{0,2}翻译|网易|讯飞/.test(t)) { el = cands[i]; break; }
         }
       }
-      if (!el) return;
+      if (!el) { row.dataset.vocalSrcPlaced = '1'; return; }
       row.classList.add('vocal-has-src');
       el.style.position = 'absolute';
       el.style.right = '16px';
       el.style.bottom = '12px';
       el.style.float = 'none';
       el.style.margin = '0';
+      row.dataset.vocalSrcPlaced = '1';
     }
 
     function addCopyButtons() {
@@ -224,31 +227,34 @@ const LOOKUP_SCRIPT = String.raw`
     }
 
     addCopyButtons();
-    /* === 诊断开关：在播放页控制台跑 localStorage.setItem('vocal-dbg','1') 再刷新 === */
+    /* === 诊断开关：localStorage.setItem('vocal-dbg','1') 后刷新播放页 === */
     (function () {
-      try { if (localStorage.getItem('vocal-dbg') !== '1') return; } catch (e) { return; }
-      setTimeout(function () {
-        var rows = document.querySelectorAll('#list .row');
-        var info = [];
-        for (var i = 0; i < rows.length; i++) {
-          var r = rows[i];
-          var btns = r.querySelectorAll('button').length;
-          var m2 = r.querySelector('.m2');
-          var txt = r.querySelector('.txt');
-          var copy = r.querySelector('.vocal-copy');
-          var srcTag = r.querySelector('.src,.from,.source,.srcTag');
-          var text = (txt ? txt.textContent : (r.textContent || '').substring(0, 40)).trim();
-          var tm = m2 ? m2.textContent : 'NO-m2';
-          info.push({ idx: i + 1, btns: btns, copyBtn: !!copy, hasSrcTag: !!srcTag, m2: tm, text: text.substring(0, 35) });
-        }
-        console.log('%c[vocal-dbg] total rows: ' + rows.length, 'background:#234C3F;color:#fff;padding:2px 6px;border-radius:4px;');
-        console.log('%c--- rows 1-84 ---', 'color:#234C3F;font-weight:bold;');
-        console.table(info.slice(0, 84));
-        if (info.length > 84) {
-          console.log('%c--- rows 85+ ---', 'color:#c0392b;font-weight:bold;');
-          console.table(info.slice(84));
-        }
-      }, 800);
+      try {
+        if (typeof localStorage === 'undefined' || localStorage.getItem('vocal-dbg') !== '1') return;
+        setTimeout(function () {
+          try {
+            var rows = document.querySelectorAll('#list .row');
+            var info = [];
+            for (var i = 0; i < rows.length; i++) {
+              var r = rows[i];
+              var btns = r.querySelectorAll('button').length;
+              var m2 = r.querySelector('.m2');
+              var txt = r.querySelector('.txt');
+              var copy = r.querySelector('.vocal-copy');
+              var srcTag = r.querySelector('.src,.from,.source,.srcTag');
+              var text = (txt ? txt.textContent : (r.textContent || '')).trim();
+              var tm = m2 ? (m2.textContent || '').trim() : 'NO-m2';
+              info.push((i+1) + '|btns=' + btns + '|copy=' + (copy?'Y':'N') + '|srcTag=' + (srcTag?'Y':'N') + '|m2=' + tm + '|text=' + text.substring(0,40));
+            }
+            console.log('=== vocal-dbg total=' + rows.length + ' ===');
+            for (var j = 0; j < info.length; j++) console.log(info[j]);
+          } catch (inner) {
+            console.log('vocal-dbg inner error:', inner && inner.message);
+          }
+        }, 1000);
+      } catch (outer) {
+        /* 诊断代码报错不应影响主流程 */
+      }
     })();
     var timer = null;
     var mo = new MutationObserver(function () {
