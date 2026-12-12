@@ -41,30 +41,19 @@ const LOOKUP_SCRIPT = String.raw`
       /* 句子之间拉开距离：每句一张卡片 */
       '#list .row{position:relative !important;background:#fff !important;border:1px solid #eef1f6 !important;',
       'border-radius:14px !important;box-shadow:0 2px 12px rgba(32,40,76,.05) !important;margin:0 0 12px !important;}',
-      /* 正在播放的那一句：绿色高亮（与项目墨绿主题统一） */
-      '#list .row.playing{background:rgba(106,176,97,.18) !important;border-color:#5DAE55 !important;',
-      'box-shadow:0 0 0 2px rgba(106,176,97,.25),0 4px 14px rgba(35,76,63,.08) !important;}',
-      '#list .row.waiting{background:rgba(248,232,166,.55) !important;border-color:#cbb357 !important;}',
-      /* 表头文字（序号/时间等 row 顶部小字）→ 墨绿色 */
-      '#list .m1,#list .m3,#list .num,#list .idx,#list .m1 *,#list .m3 *,#list .num *,#list .idx *{' +
-      'color:#234C3F !important;}',
-      /* 所有按钮：墨绿色边框 + 墨绿色图标/文字 */
-      '#list .row button{border-radius:999px !important;' +
-      'border-color:#234C3F !important;color:#234C3F !important;box-shadow:none !important;outline:none !important;}',
-      '#list .row button:hover{background:rgba(35,76,63,.06) !important;}',
-      '#list .row button svg *{stroke:#234C3F !important;fill:#234C3F !important;}',
-      /* 原始播放页进度条（如果有红色）→ 强制墨绿 */
-      '#list .row [id*="prg"],#list .row [class*="prg"],#list .row .bar,#list .row .wave,' +
-      '#list .row [class*="seek"],#list .row [class*="slider"],#list .row [class*="progress"]{' +
-      'background:#234C3F !important;color:#234C3F !important;}',
+      /* 正在播放的那一句：明显高亮 */
+      '#list .row.playing{background:#fff6f7 !important;border-color:#f9a8b8 !important;',
+      'box-shadow:0 0 0 3px rgba(244,63,94,.12),0 4px 16px rgba(244,63,94,.10) !important;}',
+      '#list .row.waiting{background:#fffdf3 !important;border-color:#fbd88a !important;}',
       /* 右下角有「有道翻译」来源标签时，进度条右侧留出位置，避免压住标签 */
       '#list .row.vocal-has-src .m2{padding-right:92px !important;}',
       /* 句子字号略增 */
       '#list .txt{font-size:17px !important;line-height:1.7 !important;color:#252b3d !important;}',
-      '.vocal-copy{cursor:pointer;border-color:#234C3F !important;color:#234C3F !important;' +
-      'transition:color .15s,border-color .15s,background .15s;}',
-      '.vocal-copy:hover{background:rgba(35,76,63,.06) !important;}',
-      '.vocal-copy.done{background:rgba(35,76,63,.08) !important;border-color:#234C3F !important;color:#234C3F !important;}',
+      /* 播放 / 复制按钮：圆角胶囊 */
+      '#list .row button{border-radius:999px !important;}',
+      '.vocal-copy{cursor:pointer;transition:color .15s,border-color .15s,background .15s;}',
+      '.vocal-copy:hover{border-color:#c7bdf7 !important;color:#6556d9 !important;}',
+      '.vocal-copy.done{background:#ecfdf5 !important;border-color:#a7f3d0 !important;color:#047857 !important;}',
       '.vocal-copy svg{width:13px;height:13px;display:block;}'
     ].join('');
     (document.head || document.documentElement).appendChild(pageCss);
@@ -235,6 +224,30 @@ const LOOKUP_SCRIPT = String.raw`
     }
 
     addCopyButtons();
+    /* === 诊断开关：URL 加 ?vocal-dbg=1 输出所有 row 结构 === */
+    (function () {
+      if (!/[?&]vocal-dbg=1/.test(location.search)) return;
+      setTimeout(function () {
+        var rows = document.querySelectorAll('#list .row');
+        var info = [];
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          var btns = r.querySelectorAll('button').length;
+          var m2 = r.querySelector('.m2');
+          var txt = r.querySelector('.txt');
+          var copy = r.querySelector('.vocal-copy');
+          var srcTag = r.querySelector('.src,.from,.source,.srcTag');
+          var text = (txt ? txt.textContent : (r.textContent || '').substring(0, 40)).trim();
+          var tm = m2 ? m2.textContent : 'NO-m2';
+          info.push({ idx: i + 1, btns: btns, copyBtn: !!copy, hasSrcTag: !!srcTag, m2: tm, text: text.substring(0, 35) });
+        }
+        console.log('[vocal-dbg] total rows:', rows.length);
+        console.table(info.slice(0, 84));
+        if (info.length > 84) {
+          console.table(info.slice(84)); // 85+ 单独打
+        }
+      }, 800);
+    })();
     var timer = null;
     var mo = new MutationObserver(function () {
       if (timer) clearTimeout(timer);
