@@ -3261,17 +3261,21 @@ export default function StudyPage() {
               </button>
             </div>
           </div>
-          {/* 编辑区：倒序模式下内容反转渲染 + 反转存储 */}
+          {/* 编辑区 */}
           <textarea
-            value={noteOrder === 'reverse' ? noteContent.split('\n').reverse().join('\n') : noteContent}
-            onChange={(e) =>
-              setNoteContent(
-                noteOrder === 'reverse'
-                  ? e.target.value.split('\n').reverse().join('\n')
-                  : e.target.value,
-              )
-            }
-            placeholder="在这里记下学习过程中的想法、重点单词、例句..."
+            value={noteContent}
+            onChange={(e) => setNoteContent(e.target.value)}
+            onKeyDown={(e) => {
+              if (noteOrder !== 'reverse') return;
+              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                setNoteContent((c) => '\n' + c);
+                requestAnimationFrame(() => {
+                  e.currentTarget.selectionStart = e.currentTarget.selectionEnd = 0;
+                });
+              }
+            }}
+            placeholder={noteOrder === 'reverse' ? '倒序模式：新内容自动在最上面...' : '在这里记下学习过程中的想法、重点单词、例句...'}
             className="block h-[calc(100%-28px)] w-full resize-none bg-transparent px-3 py-2 text-[21px] leading-relaxed text-slate-800 placeholder:text-amber-700/40 focus:outline-none"
           style={{ fontFamily: "'Times New Roman', Times, serif" }}
             spellCheck={false}
