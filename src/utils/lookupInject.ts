@@ -225,8 +225,13 @@ const LOOKUP_SCRIPT = String.raw`
 
     /**
      * 修正播放页 row 点击行为：
-     *   1. 点击 row（除 vocal-copy 按钮外）→ 直接播放，无需点两次
-     *   2. playing 高亮保持到下一句被点击才移除（播放完不自动清）
+     *   原始播放页的逻辑：第一次点 row → 只选中（加 playing），第二次点同一 row → 播放。
+     *   所以在 row click 的**捕获阶段**先做"清旧 playing → 加新 playing"，
+     *   原始播放页在冒泡阶段收到事件时，会发现 row 已经是 playing 了，
+     *   以为用户点了第二次 → 直接触发它自己的原生播放逻辑（playBtn.click / audio.play），
+     *   这个调用链完全在浏览器信任的"用户手势"同步栈里，不会被 autoplay 拦截。
+     *
+     *   另外：播放完 playing 高亮不自动清，保持到下一句被点击。
      */
     var _curPlayingRow = null;
     function fixRowPlayback() {
@@ -235,32 +240,22 @@ const LOOKUP_SCRIPT = String.raw`
         var row = rows[i];
         if (row.dataset.vocalFixed === '1') continue;
         row.dataset.vocalFixed = '1';
+        // 捕获阶段！在原始播放页的冒泡 handler 之前执行
         row.addEventListener('click', function (e) {
+          // 跳过复制按钮的点击
           if (e.target.closest('.vocal-copy')) return;
           var self = this;
-          var playBtn = null;
-          var btns = self.querySelectorAll('button');
-          for (var b = 0; b < btns.length; b++) {
-            if (!btns[b].classList.contains('vocal-copy')) { playBtn = btns[b]; break; }
-          }
-          if (!playBtn) return;
-          // 清除所有 row 的 playing（包括原始播放页加的）
+          // 清除其它 row 的 playing
           document.querySelectorAll('#list .row.playing').forEach(function (r) {
-            r.classList.remove('playing');
+            if (r !== self) r.classList.remove('playing');
           });
-          // 给当前 row 加 playing
+          // 给当前 row 加 playing —— 让原始播放页以为"已经选中过了"
           self.classList.add('playing');
           _curPlayingRow = self;
-          // 如果播放按钮当前不在 playing 状态，触发它播放
-          var isPlaying = playBtn.classList.contains('playing') ||
-            playBtn.classList.contains('on') ||
-            playBtn.classList.contains('active');
-          if (!isPlaying) {
-            playBtn.click();
-          }
-        }, false);
+          // 不 stopPropagation —— 让事件继续走原始流程
+        }, true); // ← capture: true！关键！
       }
-      // 持续守护：如果原始播放页把 playing 清掉（如播放结束），重新加上
+      // 持续守护：如果原始播放页把 playing 清掉（如播放结束回调），立即加回来
       if (!fixRowPlayback._watching) {
         fixRowPlayback._watching = true;
         var guard = new MutationObserver(function () {

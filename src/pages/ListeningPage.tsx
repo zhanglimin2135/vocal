@@ -375,9 +375,19 @@ export default function ListeningPage(props: {
       return;
     }
     if (entry.kind === 'html' && entry.htmlKey) {
-      // 优先从云端读取（任何电脑都能打开别人上传的网页）；失败再退回本地 IndexedDB
-      let html = await cloudFetchHtml(entry.htmlKey);
-      if (!html) html = await getHtmlPage(entry.htmlKey);
+      // 优先从本地 IndexedDB 读取（毫秒级响应），云端后台刷新
+      let html = await getHtmlPage(entry.htmlKey);
+      // 云端刷新（不阻塞打开，下次再点就是最新）
+      cloudFetchHtml(entry.htmlKey).then((cloudHtml) => {
+        if (cloudHtml && cloudHtml !== html) {
+          saveHtmlPage(entry.htmlKey!, cloudHtml).catch(() => {});
+        }
+      }).catch(() => {});
+      if (!html) {
+        // 本地也没有，等云端
+        html = await cloudFetchHtml(entry.htmlKey);
+        if (html) saveHtmlPage(entry.htmlKey!, html).catch(() => {});
+      }
       if (!html) {
         alert('网页文件已丢失，请重新导入这份 .html');
         return;
