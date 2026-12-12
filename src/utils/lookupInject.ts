@@ -47,9 +47,18 @@ const LOOKUP_SCRIPT = String.raw`
       '#list .row.waiting{background:rgba(248,232,166,.55) !important;border-color:#cbb357 !important;}',
       /* 我们自己的进度条（覆盖原始播放页进度条） */
       '#list .row.vocal-progress{position:absolute;left:14px;right:14px;bottom:6px;height:3px;' +
-      'background:rgba(35,76,63,.1);border-radius:3px;overflow:hidden;pointer-events:none;}',
+      'background:rgba(35,76,63,.1);border-radius:3px;overflow:hidden;pointer-events:none;z-index:3;}',
       '#list .row.vocal-progress-fill{height:100%;background:#234C3F;border-radius:3px;' +
       'width:0%;transition:width .08s linear;}',
+      /* 原始播放页的内部进度条 —— 全部隐藏，只留我们自己的 */
+      '#list .row [id*="prg"]:not(.vocal-progress),' +
+      '#list .row [class*="prg"]:not(.vocal-progress),' +
+      '#list .row .bar:not(.vocal-progress),' +
+      '#list .row .wave:not(.vocal-progress),' +
+      '#list .row [class*="seek"],' +
+      '#list .row [class*="slider"],' +
+      '#list .row [class*="progress"]:not(.vocal-progress){' +
+      'display:none !important;width:0 !important;height:0 !important;overflow:hidden !important;}',
       /* 播放 / 复制按钮：圆角胶囊 + 墨绿色边框 + 墨绿色图标/文字 */
       '#list .row button{border-radius:999px !important;' +
       'border-color:#234C3F !important;color:#234C3F !important;' +
@@ -260,12 +269,34 @@ const LOOKUP_SCRIPT = String.raw`
      *   额外：我们自己加一个 audio timeupdate 监听来做"到句尾自动暂停"，
      *   原始 handler 不知道句尾在哪，但我们有 parseRowTime()。
      */
+    /**
+     * 解析 row 里的时间戳。支持多种格式和多种位置：
+     *   分隔符：→ / / ~ / – / - / 空格 都支持
+     *   位置：.m2 span / .m2 / .time / [class*="time"] / [class*="ts"] / row 本身文本内容
+     */
     function parseRowTime(row) {
-      var tmEl = row.querySelector('.m2 span');
-      if (!tmEl) return null;
-      var g = String(tmEl.textContent || '').match(/(\d+):(\d+(?:\.\d+)?)\s*→\s*(\d+):(\d+(?:\.\d+)?)/);
-      if (!g) return null;
-      return { s: Number(g[1]) * 60 + Number(g[2]), e: Number(g[3]) * 60 + Number(g[4]) };
+      // 候选选择器：时间戳可能在这些元素里
+      var tmSelectors = ['.m2 span', '.m2', '.time span', '.time', '.ts', '.timestamp', '[class*="time"]', '[class*="ts"]'];
+      var text = '';
+      for (var i = 0; i < tmSelectors.length; i++) {
+        var el = row.querySelector(tmSelectors[i]);
+        if (el && el.textContent && /\d+[:\.]/.test(el.textContent)) {
+          text = String(el.textContent);
+          break;
+        }
+      }
+      if (!text) return null;
+      // 格式1: mm:ss → mm:ss（秒可以有小数）
+      //   分隔符统一匹配 → / ~ / – / - / 空格
+      var sep = '\\s*[→\\-~–—]\\s*';
+      var g = text.match(new RegExp('(\\d+):(\\d+(?:\\.\\d+)?)' + sep + '(\\d+):(\\d+(?:\\.\\d+)?)'));
+      if (g) return { s: Number(g[1]) * 60 + Number(g[2]), e: Number(g[3]) * 60 + Number(g[4]) };
+      // 格式2: mm:ss.xxx → mm:ss.xxx（毫秒用点分隔）
+      g = text.match(new RegExp('(\\d+):(\\d+)\\.(\\d+)' + sep + '(\\d+):(\\d+)\\.(\\d+)'));
+      if (g) return { s: Number(g[1]) * 60 + Number(g[2]) + Number('0.' + g[3]), e: Number(g[4]) * 60 + Number(g[5]) + Number('0.' + g[6]) };
+      // 格式3: 只有起点 mm:ss（没有终点）—— 无法算范围，返回 null
+      // 放弃，让兜底逻辑处理
+      return null;
     }
     function findPlayBtn(row) {
       var btns = row.querySelectorAll('button');
@@ -309,15 +340,40 @@ const LOOKUP_SCRIPT = String.raw`
         ensureProgressBar(playingRow);
         var range = parseRowTime(playingRow);
         var barFill = playingRow.querySelector('.vocal-progress-fill');
-        if (barFill && range && range.e > range.s) {
-          var pct = Math.max(0, Math.min(100, (audioEl.currentTime - range.s) / (range.e - range.s) * 100));
-          barFill.style.width = pct.toFixed(1) + '%';
-        } else if (barFill) {
-          barFill.style.width = audioEl.paused ? '0%' : '0%';
+        if (barFill) {
+          if (range && range.e > range.s) {
+            var pct = Math.max(0, Math.min(100, (audioEl.currentTime - range.s) / (range.e - range.s) * 100));
+            barFill.style.width = pct.toFixed(1) + '%';
+          } else if (audioEl.duration && audioEl.duration > 0) {
+            // parseRowTime 失败时，兜底用 audio 总时长算（虽然不准，但至少能动）
+            barFill.style.width = Math.min(100, audioEl.currentTime / audioEl.duration * 100).toFixed(1) + '%';
+          } else {
+            barFill.style.width = '0%';
+          }
         }
       }
       audioEl.addEventListener('timeupdate', syncProgress, false);
       audioEl.addEventListener('play', syncProgress, false);
+      // 句尾自动暂停（来自 setTimeout）或原始 handler 暂停 → 清 playing
+      audioEl.addEventListener('pause', function () {
+        var playingRow = document.querySelector('#list .row.playing');
+        if (!playingRow) return;
+        var range = parseRowTime(playingRow);
+        var shouldClear = false;
+        if (range && range.e > range.s) {
+          var pct = (audioEl.currentTime - range.s) / (range.e - range.s);
+          if (pct >= 0.9) shouldClear = true; // 接近句尾，判定为自动暂停
+        } else if (fixRowPlayback._autoPauseTimer) {
+          // parseRowTime 失败 + 有我们的自动暂停定时器 → 大概率是 30 秒兜底暂停
+          shouldClear = true;
+        }
+        if (shouldClear) {
+          playingRow.classList.remove('playing');
+          var bar = playingRow.querySelector('.vocal-progress-fill');
+          if (bar) bar.style.width = '0%';
+          fixRowPlayback._currentRow = null;
+        }
+      }, false);
       audioEl.addEventListener('ended', function () {
         // 播放完整个音频 → 清除所有 playing + 重置进度条
         document.querySelectorAll('#list .row.playing').forEach(function (r) {
@@ -366,16 +422,25 @@ const LOOKUP_SCRIPT = String.raw`
             }
           }, 50);
           // 6) 到句尾自动暂停（原始 handler 不知道句尾）
-          if (audioEl && range) {
-            if (fixRowPlayback._autoPauseTimer) {
-              clearTimeout(fixRowPlayback._autoPauseTimer);
-              fixRowPlayback._autoPauseTimer = null;
+          if (fixRowPlayback._autoPauseTimer) {
+            clearTimeout(fixRowPlayback._autoPauseTimer);
+            fixRowPlayback._autoPauseTimer = null;
+          }
+          if (audioEl) {
+            fixRowPlayback._currentRow = self; // 记录当前 row，pause 事件兜底用
+            if (range && range.e > range.s) {
+              var ms = Math.max(300, (range.e - range.s) * 1000 + 150);
+              fixRowPlayback._autoPauseTimer = setTimeout(function () {
+                try { audioEl.pause(); } catch (err) { /* ignore */ }
+                fixRowPlayback._autoPauseTimer = null;
+              }, ms);
+            } else {
+              // parseRowTime 失败：保守 30 秒后自动暂停（防止无限播放）
+              fixRowPlayback._autoPauseTimer = setTimeout(function () {
+                try { audioEl.pause(); } catch (err) { /* ignore */ }
+                fixRowPlayback._autoPauseTimer = null;
+              }, 30000);
             }
-            var ms = Math.max(300, (range.e - range.s) * 1000 + 150);
-            fixRowPlayback._autoPauseTimer = setTimeout(function () {
-              try { audioEl.pause(); } catch (err) { /* ignore */ }
-              fixRowPlayback._autoPauseTimer = null;
-            }, ms);
           }
         }, true);
       }
