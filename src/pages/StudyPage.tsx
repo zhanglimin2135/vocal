@@ -455,12 +455,11 @@ export default function StudyPage() {
   const [reciteKeyPressed, setReciteKeyPressed] = useState<'remember' | 'mark' | null>(null);
 
   // =========================
-  // 【学习笔记弹窗】可拖动 + 可调整大小 + localStorage 持久化
+  // 【学习笔记弹窗】可拖动 + 可调整大小
+  // 内容仅当前页面会话内有效，退出即清空；位置/大小持久化
   // =========================
   const [noteOpen, setNoteOpen] = useState(false);
-  const [noteContent, setNoteContent] = useState<string>(() => {
-    try { return localStorage.getItem('study-note') || ''; } catch { return ''; }
-  });
+  const [noteContent, setNoteContent] = useState<string>('');
   const [notePos, setNotePos] = useState<{ x: number; y: number }>(() => {
     try {
       const raw = localStorage.getItem('study-note-pos');
@@ -480,10 +479,7 @@ export default function StudyPage() {
   const noteResizeRef = useRef<{ startX: number; startY: number; startW: number; startH: number } | null>(null);
   const noteMinSize = { w: 240, h: 180 };
 
-  // 笔记内容自动持久化
-  useEffect(() => {
-    try { localStorage.setItem('study-note', noteContent); } catch {}
-  }, [noteContent]);
+  // 仅位置 / 大小持久化（内容不持久化）
   useEffect(() => {
     try { localStorage.setItem('study-note-pos', JSON.stringify(notePos)); } catch {}
   }, [notePos]);
