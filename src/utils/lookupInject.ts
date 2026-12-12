@@ -264,15 +264,14 @@ const LOOKUP_SCRIPT = String.raw`
       return null;
     }
     /**
-     * 自己驱动进度条 + playBtn 图标切换 + row 点击播放。
+     * 自己驱动进度条 —— 不管原始 handler 有没有处理。
      *
      * 架构：
      *   - row click: 捕获阶段加 playing、清 playBtn playing class、放行原始 handler、兜底播
      *   - audio timeupdate 监听（全局只建一个）:
      *       * 找到 playing row，按 .m2 span 时间戳算进度，更新 vocal-progress-fill 宽度
-     *       * 找到 playing row 的 playBtn，根据 paused 状态切换图标
-     *   - playBtn click: 不拦截（target.closest('button') return），原始 handler 自己跑，
-     *     audio 状态变化 → timeupdate 自动同步进度条和图标
+     *   - playBtn 图标切换：完全交给原始 handler —— 不同播放页生成器的 playBtn 内容/尺寸/图标系统都不一样，
+     *     我们不替换 innerHTML，保持原样，原始 handler 自己管 playing/paused 状态的 class 切换。
      */
 
     /** 给 row 插入我们自己的进度条 DOM（一次性） */
@@ -284,25 +283,7 @@ const LOOKUP_SCRIPT = String.raw`
       row.appendChild(bar);
     }
 
-    /** 标准暂停 SVG（两条竖杠）*/
-    var PAUSE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
-    /** 标准播放 SVG（三角形） */
-    var PLAY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor"/></svg>';
-
-    /** 根据 paused 状态切换 playBtn 图标 —— 只替换内部 svg，不动 btn 的 class */
-    function syncPlayBtnIcon(btn, isPaused) {
-      if (!btn) return;
-      var newSvg = isPaused ? PLAY_SVG : PAUSE_SVG;
-      // 只替换 svg 子节点，保持 btn 本身的 class 和属性
-      var oldSvg = btn.querySelector('svg');
-      if (oldSvg) {
-        oldSvg.outerHTML = newSvg;
-      } else {
-        btn.innerHTML = newSvg; // fallback
-      }
-    }
-
-    /** 全局 audio 监听：timeupdate + play + pause —— 同步进度条和图标 */
+    /** 全局 audio 监听：timeupdate —— 只驱动进度条，图标交给原始 handler 自己管 */
     function hookAudioGlobal() {
       if (hookAudioGlobal._done) return;
       hookAudioGlobal._done = true;
@@ -311,7 +292,7 @@ const LOOKUP_SCRIPT = String.raw`
         setTimeout(hookAudioGlobal, 400);
         return;
       }
-      function syncAll() {
+      function syncProgress() {
         var playingRow = document.querySelector('#list .row.playing');
         if (!playingRow) return;
         ensureProgressBar(playingRow);
@@ -323,28 +304,15 @@ const LOOKUP_SCRIPT = String.raw`
         } else if (barFill) {
           barFill.style.width = audioEl.paused ? '0%' : '0%';
         }
-        var playBtn = findPlayBtn(playingRow);
-        if (playBtn) syncPlayBtnIcon(playBtn, audioEl.paused);
       }
-      audioEl.addEventListener('timeupdate', syncAll, false);
-      audioEl.addEventListener('play', syncAll, false);
-      audioEl.addEventListener('pause', function () {
-        // 暂停时：保留 playing row 背景色，进度条停在当前位置
-        // 只有 audio 彻底到尾了（ended）才清 playing
-        var playingRow = document.querySelector('#list .row.playing');
-        if (playingRow) {
-          var playBtn = findPlayBtn(playingRow);
-          if (playBtn) syncPlayBtnIcon(playBtn, true);
-        }
-      }, false);
+      audioEl.addEventListener('timeupdate', syncProgress, false);
+      audioEl.addEventListener('play', syncProgress, false);
       audioEl.addEventListener('ended', function () {
         // 播放完整个音频 → 清除所有 playing + 重置进度条
         document.querySelectorAll('#list .row.playing').forEach(function (r) {
           r.classList.remove('playing');
           var bar = r.querySelector('.vocal-progress-fill');
           if (bar) bar.style.width = '0%';
-          var playBtn = findPlayBtn(r);
-          if (playBtn) syncPlayBtnIcon(playBtn, true);
         });
       }, false);
     }
@@ -385,8 +353,6 @@ const LOOKUP_SCRIPT = String.raw`
                 if (p && p.catch) p.catch(function () { /* ignore */ });
               } catch (err) { /* ignore */ }
             }
-            // 图标同步
-            if (playBtn) syncPlayBtnIcon(playBtn, audioEl ? audioEl.paused : true);
           }, 50);
           // 6) 到句尾自动暂停（原始 handler 不知道句尾）
           if (audioEl && range) {
