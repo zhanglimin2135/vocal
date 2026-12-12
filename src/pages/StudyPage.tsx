@@ -3270,8 +3270,13 @@ export default function StudyPage() {
               if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
                 setNoteContent((c) => '\n' + c);
+                const ta = e.currentTarget;
+                // 等 React 把新 value 同步进 DOM 后再定位光标
                 requestAnimationFrame(() => {
-                  e.currentTarget.selectionStart = e.currentTarget.selectionEnd = 0;
+                  requestAnimationFrame(() => {
+                    ta.focus();
+                    ta.setSelectionRange(0, 0);
+                  });
                 });
               }
             }}
