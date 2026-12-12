@@ -269,12 +269,23 @@ const LOOKUP_SCRIPT = String.raw`
           var range = parseRowTime(self);
           if (!audioEl) return;
           try {
+            // 清掉之前的自动暂停定时器（如果有的话）
+            if (fixRowPlayback._autoPauseTimer) {
+              clearTimeout(fixRowPlayback._autoPauseTimer);
+              fixRowPlayback._autoPauseTimer = null;
+            }
             if (range) audioEl.currentTime = Math.max(0, range.s);
             else audioEl.currentTime = 0;
             var p = audioEl.play();
-            if (p && p.catch) p.catch(function () {
-              /* autoplay 被拦也忽略——我们在原生 click 栈里，理论上不会触发 */
-            });
+            if (p && p.catch) p.catch(function () { /* ignore */ });
+            // 到句子结尾自动暂停（仅播放这一句）
+            if (range && range.e > range.s) {
+              var ms = Math.max(300, (range.e - range.s) * 1000);
+              fixRowPlayback._autoPauseTimer = setTimeout(function () {
+                try { audioEl.pause(); } catch (err) { /* ignore */ }
+                fixRowPlayback._autoPauseTimer = null;
+              }, ms);
+            }
           } catch (err) {
             /* ignore */
           }
