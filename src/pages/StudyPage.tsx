@@ -3242,7 +3242,8 @@ export default function StudyPage() {
             value={noteContent}
             onChange={(e) => setNoteContent(e.target.value)}
             placeholder="在这里记下学习过程中的想法、重点单词、例句..."
-            className="block h-[calc(100%-28px)] w-full resize-none bg-transparent px-3 py-2 text-[13px] leading-relaxed text-slate-800 placeholder:text-amber-700/40 focus:outline-none"
+            className="block h-[calc(100%-28px)] w-full resize-none bg-transparent px-3 py-2 text-[15px] leading-relaxed text-slate-800 placeholder:text-amber-700/40 focus:outline-none"
+          style={{ fontFamily: "'Times New Roman', Times, serif" }}
             spellCheck={false}
           />
           {/* 右下角 resize 手柄 */}
