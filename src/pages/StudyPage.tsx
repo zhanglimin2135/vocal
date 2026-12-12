@@ -36,6 +36,8 @@ import {
   ChevronRight,
   Lightbulb,
   Loader2,
+  StickyNote,
+  Trash2,
 } from 'lucide-react';
 import { useAppStore } from '@/store/appStore';
 import { playWordAudio } from '@/utils/audioUtils';
@@ -451,6 +453,72 @@ export default function StudyPage() {
    *   按下后 150ms 自动清除
    */
   const [reciteKeyPressed, setReciteKeyPressed] = useState<'remember' | 'mark' | null>(null);
+
+  // =========================
+  // 【学习笔记弹窗】可拖动 + 可调整大小 + localStorage 持久化
+  // =========================
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [noteContent, setNoteContent] = useState<string>(() => {
+    try { return localStorage.getItem('study-note') || ''; } catch { return ''; }
+  });
+  const [notePos, setNotePos] = useState<{ x: number; y: number }>(() => {
+    try {
+      const raw = localStorage.getItem('study-note-pos');
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return { x: 80, y: 120 };
+  });
+  const [noteSize, setNoteSize] = useState<{ w: number; h: number }>(() => {
+    try {
+      const raw = localStorage.getItem('study-note-size');
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return { w: 360, h: 320 };
+  });
+  // 拖拽 / resize refs
+  const noteDragRef = useRef<{ dx: number; dy: number } | null>(null);
+  const noteResizeRef = useRef<{ startX: number; startY: number; startW: number; startH: number } | null>(null);
+  const noteMinSize = { w: 240, h: 180 };
+
+  // 笔记内容自动持久化
+  useEffect(() => {
+    try { localStorage.setItem('study-note', noteContent); } catch {}
+  }, [noteContent]);
+  useEffect(() => {
+    try { localStorage.setItem('study-note-pos', JSON.stringify(notePos)); } catch {}
+  }, [notePos]);
+  useEffect(() => {
+    try { localStorage.setItem('study-note-size', JSON.stringify(noteSize)); } catch {}
+  }, [noteSize]);
+
+  // 笔记弹窗：拖拽 + resize 事件（document 级监听）
+  const handleNoteDragStart = (e: React.MouseEvent) => {
+    noteDragRef.current = { dx: e.clientX - notePos.x, dy: e.clientY - notePos.y };
+    e.preventDefault();
+  };
+  const handleNoteResizeStart = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    noteResizeRef.current = { startX: e.clientX, startY: e.clientY, startW: noteSize.w, startH: noteSize.h };
+  };
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      if (noteDragRef.current) {
+        setNotePos({ x: e.clientX - noteDragRef.current.dx, y: Math.max(0, e.clientY - noteDragRef.current.dy) });
+      }
+      if (noteResizeRef.current) {
+        const r = noteResizeRef.current;
+        setNoteSize({
+          w: Math.max(noteMinSize.w, r.startW + e.clientX - r.startX),
+          h: Math.max(noteMinSize.h, r.startH + e.clientY - r.startY),
+        });
+      }
+    };
+    const onUp = () => { noteDragRef.current = null; noteResizeRef.current = null; };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    return () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
+  }, []);
 
   // =========================
   // 【单词拼写模式】专属状态
@@ -1766,6 +1834,27 @@ export default function StudyPage() {
               <Shuffle className="h-4 w-4" />
               <span className="hidden sm:inline">乱序</span>
             </button>
+            {/* 笔记按钮：打开可拖动可调整大小的学习笔记弹窗（仅非拼写模式） */}
+            {mode !== 'spelling' && (
+              <button
+                onClick={() => setNoteOpen(v => !v)}
+                title="学习笔记（可拖动、可调整大小，自动保存）"
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium shadow-sm transition-all',
+                  noteOpen
+                    ? 'bg-amber-100 text-amber-700 ring-1 ring-amber-300 hover:bg-amber-50'
+                    : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 hover:text-amber-600'
+                )}
+              >
+                <StickyNote className="h-4 w-4" />
+                <span className="hidden sm:inline">笔记</span>
+                {noteContent.trim() && (
+                  <span className="ml-0.5 inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-amber-200 px-1 text-[10px] font-bold text-amber-800">
+                    {noteContent.length}
+                  </span>
+                )}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -3124,6 +3213,62 @@ export default function StudyPage() {
           </div>
         );
       })()}
+
+      {/* ============ 可拖动 + 可调整大小的学习笔记弹窗（悬浮层，脱离文档流） ============ */}
+      {noteOpen && (
+        <div
+          className="fixed z-[9999] overflow-hidden rounded-xl border border-amber-300 bg-amber-50 shadow-2xl shadow-amber-900/15"
+          style={{ left: notePos.x, top: notePos.y, width: noteSize.w, height: noteSize.h }}
+        >
+          {/* 标题栏（可拖动） */}
+          <div
+            onMouseDown={handleNoteDragStart}
+            className="flex cursor-move items-center justify-between gap-2 bg-amber-100/80 px-3 py-1.5 select-none"
+          >
+            <div className="flex items-center gap-1.5 text-amber-800">
+              <StickyNote className="h-3.5 w-3.5" />
+              <span className="text-xs font-semibold tracking-wide">学习笔记</span>
+              {noteContent.trim() && (
+                <span className="rounded bg-amber-200 px-1 text-[10px] font-medium text-amber-900">{noteContent.length}字</span>
+              )}
+            </div>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setNoteContent('')}
+                title="清空"
+                className="rounded p-0.5 text-amber-700/60 hover:bg-amber-200 hover:text-amber-900"
+              >
+                <Trash2 className="h-3 w-3" />
+              </button>
+              <button
+                onClick={() => setNoteOpen(false)}
+                title="关闭"
+                className="rounded p-0.5 text-amber-700/60 hover:bg-amber-200 hover:text-amber-900"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+          </div>
+          {/* 编辑区 */}
+          <textarea
+            value={noteContent}
+            onChange={(e) => setNoteContent(e.target.value)}
+            placeholder="在这里记下学习过程中的想法、重点单词、例句..."
+            className="block h-[calc(100%-28px)] w-full resize-none bg-transparent px-3 py-2 text-[13px] leading-relaxed text-slate-800 placeholder:text-amber-700/40 focus:outline-none"
+            spellCheck={false}
+          />
+          {/* 右下角 resize 手柄 */}
+          <div
+            onMouseDown={handleNoteResizeStart}
+            className="absolute right-0 bottom-0 h-3 w-3 cursor-se-resize"
+            title="拖动调整大小"
+          >
+            <svg viewBox="0 0 10 10" className="h-full w-full text-amber-500/60">
+              <path d="M 1 9 L 9 1 M 5 9 L 9 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+            </svg>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
