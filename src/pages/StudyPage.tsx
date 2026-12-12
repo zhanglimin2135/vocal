@@ -1848,11 +1848,6 @@ export default function StudyPage() {
               >
                 <StickyNote className="h-4 w-4" />
                 <span className="hidden sm:inline">笔记</span>
-                {noteContent.trim() && (
-                  <span className="ml-0.5 inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-amber-200 px-1 text-[10px] font-bold text-amber-800">
-                    {noteContent.length}
-                  </span>
-                )}
               </button>
             )}
           </div>
@@ -3228,9 +3223,6 @@ export default function StudyPage() {
             <div className="flex items-center gap-1.5 text-amber-800">
               <StickyNote className="h-3.5 w-3.5" />
               <span className="text-xs font-semibold tracking-wide">学习笔记</span>
-              {noteContent.trim() && (
-                <span className="rounded bg-amber-200 px-1 text-[10px] font-medium text-amber-900">{noteContent.length}字</span>
-              )}
             </div>
             <div className="flex items-center gap-1">
               <button
