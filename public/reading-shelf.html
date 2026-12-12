@@ -773,6 +773,7 @@ body.embedded .es-inner input{flex:1;border:0;outline:0;background:transparent;f
 body.embedded .es-inner input::placeholder{color:#9AA59E}
 body.embedded .es-clear{border:0;background:transparent;color:#B8C2BC;font-size:14px;cursor:none;padding:2px 6px;border-radius:4px}
 body.embedded .es-clear:hover{color:#234C3F;background:#F0EEE6}
+body.embedded .es-add{flex:none;margin-left:2px;box-shadow:none;width:30px;height:30px;font-size:20px}
 body.embedded .es-hint{margin-top:10px;font-size:12px;color:#9AA59E}
 body.embedded .es-hint.has-result{color:#234C3F}
 body.embedded .es-hint.no-result{color:#8B3A2E}
@@ -817,6 +818,7 @@ body.embedded .es-hint.no-result{color:#8B3A2E}
       <svg class="es-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
       <input type="text" id="heroSearchInput" placeholder="搜索书名 / 作者 / 标签…" />
       <button class="es-clear" id="heroSearchClear" type="button" style="display:none" aria-label="清空">✕</button>
+      <button class="add-btn es-add" id="openAddEmbedded" type="button" title="添加书目" aria-label="添加书目">+</button>
     </div>
     <div class="es-hint" id="heroSearchHint">按书名、作者、标签全文匹配</div>
   </div>
@@ -4435,9 +4437,10 @@ body.embedded .es-hint.no-result{color:#8B3A2E}
   // embedded 模式下拦截 + 按钮（capture → stopPropagation → postMessage 给 UploadPage）
   setTimeout(function(){
     try {
-      var addBtn = document.getElementById("openAdd");
-      if (addBtn) {
-        addBtn.addEventListener('click', function(e){
+      // 非 embedded 模式用 hero 里的 openAdd；embedded 模式用搜索条里的 openAddEmbedded
+      var btn = document.getElementById("openAddEmbedded") || document.getElementById("openAdd");
+      if (btn) {
+        btn.addEventListener('click', function(e){
           e.stopPropagation();
           e.preventDefault();
           try {
