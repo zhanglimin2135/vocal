@@ -225,46 +225,51 @@ const LOOKUP_SCRIPT = String.raw`
 
     /**
      * 修正播放页 row 点击行为：
-     *   原始播放页的逻辑：第一次点 row → 只选中（加 playing），第二次点同一 row → 播放。
-     *   所以在 row click 的**捕获阶段**先做"清旧 playing → 加新 playing"，
-     *   原始播放页在冒泡阶段收到事件时，会发现 row 已经是 playing 了，
-     *   以为用户点了第二次 → 直接触发它自己的原生播放逻辑（playBtn.click / audio.play），
-     *   这个调用链完全在浏览器信任的"用户手势"同步栈里，不会被 autoplay 拦截。
-     *
-     *   另外：播放完 playing 高亮不自动清，保持到下一句被点击。
+     *   1. row click 直接播放（stopPropagation 阻止原始 toggle 逻辑）
+     *   2. 上一句立即恢复无色（清除所有 row.playing，再给当前 row 加）
+     *   3. 找到 playBtn 先强制退回非 playing 状态，再 click() 让它自己走播放分支
+     *      —— playBtn.click() 虽然是合成事件，但整个调用链在用户原生手势栈里，
+     *         Chrome/Safari 都放行 audio.play()
      */
-    var _curPlayingRow = null;
+    function findPlayBtn(row) {
+      var btns = row.querySelectorAll('button');
+      for (var i = 0; i < btns.length; i++) {
+        if (!btns[i].classList.contains('vocal-copy')) return btns[i];
+      }
+      return null;
+    }
+    function resetPlayBtn(btn) {
+      // 强制清掉原始播放页用来标记"正在播放"的所有 class
+      btn.classList.remove('playing', 'on', 'active', 'is-playing', 'current');
+    }
     function fixRowPlayback() {
       var rows = document.querySelectorAll('#list .row');
       for (var i = 0; i < rows.length; i++) {
         var row = rows[i];
         if (row.dataset.vocalFixed === '1') continue;
         row.dataset.vocalFixed = '1';
-        // 捕获阶段！在原始播放页的冒泡 handler 之前执行
         row.addEventListener('click', function (e) {
-          // 跳过复制按钮的点击
-          if (e.target.closest('.vocal-copy')) return;
+          // 用户直接点按钮（playBtn / vocal-copy）→ 不拦截，让按钮自己的 handler 跑
+          var target = e.target;
+          if (target.closest('button')) return;
           var self = this;
-          // 清除其它 row 的 playing
+          // 阻止原始 row handler 被调用 —— 它有 toggle 逻辑，第一次只选中不播放
+          e.stopPropagation();
+          // 清除所有 row 的 playing 高亮（上一句立即恢复无色）
           document.querySelectorAll('#list .row.playing').forEach(function (r) {
-            if (r !== self) r.classList.remove('playing');
+            r.classList.remove('playing');
           });
-          // 给当前 row 加 playing —— 让原始播放页以为"已经选中过了"
+          // 给当前 row 加 playing
           self.classList.add('playing');
-          _curPlayingRow = self;
-          // 不 stopPropagation —— 让事件继续走原始流程
-        }, true); // ← capture: true！关键！
-      }
-      // 持续守护：如果原始播放页把 playing 清掉（如播放结束回调），立即加回来
-      if (!fixRowPlayback._watching) {
-        fixRowPlayback._watching = true;
-        var guard = new MutationObserver(function () {
-          if (_curPlayingRow && !_curPlayingRow.classList.contains('playing')) {
-            _curPlayingRow.classList.add('playing');
-          }
-        });
-        var listEl = document.getElementById('list');
-        if (listEl) guard.observe(listEl, { attributes: true, subtree: true, attributeFilter: ['class'] });
+          // 找到本句的 playBtn
+          var playBtn = findPlayBtn(self);
+          if (!playBtn) return;
+          // 强制 playBtn 回到"未播放"状态，让原始 handler 走 play 分支而不是 stop/toggle
+          resetPlayBtn(playBtn);
+          // 触发 playBtn 的 click —— 原始 handler 会调它自己的 audio.play()
+          // 整个调用链在我们的原生 click handler 同步栈里，Chrome/Safari 放行
+          playBtn.click();
+        }, true);
       }
     }
 
