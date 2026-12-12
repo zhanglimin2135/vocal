@@ -138,6 +138,7 @@ export default function UploadPage() {
   const [bgAddTitle, setBgAddTitle] = useState('');
   const [bgAddTitleEn, setBgAddTitleEn] = useState('');
   const [bgAddBody, setBgAddBody] = useState('');
+  const [readerImmersive, setReaderImmersive] = useState(false); // 阅读推荐沉浸式模式（隐藏侧边栏）
 
   // 全局 message listener：高度 + 密码弹窗请求
   useEffect(() => {
@@ -156,6 +157,15 @@ export default function UploadPage() {
         // 清空表单
         setBgAddTitle(''); setBgAddTitleEn(''); setBgAddBody('');
         setBgAddCatSel('0'); setBgAddNewCatName(''); setBgAddNewCatEn('');
+        return;
+      }
+      // 阅读推荐 iframe 打开/关闭阅读器 → 切换沉浸式模式
+      if (e.data?.type === 'vocal-reader-open') {
+        setReaderImmersive(true);
+        return;
+      }
+      if (e.data?.type === 'vocal-reader-close') {
+        setReaderImmersive(false);
         return;
       }
       if (e.data?.type !== 'vocal-bg-height' || typeof e.data.height !== 'number') return;
@@ -389,11 +399,11 @@ export default function UploadPage() {
   // ============================================
   return (
     <div className="min-h-screen w-full bg-[#FAF8F2]">
-      <div className="mx-auto flex min-h-screen w-full max-w-[1600px] lg:max-w-[1600px] xl:max-w-[1800px]">
+      <div className={`mx-auto flex min-h-screen w-full ${readerImmersive ? 'max-w-none' : 'max-w-[1600px] lg:max-w-[1600px] xl:max-w-[1800px]'}`}>
 
         {/* ======== 左侧侧边栏 ======== */}
         <aside
-          className="sticky top-0 hidden h-screen shrink-0 flex-col bg-[#FAF8F2] border-r border-[#E0E8DF] sm:flex sm:w-[200px] md:w-[220px] lg:w-[240px] xl:w-[260px] max-sm:w-full"
+          className={`sticky top-0 hidden h-screen shrink-0 flex-col bg-[#FAF8F2] border-r border-[#E0E8DF] sm:flex sm:w-[200px] md:w-[220px] lg:w-[240px] xl:w-[260px] max-sm:w-full ${readerImmersive ? '!hidden' : ''}`}
         >
           {/* Logo - 与右侧 Hello 大标题顶部平行 */}
           <div className="flex items-center justify-center pt-16 pb-6 shrink-0">
@@ -738,7 +748,7 @@ export default function UploadPage() {
         </aside>
 
         {/* ======== 主内容区 ======== */}
-        <main className="min-w-0 flex-1 px-4 sm:px-6 md:px-10 lg:px-14 pt-8 sm:pt-12 md:pt-16 pb-16 relative overflow-x-hidden">
+        <main className={`min-w-0 flex-1 ${readerImmersive ? 'p-0' : 'px-4 sm:px-6 md:px-10 lg:px-14 pt-8 sm:pt-12 md:pt-16 pb-16'} relative overflow-x-hidden`}>
 
           {/* ======== 单词板块内容（默认显示） ======== */}
           {activeSection === 'words' && (

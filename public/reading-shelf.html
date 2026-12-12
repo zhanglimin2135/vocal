@@ -2940,6 +2940,8 @@ body.embedded .es-hint.no-result{color:#8B3A2E}
         if (ws) ws.style.display = "none";
         if (hero) hero.style.display = "none";
         if (searchBar) searchBar.style.display = "none";
+        // 通知父页面（UploadPage）隐藏侧边栏，让阅读完全沉浸式
+        try { window.parent && window.parent !== window && window.parent.postMessage({ type: 'vocal-reader-open' }, '*'); } catch(e){}
         // 强制 paper 不内部滚动
         setTimeout(function(){
           var p = document.getElementById("readerPaper");
@@ -2973,6 +2975,8 @@ body.embedded .es-hint.no-result{color:#8B3A2E}
         if (ws) ws.style.display = "";
         if (hero) hero.style.display = "";
         if (searchBar) searchBar.style.display = "";
+        // 通知父页面恢复侧边栏
+        try { window.parent && window.parent !== window && window.parent.postMessage({ type: 'vocal-reader-close' }, '*'); } catch(e){}
       } catch(e) {}
     }
     if(state.readerUrl){ URL.revokeObjectURL(state.readerUrl); state.readerUrl = null; }
