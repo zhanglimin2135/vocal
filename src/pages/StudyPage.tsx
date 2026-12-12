@@ -460,6 +460,7 @@ export default function StudyPage() {
   // =========================
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteContent, setNoteContent] = useState<string>('');
+  const [noteOrder, setNoteOrder] = useState<'normal' | 'reverse'>('normal');
   const [notePos, setNotePos] = useState<{ x: number; y: number }>(() => {
     try {
       const raw = localStorage.getItem('study-note-pos');
@@ -3219,6 +3220,29 @@ export default function StudyPage() {
             <div className="flex items-center gap-1.5 text-amber-800">
               <StickyNote className="h-3.5 w-3.5" />
               <span className="text-xs font-semibold tracking-wide">学习笔记</span>
+              {/* 正序 / 倒序 切换 */}
+              <div className="ml-1 flex items-center overflow-hidden rounded-md border border-amber-300/70 bg-amber-50/60 text-[10.5px] font-medium">
+                <button
+                  onClick={() => {
+                    if (noteOrder !== 'normal') {
+                      setNoteContent((c) => c.split('\n').reverse().join('\n'));
+                      setNoteOrder('normal');
+                    }
+                  }}
+                  className={`px-1.5 py-0.5 transition ${noteOrder === 'normal' ? 'bg-amber-400/80 text-white' : 'text-amber-700 hover:bg-amber-200/60'}`}
+                  title="正序：新内容追加到末尾"
+                >正序</button>
+                <button
+                  onClick={() => {
+                    if (noteOrder !== 'reverse') {
+                      setNoteContent((c) => c.split('\n').reverse().join('\n'));
+                      setNoteOrder('reverse');
+                    }
+                  }}
+                  className={`px-1.5 py-0.5 transition ${noteOrder === 'reverse' ? 'bg-amber-400/80 text-white' : 'text-amber-700 hover:bg-amber-200/60'}`}
+                  title="倒序：新内容插到最上面"
+                >倒序</button>
+              </div>
             </div>
             <div className="flex items-center gap-1">
               <button
@@ -3237,10 +3261,16 @@ export default function StudyPage() {
               </button>
             </div>
           </div>
-          {/* 编辑区 */}
+          {/* 编辑区：倒序模式下内容反转渲染 + 反转存储 */}
           <textarea
-            value={noteContent}
-            onChange={(e) => setNoteContent(e.target.value)}
+            value={noteOrder === 'reverse' ? noteContent.split('\n').reverse().join('\n') : noteContent}
+            onChange={(e) =>
+              setNoteContent(
+                noteOrder === 'reverse'
+                  ? e.target.value.split('\n').reverse().join('\n')
+                  : e.target.value,
+              )
+            }
             placeholder="在这里记下学习过程中的想法、重点单词、例句..."
             className="block h-[calc(100%-28px)] w-full resize-none bg-transparent px-3 py-2 text-[21px] leading-relaxed text-slate-800 placeholder:text-amber-700/40 focus:outline-none"
           style={{ fontFamily: "'Times New Roman', Times, serif" }}
