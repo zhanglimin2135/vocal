@@ -224,9 +224,9 @@ const LOOKUP_SCRIPT = String.raw`
     }
 
     addCopyButtons();
-    /* === 诊断开关：URL 加 ?vocal-dbg=1 输出所有 row 结构 === */
+    /* === 诊断开关：在播放页控制台跑 localStorage.setItem('vocal-dbg','1') 再刷新 === */
     (function () {
-      if (!/[?&]vocal-dbg=1/.test(location.search)) return;
+      try { if (localStorage.getItem('vocal-dbg') !== '1') return; } catch (e) { return; }
       setTimeout(function () {
         var rows = document.querySelectorAll('#list .row');
         var info = [];
@@ -241,10 +241,12 @@ const LOOKUP_SCRIPT = String.raw`
           var tm = m2 ? m2.textContent : 'NO-m2';
           info.push({ idx: i + 1, btns: btns, copyBtn: !!copy, hasSrcTag: !!srcTag, m2: tm, text: text.substring(0, 35) });
         }
-        console.log('[vocal-dbg] total rows:', rows.length);
+        console.log('%c[vocal-dbg] total rows: ' + rows.length, 'background:#234C3F;color:#fff;padding:2px 6px;border-radius:4px;');
+        console.log('%c--- rows 1-84 ---', 'color:#234C3F;font-weight:bold;');
         console.table(info.slice(0, 84));
         if (info.length > 84) {
-          console.table(info.slice(84)); // 85+ 单独打
+          console.log('%c--- rows 85+ ---', 'color:#c0392b;font-weight:bold;');
+          console.table(info.slice(84));
         }
       }, 800);
     })();
