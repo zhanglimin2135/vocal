@@ -41,26 +41,37 @@ const LOOKUP_SCRIPT = String.raw`
       /* 句子之间拉开距离：每句一张卡片 */
       '#list .row{position:relative !important;background:#fff !important;border:1px solid #eef1f6 !important;',
       'border-radius:14px !important;box-shadow:0 2px 12px rgba(32,40,76,.05) !important;margin:0 0 12px !important;}',
-      /* 正在播放的那一句：狗尾草绿（低透明度）高亮 */
-      '#list .row.playing{background:rgba(154,163,97,.22) !important;border-color:#9CA961 !important;',
-      'box-shadow:0 0 0 2px rgba(154,163,97,.25),0 4px 14px rgba(35,76,63,.08) !important;}',
+      /* 正在播放的那一句：明快的嫩绿高亮 */
+      '#list .row.playing{background:rgba(106,176,97,.25) !important;border-color:#5DAE55 !important;',
+      'box-shadow:0 0 0 2px rgba(106,176,97,.3),0 4px 14px rgba(35,76,63,.1) !important;}',
       '#list .row.waiting{background:rgba(248,232,166,.55) !important;border-color:#cbb357 !important;}',
       /* 我们自己的进度条（覆盖原始播放页进度条） */
       '#list .row.vocal-progress{position:absolute;left:14px;right:14px;bottom:6px;height:3px;' +
-      'background:rgba(35,76,63,.12);border-radius:3px;overflow:hidden;pointer-events:none;}',
+      'background:rgba(35,76,63,.1);border-radius:3px;overflow:hidden;pointer-events:none;}',
       '#list .row.vocal-progress-fill{height:100%;background:#234C3F;border-radius:3px;' +
       'width:0%;transition:width .08s linear;}',
-      /* playBtn 图标切换过渡 */
-      '#list .row button svg{transition:transform .15s;}',
-      /* 右下角有「有道翻译」来源标签时，进度条右侧留出位置，避免压住标签 */
+      /* 播放 / 复制按钮：圆角胶囊 + 墨绿色边框 + 墨绿色图标/文字 */
+      '#list .row button{border-radius:999px !important;' +
+      'border-color:#234C3F !important;color:#234C3F !important;' +
+      'box-shadow:none !important;outline:none !important;}',
+      '#list .row button:hover{background:rgba(35,76,63,.08) !important;}',
+      '#list .row button svg *{stroke:#234C3F !important;fill:#234C3F !important;}',
+      /* 序号、时间戳等小字 → 墨绿色 */
+      '#list .row .m1,#list .row .m3,#list .row .num,#list .row .idx,' +
+      '#list .row .m1 *,#list .row .m3 *,#list .row .num *,#list .row .idx *{' +
+      'color:#234C3F !important;}',
+      /* 原始播放页的内部进度条（如果有的话）也染成墨绿 */
+      '#list .row [id*="prg"]:not(.vocal-progress),#list .row [class*="prg"]:not(.vocal-progress),' +
+      '#list .row .bar,#list .row .wave,#list .row [class*="seek"],#list .row [class*="slider"]{' +
+      'color:#234C3F !important;background:#234C3F !important;}',
+      /* 右下角有「有道翻译」来源标签时，进度条右侧留出位置 */
       '#list .row.vocal-has-src .m2{padding-right:92px !important;}',
       /* 句子字号略增 */
       '#list .txt{font-size:17px !important;line-height:1.7 !important;color:#252b3d !important;}',
-      /* 播放 / 复制按钮：圆角胶囊 */
-      '#list .row button{border-radius:999px !important;}',
-      '.vocal-copy{cursor:pointer;transition:color .15s,border-color .15s,background .15s;}',
-      '.vocal-copy:hover{border-color:#c7bdf7 !important;color:#6556d9 !important;}',
-      '.vocal-copy.done{background:#ecfdf5 !important;border-color:#a7f3d0 !important;color:#047857 !important;}',
+      '.vocal-copy{cursor:pointer;border-color:#234C3F !important;color:#234C3F !important;' +
+      'transition:color .15s,border-color .15s,background .15s;}',
+      '.vocal-copy:hover{background:rgba(35,76,63,.08) !important;}',
+      '.vocal-copy.done{background:rgba(35,76,63,.1) !important;border-color:#234C3F !important;color:#234C3F !important;}',
       '.vocal-copy svg{width:13px;height:13px;display:block;}'
     ].join('');
     (document.head || document.documentElement).appendChild(pageCss);
