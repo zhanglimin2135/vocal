@@ -41,10 +41,17 @@ const LOOKUP_SCRIPT = String.raw`
       /* 句子之间拉开距离：每句一张卡片 */
       '#list .row{position:relative !important;background:#fff !important;border:1px solid #eef1f6 !important;',
       'border-radius:14px !important;box-shadow:0 2px 12px rgba(32,40,76,.05) !important;margin:0 0 12px !important;}',
-      /* 正在播放的那一句：明显高亮 */
-      '#list .row.playing{background:#fff6f7 !important;border-color:#f9a8b8 !important;',
-      'box-shadow:0 0 0 3px rgba(244,63,94,.12),0 4px 16px rgba(244,63,94,.10) !important;}',
-      '#list .row.waiting{background:#fffdf3 !important;border-color:#fbd88a !important;}',
+      /* 正在播放的那一句：狗尾草绿（低透明度）高亮 */
+      '#list .row.playing{background:rgba(154,163,97,.22) !important;border-color:#9CA961 !important;',
+      'box-shadow:0 0 0 2px rgba(154,163,97,.25),0 4px 14px rgba(35,76,63,.08) !important;}',
+      '#list .row.waiting{background:rgba(248,232,166,.55) !important;border-color:#cbb357 !important;}',
+      /* 我们自己的进度条（覆盖原始播放页进度条） */
+      '#list .row.vocal-progress{position:absolute;left:14px;right:14px;bottom:6px;height:3px;' +
+      'background:rgba(35,76,63,.12);border-radius:3px;overflow:hidden;pointer-events:none;}',
+      '#list .row.vocal-progress-fill{height:100%;background:#234C3F;border-radius:3px;' +
+      'width:0%;transition:width .08s linear;}',
+      /* playBtn 图标切换过渡 */
+      '#list .row button svg{transition:transform .15s;}',
       /* 右下角有「有道翻译」来源标签时，进度条右侧留出位置，避免压住标签 */
       '#list .row.vocal-has-src .m2{padding-right:92px !important;}',
       /* 句子字号略增 */
@@ -256,12 +263,100 @@ const LOOKUP_SCRIPT = String.raw`
       }
       return null;
     }
+    /**
+     * 自己驱动进度条 + playBtn 图标切换 + row 点击播放。
+     *
+     * 架构：
+     *   - row click: 捕获阶段加 playing、清 playBtn playing class、放行原始 handler、兜底播
+     *   - audio timeupdate 监听（全局只建一个）:
+     *       * 找到 playing row，按 .m2 span 时间戳算进度，更新 vocal-progress-fill 宽度
+     *       * 找到 playing row 的 playBtn，根据 paused 状态切换图标
+     *   - playBtn click: 不拦截（target.closest('button') return），原始 handler 自己跑，
+     *     audio 状态变化 → timeupdate 自动同步进度条和图标
+     */
+
+    /** 给 row 插入我们自己的进度条 DOM（一次性） */
+    function ensureProgressBar(row) {
+      if (row.querySelector('.vocal-progress')) return;
+      var bar = document.createElement('div');
+      bar.className = 'vocal-progress';
+      bar.innerHTML = '<div class="vocal-progress-fill"></div>';
+      row.appendChild(bar);
+    }
+
+    /** 标准暂停 SVG（两条竖杠）*/
+    var PAUSE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+    /** 标准播放 SVG（三角形） */
+    var PLAY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor"/></svg>';
+
+    /** 根据 paused 状态切换 playBtn 图标 —— 只替换内部 svg，不动 btn 的 class */
+    function syncPlayBtnIcon(btn, isPaused) {
+      if (!btn) return;
+      var newSvg = isPaused ? PLAY_SVG : PAUSE_SVG;
+      // 只替换 svg 子节点，保持 btn 本身的 class 和属性
+      var oldSvg = btn.querySelector('svg');
+      if (oldSvg) {
+        oldSvg.outerHTML = newSvg;
+      } else {
+        btn.innerHTML = newSvg; // fallback
+      }
+    }
+
+    /** 全局 audio 监听：timeupdate + play + pause —— 同步进度条和图标 */
+    function hookAudioGlobal() {
+      if (hookAudioGlobal._done) return;
+      hookAudioGlobal._done = true;
+      var audioEl = document.getElementById('au');
+      if (!audioEl) {
+        setTimeout(hookAudioGlobal, 400);
+        return;
+      }
+      function syncAll() {
+        var playingRow = document.querySelector('#list .row.playing');
+        if (!playingRow) return;
+        ensureProgressBar(playingRow);
+        var range = parseRowTime(playingRow);
+        var barFill = playingRow.querySelector('.vocal-progress-fill');
+        if (barFill && range && range.e > range.s) {
+          var pct = Math.max(0, Math.min(100, (audioEl.currentTime - range.s) / (range.e - range.s) * 100));
+          barFill.style.width = pct.toFixed(1) + '%';
+        } else if (barFill) {
+          barFill.style.width = audioEl.paused ? '0%' : '0%';
+        }
+        var playBtn = findPlayBtn(playingRow);
+        if (playBtn) syncPlayBtnIcon(playBtn, audioEl.paused);
+      }
+      audioEl.addEventListener('timeupdate', syncAll, false);
+      audioEl.addEventListener('play', syncAll, false);
+      audioEl.addEventListener('pause', function () {
+        // 暂停时：保留 playing row 背景色，进度条停在当前位置
+        // 只有 audio 彻底到尾了（ended）才清 playing
+        var playingRow = document.querySelector('#list .row.playing');
+        if (playingRow) {
+          var playBtn = findPlayBtn(playingRow);
+          if (playBtn) syncPlayBtnIcon(playBtn, true);
+        }
+      }, false);
+      audioEl.addEventListener('ended', function () {
+        // 播放完整个音频 → 清除所有 playing + 重置进度条
+        document.querySelectorAll('#list .row.playing').forEach(function (r) {
+          r.classList.remove('playing');
+          var bar = r.querySelector('.vocal-progress-fill');
+          if (bar) bar.style.width = '0%';
+          var playBtn = findPlayBtn(r);
+          if (playBtn) syncPlayBtnIcon(playBtn, true);
+        });
+      }, false);
+    }
+
     function fixRowPlayback() {
+      hookAudioGlobal();
       var rows = document.querySelectorAll('#list .row');
       for (var i = 0; i < rows.length; i++) {
         var row = rows[i];
         if (row.dataset.vocalFixed === '1') continue;
         row.dataset.vocalFixed = '1';
+        ensureProgressBar(row);
         row.addEventListener('click', function (e) {
           // 用户直接点按钮（playBtn / vocal-copy）→ 不拦截
           if (e.target.closest('button')) return;
@@ -270,38 +365,36 @@ const LOOKUP_SCRIPT = String.raw`
           document.querySelectorAll('#list .row.playing').forEach(function (r) {
             if (r !== self) r.classList.remove('playing');
           });
-          // 2) 给当前 row 加 playing —— 让原始 row handler 以为是"第二次点击"
-          self.classList.add('playing');
-          // 3) 清 playBtn 的 playing/on/active class —— 让 playBtn handler 走"播放"分支
+          // 2) 清 playBtn 的 playing/on/active class —— 让 playBtn handler 走"播放"分支
           var playBtn = findPlayBtn(self);
           if (playBtn) {
             playBtn.classList.remove('playing', 'on', 'active', 'is-playing', 'current');
           }
-          // 4) 不 stopPropagation！让原始 row handler 完整冒泡：
-          //    它看到 playing 已存在 → 调 playBtn → 走播放分支
-          //    它的进度条驱动逻辑也正常跑 ✅
-          //    风险：如果原始 handler 是 toggle 逻辑（有 playing 就 remove），
-          //    那它跑完后 playing 被清了。用 setTimeout 在原始 handler 执行栈之后补回 playing。
+          // 3) 给当前 row 加 playing —— 让原始 row handler 以为是"第二次点击"
+          self.classList.add('playing');
+          // 4) 不 stopPropagation！让原始 row handler 完整冒泡
           var range = parseRowTime(self);
           var audioEl = document.getElementById('au');
-          // 给原始 handler 一点时间跑（它可能需要先处理完事件栈），然后兜底：
+          // 5) 兜底：50ms 后如果 audio 还是 paused，我们自己播（确保进度条能动）
           setTimeout(function () {
             self.classList.add('playing');
-            // 如果原始 handler 因为 toggle/闭包状态没触发播放，我们兜底播
             if (audioEl && audioEl.paused && range) {
               try {
                 audioEl.currentTime = Math.max(0, range.s);
-                audioEl.play().catch(function () { /* ignore */ });
+                var p = audioEl.play();
+                if (p && p.catch) p.catch(function () { /* ignore */ });
               } catch (err) { /* ignore */ }
             }
+            // 图标同步
+            if (playBtn) syncPlayBtnIcon(playBtn, audioEl ? audioEl.paused : true);
           }, 50);
-          // 5) 设置"到句尾自动暂停"——原始 handler 不知道句尾，但我们有时间戳
+          // 6) 到句尾自动暂停（原始 handler 不知道句尾）
           if (audioEl && range) {
             if (fixRowPlayback._autoPauseTimer) {
               clearTimeout(fixRowPlayback._autoPauseTimer);
               fixRowPlayback._autoPauseTimer = null;
             }
-            var ms = Math.max(300, (range.e - range.s) * 1000 + 150); // +150ms 缓冲
+            var ms = Math.max(300, (range.e - range.s) * 1000 + 150);
             fixRowPlayback._autoPauseTimer = setTimeout(function () {
               try { audioEl.pause(); } catch (err) { /* ignore */ }
               fixRowPlayback._autoPauseTimer = null;
