@@ -18,7 +18,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, Volume2, Plus, Link2, FileUp, GripVertical, Trash2, ExternalLink, Pencil,
-  Music2, Loader2, X, Check, ListMusic, Sparkles, Lock, Search,
+  Music2, Loader2, X, Check, ListMusic, Sparkles, Lock, Search, ArrowUpDown,
 } from 'lucide-react';
 import { useAppStore } from '@/store/appStore';
 import type { ListeningCategory, ListeningEntry, SentenceSegment } from '@/types';
@@ -279,6 +279,8 @@ export default function ListeningPage(props: {
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState('');
 
+  // 列表显示顺序（正序 / 倒序），仅影响当前分类的显示，不影响保存的序号
+  const [listOrder, setListOrder] = useState<'normal' | 'reverse'>('normal');
   // 排序模式（拖拽 + 序号输入）
   const [sorting, setSorting] = useState(false);
   // 排序模式下每张卡片的「目标序号」输入框值（entry.id → 字符串）
@@ -620,9 +622,10 @@ export default function ListeningPage(props: {
 
   // 搜索过滤：按名称匹配（不区分大小写），范围仅限当前分类
   const keyword = search.trim().toLowerCase();
-  const visibleEntries = keyword
+  const baseVisible = keyword
     ? categoryEntries.filter((e) => e.title.toLowerCase().includes(keyword))
     : categoryEntries;
+  const visibleEntries = listOrder === 'reverse' ? [...baseVisible].reverse() : baseVisible;
   /** 条目在当前分类中的序号（1-based） */
   const rankOf = (id: string) => categoryEntries.findIndex((e) => e.id === id) + 1;
 
@@ -683,6 +686,25 @@ export default function ListeningPage(props: {
                       <X className="h-3.5 w-3.5" />
                     </button>
                   )}
+                </div>
+                {/* 正序 / 倒序 切换 */}
+                <div className="flex items-center overflow-hidden rounded-xl border border-slate-200 bg-white text-xs font-medium shadow-sm">
+                  <button
+                    onClick={() => setListOrder('normal')}
+                    className={`inline-flex items-center gap-1 px-3 py-1.5 transition ${listOrder === 'normal' ? 'bg-[#234C3F] text-white' : 'text-slate-600 hover:bg-slate-50'}`}
+                    title="正序：按保存顺序显示"
+                  >
+                    <ArrowUpDown className="h-3.5 w-3.5" strokeWidth={1.8} />
+                    正序
+                  </button>
+                  <button
+                    onClick={() => setListOrder('reverse')}
+                    className={`inline-flex items-center gap-1 px-3 py-1.5 transition ${listOrder === 'reverse' ? 'bg-[#234C3F] text-white' : 'text-slate-600 hover:bg-slate-50'}`}
+                    title="倒序：最新条目在最上面"
+                  >
+                    <ArrowUpDown className="h-3.5 w-3.5 rotate-180" strokeWidth={1.8} />
+                    倒序
+                  </button>
                 </div>
                 {/* 排序按钮：始终显示 */}
                 {!sorting && (

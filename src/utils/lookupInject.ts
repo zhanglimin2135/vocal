@@ -223,17 +223,69 @@ const LOOKUP_SCRIPT = String.raw`
       }
     }
 
+    /**
+     * 修正播放页 row 点击行为：
+     *   1. 点击 row（除 vocal-copy 按钮外）→ 直接播放，无需点两次
+     *   2. playing 高亮保持到下一句被点击才移除（播放完不自动清）
+     */
+    var _curPlayingRow = null;
+    function fixRowPlayback() {
+      var rows = document.querySelectorAll('#list .row');
+      for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        if (row.dataset.vocalFixed === '1') continue;
+        row.dataset.vocalFixed = '1';
+        row.addEventListener('click', function (e) {
+          if (e.target.closest('.vocal-copy')) return;
+          var self = this;
+          var playBtn = null;
+          var btns = self.querySelectorAll('button');
+          for (var b = 0; b < btns.length; b++) {
+            if (!btns[b].classList.contains('vocal-copy')) { playBtn = btns[b]; break; }
+          }
+          if (!playBtn) return;
+          // 清除所有 row 的 playing（包括原始播放页加的）
+          document.querySelectorAll('#list .row.playing').forEach(function (r) {
+            r.classList.remove('playing');
+          });
+          // 给当前 row 加 playing
+          self.classList.add('playing');
+          _curPlayingRow = self;
+          // 如果播放按钮当前不在 playing 状态，触发它播放
+          var isPlaying = playBtn.classList.contains('playing') ||
+            playBtn.classList.contains('on') ||
+            playBtn.classList.contains('active');
+          if (!isPlaying) {
+            playBtn.click();
+          }
+        }, false);
+      }
+      // 持续守护：如果原始播放页把 playing 清掉（如播放结束），重新加上
+      if (!fixRowPlayback._watching) {
+        fixRowPlayback._watching = true;
+        var guard = new MutationObserver(function () {
+          if (_curPlayingRow && !_curPlayingRow.classList.contains('playing')) {
+            _curPlayingRow.classList.add('playing');
+          }
+        });
+        var listEl = document.getElementById('list');
+        if (listEl) guard.observe(listEl, { attributes: true, subtree: true, attributeFilter: ['class'] });
+      }
+    }
+
     addCopyButtons();
+    fixRowPlayback();
     var timer = null;
     var mo = new MutationObserver(function () {
       if (timer) clearTimeout(timer);
-      timer = setTimeout(addCopyButtons, 120);
+      timer = setTimeout(function () { addCopyButtons(); fixRowPlayback(); }, 120);
     });
     (function observe() {
       var list = document.getElementById('list');
       if (list) {
         mo.observe(list, { childList: true, subtree: true });
         addCopyButtons();
+        fixRowPlayback();
       } else {
         setTimeout(observe, 400);
       }
