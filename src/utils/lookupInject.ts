@@ -1644,13 +1644,13 @@ const LOOKUP_SCRIPT = String.raw`
 
     /* ---------- 样式（挂在 document.head，vd- 前缀避免和播放页冲突） ---------- */
     var css = [
-      '#vdMask{position:fixed;inset:0;background:rgba(15,23,42,.58);backdrop-filter:blur(4px);',
-      'display:none;align-items:center;justify-content:center;padding:20px;z-index:2147483646;',
+      '#vdMask{position:fixed;inset:0;background:rgba(15,23,42,.58);backdrop-filter:blur(4px);' +
+      'display:none;align-items:flex-start;justify-content:center;padding:32px 20px;overflow:auto;z-index:2147483646;' +
       'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#1f2937;}',
       '#vdMask.show{display:flex;}',
       '#vdMask *{box-sizing:border-box;}',
-      '.vd-card{width:min(760px,100%);max-height:90vh;display:flex;flex-direction:column;background:#fff;',
-      'border-radius:20px;box-shadow:0 24px 64px rgba(15,23,42,.32);overflow:hidden;}',
+      '.vd-card{width:min(960px,100%);max-height:none;display:flex;flex-direction:column;background:#fff;' +
+      'border-radius:20px;box-shadow:0 24px 64px rgba(15,23,42,.32);overflow:hidden;margin:auto;}',
       '.vd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 22px 14px;',
       'border-bottom:1px solid #f1f5f9;}',
       '.vd-title{font-size:18px;font-weight:800;color:#0f172a;}',
@@ -1705,7 +1705,7 @@ const LOOKUP_SCRIPT = String.raw`
       '.vd-fix{color:#059669;font-weight:600;}',
       '.vd-del{color:#dc2626;text-decoration:line-through;}',
       '.vd-miss{background:#fef3c7;color:#92400e;border-radius:4px;padding:0 3px;}',
-      '.vd-results{max-height:46vh;overflow:auto;padding-right:4px;}',
+      '.vd-results{max-height:none;overflow:visible;padding-right:4px;}',
       '.vd-full{font-size:15px;line-height:2;color:#334155;word-break:break-word;}',
       '.vd-none{color:#94a3b8;}'
     ].join('');
