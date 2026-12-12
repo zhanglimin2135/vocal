@@ -701,16 +701,6 @@ body.embedded .workspace{gap:24px!important}
 /* reader 保持原来的 position:fixed; inset:0 —— 阅读时全屏沉浸式覆盖整个 iframe */
 /* 退出阅读后 JS 会隐藏 reader，列表页正常显示 */
 
-/* embedded 模式下 reader 顶栏简化：只显示书名 + 进度条 + 保存关闭按钮 */
-body.embedded .reader .head-page,            /* 页码 "第 1/1 页" */
-body.embedded .reader .act[data-action="mark-finished"], /* 标记读完 */
-body.embedded .reader .reader-tools,        /* 搜索/笔记/划词等工具按钮组 */
-body.embedded .reader .head-divider{        /* 分割线 */
-  display:none!important;
-}
-/* 进度条区域撑满，更宽敞 */
-body.embedded .reader .head-progress{flex:1;min-width:0}
-
 /* embedded 独立搜索条 */
 body.embedded .embedded-only-search{
   display:block!important;
