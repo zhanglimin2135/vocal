@@ -2755,21 +2755,21 @@ export default function StudyPage() {
               {/* 弹窗主体（select-none：计时检查时文字不可选中，配合上面的复制拦截彻底防抄写） */}
               <div className="relative min-w-0 flex-1 select-none overflow-hidden rounded-3xl bg-white shadow-2xl">
               {/* —— 顶部进度条 + 关闭按钮 —— */}
-              <div className="flex items-center justify-between border-b border-[#C7D5C0] bg-[#E8ECE3] px-8 py-4">
+              <div className="flex items-center justify-between border-b border-[#1A3B2F] bg-[#234C3F] px-8 py-4">
                 <div className="flex items-center gap-2">
-                  <Timer className="h-4 w-4 text-[#234C3F]" />
-                  <span className="text-sm font-bold text-[#234C3F]">
+                  <Timer className="h-4 w-4 text-[#C7D5C0]" />
+                  <span className="text-sm font-bold text-white">
                     第 <span className="font-black">{reciteIndex + 1}</span> / {reciteList.length} 个
-                    <span className="ml-1 font-normal text-[#5A6B60]/60">·</span>
-                    <span className="ml-1 text-[#E8A54B]">标星<span className="font-bold">{reciteStarredCount}</span>个</span>
-                    <span className="ml-1 font-normal text-[#5A6B60]/60">·</span>
+                    <span className="ml-1 font-normal text-[#C7D5C0]/50">·</span>
+                    <span className="ml-1 text-[#E8A54B] font-bold">标星<span className="font-black">{reciteStarredCount}</span>个</span>
+                    <span className="ml-1 font-normal text-[#C7D5C0]/50">·</span>
                     {(() => {
                       const total = reciteList.length;
                       const wrong = reciteStarredCount;
                       const correct = total - wrong;
                       const acc = total > 0 ? roundAccuracy((correct / total) * 100) : 100;
                       return (
-                        <span className={cn('ml-1 font-bold', acc >= 90 ? 'text-[#234C3F]' : 'text-[#8B3A2E]')}>
+                        <span className={cn('ml-1 font-bold', acc >= 90 ? 'text-[#9CA961]' : 'text-[#F5C2B3]')}>
                           准确率<span>{acc}</span>%
                         </span>
                       );
@@ -2779,15 +2779,15 @@ export default function StudyPage() {
                 <button
                   onClick={reciteClose}
                   title="退出计时背诵"
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-[#5A6B60] transition hover:bg-[#C7D5C0] hover:text-[#234C3F]"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-[#C7D5C0] transition hover:bg-[#1A3B2F] hover:text-white"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
               {/* 顶部进度条 —— 圆头 + 平滑过渡（跟随换词一点点滑动，非瞬移） */}
-              <div className="h-1.5 w-full rounded-full bg-slate-100">
+              <div className="h-1.5 w-full rounded-full bg-[#C7D5C0]/30">
                 <div
-                  className="h-full rounded-full bg-[#234C3F] transition-[width] duration-700 ease-out"
+                  className="h-full rounded-full bg-[#9CA961] transition-[width] duration-700 ease-out"
                   style={{ width: `${barWidthPct}%` }}
                 />
               </div>
