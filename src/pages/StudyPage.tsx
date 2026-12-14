@@ -2769,7 +2769,7 @@ export default function StudyPage() {
                       const correct = total - wrong;
                       const acc = total > 0 ? roundAccuracy((correct / total) * 100) : 100;
                       return (
-                        <span className={cn('ml-1 font-bold', acc >= 90 ? 'text-[#9CA961]' : 'text-[#F5C2B3]')}>
+                        <span className={cn('ml-1 font-bold', acc >= 90 ? 'text-[#D7E473]' : 'text-[#FFB199]')}>
                           准确率<span>{acc}</span>%
                         </span>
                       );
