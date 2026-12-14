@@ -330,15 +330,15 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
 
         <div className="relative min-w-0 flex-1 select-none overflow-hidden rounded-3xl bg-white shadow-2xl">
           {/* 顶部统计 */}
-          <div className="flex items-center justify-between border-b border-white/10 bg-[#234C3F] px-6 py-4 sm:px-8">
+          <div className="flex items-center justify-between border-b border-[#1A3B2F] bg-[#234C3F] px-6 py-4 sm:px-8">
             <div className="flex items-center gap-2">
-              <Timer className="h-4 w-4 text-white" />
+              <Timer className="h-4 w-4 text-[#C7D5C0]" />
               <span className="text-sm font-bold text-white">
-                第 <span className="text-[#C7D5C0]">{index + 1}</span> / {list.length} 个
-                <span className="ml-1 font-normal text-[#C7D5C0]/60">·</span>
-                <span className="ml-1 text-amber-300">标星<span className="font-bold">{starredCount}</span>个</span>
-                <span className="ml-1 font-normal text-[#C7D5C0]/60">·</span>
-                <span className={cn('ml-1 font-bold', accNow >= 90 ? 'text-[#C7D5C0]' : 'text-[#F0A99F]')}>
+                第 <span className="font-black">{index + 1}</span> / {list.length} 个
+                <span className="ml-1 font-normal text-[#C7D5C0]/50">·</span>
+                <span className="ml-1 text-[#E8A54B] font-bold">标星<span className="font-black">{starredCount}</span>个</span>
+                <span className="ml-1 font-normal text-[#C7D5C0]/50">·</span>
+                <span className={cn('ml-1 font-bold', accNow >= 90 ? 'text-[#D7E473]' : 'text-[#FFB199]')}>
                   准确率<span>{accNow}</span>%
                 </span>
               </span>
@@ -346,15 +346,15 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
             <button
               onClick={onClose}
               title="退出计时背诵"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[#C7D5C0] transition hover:bg-[#1A3B2F] hover:text-white"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
           {/* 进度条 */}
-          <div className="h-1.5 w-full rounded-full bg-slate-100">
+          <div className="h-1.5 w-full rounded-full bg-[#C7D5C0]/30">
             <div
-              className="h-full rounded-full bg-[#234C3F] transition-[width] duration-700 ease-out"
+              className="h-full rounded-full bg-[#9CA961] transition-[width] duration-700 ease-out"
               style={{ width: `${barWidth}%` }}
             />
           </div>
@@ -446,21 +446,22 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
                 <p className="mt-4 text-sm font-medium text-[#5A6B60]">
                   点击喇叭播放发音，尝试回想单词和释义
                 </p>
-                <div className="mt-4 min-h-[2.5rem]">
+                {/* 下方固定最小高度容器，revealed 前后高度不抖动 */}
+                <div className="mt-4 min-h-[7rem] flex items-center justify-center">
                   {revealed ? (
                     <button
                       onClick={() => setRevealed(false)}
                       className="w-full cursor-pointer bg-transparent focus:outline-none"
                       title="点击收起（↑）"
                     >
-                      <p className="break-words text-4xl font-black tracking-tight text-slate-900">{cur.word}</p>
-                      <div className="mx-auto my-4 h-px w-16 bg-[#C7D5C0]" />
+                      <p className="break-words text-4xl font-black leading-tight tracking-tight text-slate-900">{cur.word}</p>
+                      <div className="mx-auto my-3 h-px w-16 bg-[#C7D5C0]" />
                       <p className="break-words text-xl leading-relaxed text-slate-900">{cur.meaning}</p>
                     </button>
                   ) : (
                     <button
                       onClick={() => setRevealed(true)}
-                      className="text-4xl font-black tracking-tight text-slate-400 opacity-40 focus:outline-none"
+                      className="text-4xl font-black leading-tight tracking-tight text-slate-400 opacity-40 focus:outline-none"
                     >
                       显示单词和释义
                     </button>
