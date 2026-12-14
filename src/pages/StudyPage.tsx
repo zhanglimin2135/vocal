@@ -2895,20 +2895,21 @@ export default function StudyPage() {
                       <Volume2 className="h-4 w-4" />
                       播放发音
                     </button>
-                    {/* 下方：点击查看/收起单词（同一块区域点击或 ↑ 键均可切换） */}
-                    <div className="mt-3 min-h-[2.5rem]">
+                    {/* 下方：固定最小高度容器，revealed 前后高度不抖动；
+                        text-4xl 单词一行 ≈ 3.15rem，给 min-h-[3.5rem] 足够 */}
+                    <div className="mt-3 min-h-[3.5rem] flex items-center justify-center">
                       {reciteRevealed ? (
                         <button
                           onClick={toggleReveal}
                           title="点击收起（↑）"
-                          className="w-full cursor-pointer break-words bg-transparent text-4xl font-black tracking-tight text-slate-900 focus:outline-none"
+                          className="w-full cursor-pointer break-words bg-transparent text-4xl font-black leading-tight tracking-tight text-slate-900 focus:outline-none"
                         >
                           {cur.word}
                         </button>
                       ) : (
                         <button
                           onClick={toggleReveal}
-                          className="text-4xl font-black tracking-tight text-slate-400 opacity-40 focus:outline-none"
+                          className="text-4xl font-black leading-tight tracking-tight text-slate-400 opacity-40 focus:outline-none"
                         >
                           点击查看单词
                         </button>
@@ -2917,6 +2918,8 @@ export default function StudyPage() {
                   </div>
                 ) : (
                   // ===== 听音辨义：上方播放发音，下方点击查看单词+释义 =====
+                  // 下方内容区固定最小高度（= revealed 状态下单词1行 + 分隔线 + 释义1行），
+                  // 保证显示意思后弹窗整体高度不变，除非内容超过一行自动撑开
                   <div className="text-center">
                     {/* 上方：大号播放发音按钮 */}
                     <button
@@ -2929,18 +2932,18 @@ export default function StudyPage() {
                     <p className="mt-4 text-sm font-medium text-[#5A6B60]">
                       点击喇叭播放发音，尝试回想单词和释义
                     </p>
-                    {/* 下方：点击查看/收起单词和释义（点击内容或 ↑ 键均可切换） */}
-                    <div className="mt-4 min-h-[2.5rem]">
+                    {/* 下方：固定最小高度容器，revealed 前后高度不抖动 */}
+                    <div className="mt-4 min-h-[7rem] flex items-center justify-center">
                       {reciteRevealed ? (
                         <button
                           onClick={toggleReveal}
                           title="点击收起（↑）"
                           className="w-full cursor-pointer focus:outline-none"
                         >
-                          <p className="break-words text-4xl font-black tracking-tight text-[#234C3F]">
+                          <p className="break-words text-4xl font-black leading-tight tracking-tight text-[#234C3F]">
                             {cur.word}
                           </p>
-                          <div className="mx-auto my-4 h-px w-16 bg-[#C7D5C0]" />
+                          <div className="mx-auto my-3 h-px w-16 bg-[#C7D5C0]" />
                           <p className="break-words text-xl leading-relaxed text-slate-700">
                             {cur.meaning}
                           </p>
