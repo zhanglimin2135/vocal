@@ -62,8 +62,9 @@ export function appendOrCreate(
   units: CollectionUnit[],
   words: LookupResult[],
   opts: {
-    mode: 'append' | 'new';
+    mode: 'append' | 'new' | 'pick';
     nameHint?: string; // 新单元时的手动命名（可含「真题* / 或其他出处」）
+    targetUnitId?: string; // pick 模式下要追加到的目标单元 id
   },
 ): { next: CollectionUnit[]; added: number; overflow: boolean; atLimit: boolean } {
   const cleaned: WordEntry[] = words
@@ -86,13 +87,17 @@ export function appendOrCreate(
   const atLimit = current + take.length >= COLLECTION_LIMIT;
 
   let next = [...units];
-  if (opts.mode === 'append' && next.length > 0) {
-    // 追加到最上面的单元（最近一次新建的）；注意用户说的「上一单元」就是「上一次添加的」
-    // 因为每次新建单元都 unshift 到最前，所以 units[0] 就是上一次的
-    const top = next[0];
-    const seen = new Set(top.words.map((w) => w.word.toLowerCase()));
-    const fresh = take.filter((w) => !seen.has(w.word.toLowerCase()));
-    next[0] = { ...top, words: [...top.words, ...fresh] };
+  if ((opts.mode === 'append' || opts.mode === 'pick') && next.length > 0) {
+    // pick 模式用指定 id，否则（append）默认 units[0]
+    const idx = opts.mode === 'pick' && opts.targetUnitId
+      ? next.findIndex((u) => u.id === opts.targetUnitId)
+      : 0;
+    if (idx >= 0) {
+      const target = next[idx];
+      const seen = new Set(target.words.map((w) => w.word.toLowerCase()));
+      const fresh = take.filter((w) => !seen.has(w.word.toLowerCase()));
+      next[idx] = { ...target, words: [...target.words, ...fresh] };
+    }
   } else {
     const base = (opts.nameHint || '').trim() || '生词';
     const name = `${base} · ${formatMonthDay(Date.now())}`;

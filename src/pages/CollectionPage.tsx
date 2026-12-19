@@ -115,7 +115,8 @@ export default function CollectionPage() {
   const [progress, setProgress] = useState({ done: 0, total: 0, current: '' });
   const [parsedBatch, setParsedBatch] = useState<LookupResult[] | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
-  const [modeConfirm, setModeConfirm] = useState<'append' | 'new'>('new');
+  const [modeConfirm, setModeConfirm] = useState<'append' | 'new' | 'pick'>('new');
+  const [targetUnitId, setTargetUnitId] = useState<string>('');
   const [nameHint, setNameHint] = useState('真题2026');
   const [limitPopup, setLimitPopup] = useState<null | { total: number; threshold: number; atLimit: boolean; overflow: boolean }>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
@@ -170,25 +171,35 @@ export default function CollectionPage() {
 
   const confirmImport = async () => {
     if (!parsedBatch || parsedBatch.length === 0) return;
+    // pick 模式需要先选一个目标单元
+    if (modeConfirm === 'pick' && !targetUnitId) { showToast('请先选择一个已有单元'); return; }
     // 计算两种模式下的数量，判断是否超限
     const current = totalWordCount(units);
-    // 上一单元（最前的）去重后 room
-    const topWords = modeConfirm === 'append' && units.length > 0
-      ? units[0].words.map((w) => w.word.toLowerCase())
-      : [];
-    const deduped = parsedBatch.filter((w) => !topWords.includes(w.word.toLowerCase()));
+    // 目标单元（pick）或 上一单元（append）去重后 room
+    const target = modeConfirm === 'pick'
+      ? units.find((u) => u.id === targetUnitId)
+      : modeConfirm === 'append' && units.length > 0
+        ? units[0]
+        : null;
+    const targetWords = target ? target.words.map((w) => w.word.toLowerCase()) : [];
+    const deduped = parsedBatch.filter((w) => !targetWords.includes(w.word.toLowerCase()));
     const room = Math.max(0, COLLECTION_LIMIT - current);
     const take = deduped.slice(0, room);
     const overflow = take.length < deduped.length;
     const newTotal = current + take.length;
 
-    const updated = appendOrCreate(units, parsedBatch, { mode: modeConfirm, nameHint });
+    const updated = appendOrCreate(units, parsedBatch, {
+      mode: modeConfirm,
+      nameHint,
+      targetUnitId: modeConfirm === 'pick' ? targetUnitId : undefined,
+    });
     setUnits(updated.next);
 
     // 清零
     setInputRaw('');
     setParsedBatch(null);
     setShowConfirm(false);
+    setTargetUnitId('');
     setInputOpen(false);
 
     // 上限提示（达到阈值就弹）
@@ -456,14 +467,53 @@ export default function CollectionPage() {
                   <div className="mt-1 text-[11px] text-white">单元名 = 手动文字 + 添加时间（月日）</div>
                 </button>
                 <button
-                  onClick={() => { setModeConfirm('append'); setShowConfirm(true); }}
+                  onClick={() => { setModeConfirm('pick'); setTargetUnitId(''); setShowConfirm(true); }}
                   disabled={units.length === 0}
                   className="rounded-xl border border-slate-200 bg-white p-3 text-left hover:bg-slate-50 disabled:opacity-40"
                 >
-                  <div className="text-sm font-bold text-slate-700">↳ 追加到上一单元</div>
-                  <div className="mt-1 text-[11px] text-slate-400">汇总到最上面那个单元的末尾</div>
+                  <div className="text-sm font-bold text-slate-700">📂 选择已有词表</div>
+                  <div className="mt-1 text-[11px] text-slate-400">从现有单元中选一个追加进去</div>
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 选择已有词表 —— 单元列表 */}
+      {showConfirm && modeConfirm === 'pick' && (
+        <div className="fixed inset-0 z-[2147483647] flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
+            <h4 className="text-sm font-bold text-slate-900">选择要追加到的单元</h4>
+            <div className="mt-3 max-h-64 space-y-1 overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-2">
+              {units.map((u) => (
+                <button
+                  key={u.id}
+                  onClick={() => setTargetUnitId(u.id)}
+                  className={cn(
+                    'flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition',
+                    targetUnitId === u.id
+                      ? 'bg-[#E8ECE3] text-[#234C3F] ring-1 ring-[#9CA961]'
+                      : 'bg-white text-slate-700 hover:bg-slate-100',
+                  )}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    {targetUnitId === u.id && <Check className="h-4 w-4 shrink-0 text-[#234C3F]" />}
+                    <span className="truncate font-semibold">{u.name}</span>
+                  </span>
+                  <span className="ml-2 shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-500">
+                    {u.words.length} 词
+                  </span>
+                </button>
+              ))}
+            </div>
+            <div className="mt-4 flex justify-end gap-2">
+              <button onClick={() => { setShowConfirm(false); setTargetUnitId(''); }} className="rounded-xl border border-slate-200 px-4 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-50">取消</button>
+              <button
+                onClick={() => confirmImport()}
+                disabled={!targetUnitId}
+                className="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white enabled:hover:brightness-95 disabled:opacity-40"
+              >确认追加</button>
             </div>
           </div>
         </div>
@@ -487,21 +537,6 @@ export default function CollectionPage() {
             <div className="mt-4 flex justify-end gap-2">
               <button onClick={() => setShowConfirm(false)} className="rounded-xl border border-slate-200 px-4 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-50">取消</button>
               <button onClick={() => confirmImport()} className="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#E8ECE3]0">确认添加</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {showConfirm && modeConfirm === 'append' && (
-        <div className="fixed inset-0 z-[2147483647] flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
-            <h4 className="text-sm font-bold text-slate-900">追加到上一单元？</h4>
-            <p className="mt-1 text-xs text-slate-500">
-              把这 <b>{parsedBatch?.length}</b> 个单词汇总到当前最上面的单元「<b>{units[0]?.name}</b>」末尾。
-            </p>
-            <div className="mt-4 flex justify-end gap-2">
-              <button onClick={() => setShowConfirm(false)} className="rounded-xl border border-slate-200 px-4 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-50">取消</button>
-              <button onClick={() => confirmImport()} className="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#E8ECE3]0">确认追加</button>
             </div>
           </div>
         </div>

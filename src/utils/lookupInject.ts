@@ -663,8 +663,153 @@ const LOOKUP_SCRIPT = String.raw`
     return pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   }
 
-  /** 把当前生词本整体导入首页固定词表「生词整理」，作为最上面的一个新单元 */
-  function importToCollection() {
+  /** 弹出保存方式选择（新建单元 / 选择已有词表） */
+  var savePickOverlay = null;
+  function openSavePick() {
+    var list = loadBook();
+    if (!list.length) { toast('生词本还是空的'); return; }
+
+    var units = [];
+    try {
+      var raw = localStorage.getItem(COLLECTION_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      units = Array.isArray(arr) ? arr : [];
+    } catch (e) { units = []; }
+
+    // 遮罩
+    var overlay = el('div', 'vocalSavePick');
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);z-index:2147483647;display:flex;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;';
+
+    var card = el('div', 'vocalSavePickCard');
+    card.style.cssText = 'background:#fff;border-radius:16px;padding:22px;width:92%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.2);';
+
+    var title = el('div', 'vocalSavePickTitle');
+    title.style.cssText = 'font-size:15px;font-weight:700;color:#0f172a;margin-bottom:6px;';
+    title.textContent = '保存 ' + list.length + ' 个生词到生词整理';
+
+    var sub = el('div', 'vocalSavePickSub');
+    sub.style.cssText = 'font-size:12px;color:#64748b;margin-bottom:16px;';
+    sub.textContent = '选择保存方式';
+
+    // 方式一：新建单元
+    var btnNew = el('button', 'vocalSaveOpt');
+    btnNew.style.cssText = 'display:block;width:100%;text-align:left;background:#E8ECE3;border:1px solid #C7D5C0;border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:all .15s;';
+    btnNew.innerHTML = '<div style="font-size:13px;font-weight:700;color:#234C3F;">✦ 添加为新单元</div><div style="font-size:11px;color:#5A6B60;margin-top:3px;">作为最上面的一个新单元</div>';
+    btnNew.onmouseover = function () { btnNew.style.background = '#E0E8DF'; };
+    btnNew.onmouseout = function () { btnNew.style.background = '#E8ECE3'; };
+    btnNew.onclick = function () { closeSavePick(); doImportToCollection('new', null); };
+    card.appendChild(title);
+    card.appendChild(sub);
+    card.appendChild(btnNew);
+
+    // 方式二：选择已有词表（仅当 units.length > 0 时显示）
+    if (units.length > 0) {
+      var btnPick = el('button', 'vocalSaveOpt');
+      btnPick.style.cssText = 'display:block;width:100%;text-align:left;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;cursor:pointer;transition:all .15s;';
+      btnPick.innerHTML = '<div style="font-size:13px;font-weight:700;color:#334155;">📂 选择已有词表</div><div style="font-size:11px;color:#94a3b8;margin-top:3px;">从现有单元中选一个追加进去</div>';
+      btnPick.onmouseover = function () { btnPick.style.background = '#f8fafc'; btnPick.style.borderColor = '#cbd5e1'; };
+      btnPick.onmouseout = function () { btnPick.style.background = '#fff'; btnPick.style.borderColor = '#e2e8f0'; };
+      btnPick.onclick = function () { showUnitList(units); };
+      card.appendChild(btnPick);
+    } else {
+      var hint = el('div', 'vocalSaveHint');
+      hint.style.cssText = 'font-size:11px;color:#94a3b8;margin-top:4px;padding:8px 12px;background:#f8fafc;border-radius:8px;';
+      hint.textContent = '（还没有任何单元，添加为新单元即可）';
+      card.appendChild(hint);
+    }
+
+    // 取消
+    var foot = el('div', 'vocalSaveFoot');
+    foot.style.cssText = 'display:flex;justify-content:flex-end;margin-top:16px;';
+    var cancelBtn = el('button', 'vocalSaveCancel', '取消');
+    cancelBtn.style.cssText = 'padding:6px 16px;font-size:12px;font-weight:600;color:#64748b;background:#fff;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer;transition:all .15s;';
+    cancelBtn.onmouseover = function () { cancelBtn.style.background = '#f8fafc'; };
+    cancelBtn.onmouseout = function () { cancelBtn.style.background = '#fff'; };
+    cancelBtn.onclick = closeSavePick;
+    foot.appendChild(cancelBtn);
+    card.appendChild(foot);
+
+    overlay.appendChild(card);
+    overlay.onclick = function (e) { if (e.target === overlay) closeSavePick(); };
+    document.body.appendChild(overlay);
+    savePickOverlay = overlay;
+  }
+
+  function closeSavePick() {
+    if (savePickOverlay) {
+      savePickOverlay.remove();
+      savePickOverlay = null;
+    }
+  }
+
+  /** 显示单元列表供选择 */
+  function showUnitList(units) {
+    if (!savePickOverlay) return;
+    var card = savePickOverlay.querySelector('.vocalSavePickCard') || savePickOverlay.firstChild;
+    card.innerHTML = '';
+
+    var title = el('div');
+    title.style.cssText = 'font-size:15px;font-weight:700;color:#0f172a;margin-bottom:4px;';
+    title.textContent = '选择要追加到的单元';
+
+    var listWrap = el('div');
+    listWrap.style.cssText = 'max-height:300px;overflow:auto;border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:6px;margin:10px 0;';
+
+    var pickedId = null;
+    units.forEach(function (u) {
+      var row = el('button');
+      row.type = 'button';
+      row.style.cssText = 'display:flex;width:100%;align-items:center;justify-content:space-between;padding:10px 12px;background:#fff;border:none;border-radius:8px;cursor:pointer;margin-bottom:2px;text-align:left;transition:all .15s;';
+      var nameSpan = el('span');
+      nameSpan.style.cssText = 'font-size:13px;font-weight:600;color:#334155;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+      nameSpan.textContent = u.name || '（未命名）';
+      var countSpan = el('span');
+      countSpan.style.cssText = 'font-size:11px;color:#64748b;background:#f1f5f9;padding:2px 8px;border-radius:10px;flex-shrink:0;margin-left:8px;';
+      countSpan.textContent = (u.words ? u.words.length : 0) + ' 词';
+      row.appendChild(nameSpan);
+      row.appendChild(countSpan);
+      row.onclick = function () {
+        pickedId = u.id;
+        // 视觉高亮
+        Array.prototype.forEach.call(listWrap.children, function (c) {
+          c.style.background = '#fff'; c.style.borderLeft = '3px solid transparent';
+        });
+        row.style.background = '#E8ECE3'; row.style.borderLeft = '3px solid #9CA961';
+      };
+      listWrap.appendChild(row);
+    });
+
+    var foot = el('div');
+    foot.style.cssText = 'display:flex;justify-content:flex-end;gap:8px;';
+    var backBtn = el('button');
+    backBtn.type = 'button';
+    backBtn.textContent = '← 返回';
+    backBtn.style.cssText = 'padding:6px 14px;font-size:12px;font-weight:600;color:#64748b;background:#fff;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer;';
+    backBtn.onclick = function () { closeSavePick(); openSavePick(); };
+    var okBtn = el('button');
+    okBtn.type = 'button';
+    okBtn.textContent = '确认追加';
+    okBtn.style.cssText = 'padding:6px 14px;font-size:12px;font-weight:600;color:#fff;background:#234C3F;border:none;border-radius:8px;cursor:pointer;opacity:.5;';
+    okBtn.disabled = true;
+    var checkPicked = setInterval(function () {
+      if (pickedId) { okBtn.style.opacity = '1'; okBtn.disabled = false; clearInterval(checkPicked); }
+    }, 100);
+    okBtn.onclick = function () {
+      if (!pickedId) return;
+      clearInterval(checkPicked);
+      closeSavePick();
+      doImportToCollection('pick', pickedId);
+    };
+    foot.appendChild(backBtn);
+    foot.appendChild(okBtn);
+
+    card.appendChild(title);
+    card.appendChild(listWrap);
+    card.appendChild(foot);
+  }
+
+  /** 实际执行导入：mode='new' 或 mode='pick'（追加到 targetUnitId） */
+  function doImportToCollection(mode, targetUnitId) {
     var list = loadBook();
     if (!list.length) { toast('生词本还是空的'); return; }
 
@@ -685,6 +830,7 @@ const LOOKUP_SCRIPT = String.raw`
       return;
     }
 
+    // 构造导入的单词数组（去重 + 上限）
     var seen = {};
     var words = [];
     for (var i = 0; i < list.length && words.length < room; i++) {
@@ -703,13 +849,28 @@ const LOOKUP_SCRIPT = String.raw`
     }
     if (!words.length) { toast('没有可导入的单词'); return; }
 
-    var unit = {
-      id: 'u_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7),
-      name: (PAGE_TITLE || '精听生词') + ' · ' + fmtStamp(Date.now()),
-      createdAt: Date.now(),
-      words: words
-    };
-    units.unshift(unit);
+    if (mode === 'pick' && targetUnitId) {
+      // 追加到指定单元
+      for (var idx = 0; idx < units.length; idx++) {
+        if (units[idx].id === targetUnitId) {
+          var existing = units[idx].words || [];
+          var existingKeys = {};
+          for (var k = 0; k < existing.length; k++) existingKeys[String(existing[k].word).toLowerCase()] = true;
+          var fresh = words.filter(function (w) { return !existingKeys[w.word.toLowerCase()]; });
+          units[idx] = Object.assign({}, units[idx], { words: existing.concat(fresh) });
+          break;
+        }
+      }
+    } else {
+      // 新建单元（默认）
+      var unit = {
+        id: 'u_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7),
+        name: (PAGE_TITLE || '精听生词') + ' · ' + fmtStamp(Date.now()),
+        createdAt: Date.now(),
+        words: words
+      };
+      units.unshift(unit);
+    }
 
     try {
       localStorage.setItem(COLLECTION_KEY, JSON.stringify(units));
@@ -719,6 +880,11 @@ const LOOKUP_SCRIPT = String.raw`
     } catch (e) {
       toast('导入失败：浏览器本地存储不可用');
     }
+  }
+
+  /** 把当前生词本整体导入首页固定词表「生词整理」 */
+  function importToCollection() {
+    openSavePick();
   }
 
   /** 生词本面板：标题 + 数量 + 检查 + 列表 + 一键复制（参考导出错词卡片） */
