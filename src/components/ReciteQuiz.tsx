@@ -220,10 +220,12 @@ export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Pro
     const rightCount = total - wrongCount;
     const acc = total === 0 ? 100 : Math.round((rightCount / total) * 100);
     const statsLine = `共 ${total} 词 · 错 ${wrongCount} · 对 ${rightCount}，准确率 ${acc}%`;
+    // 复制文本标题去掉单元名里的日期后缀（如「真题2026 · 12-24」→「真题2026」）
+    const copyTitle = title.replace(/\s*·\s*\d{1,2}-\d{1,2}\s*$/, '').trim() || title;
     const copyContent = [
-      `${title} 错词`,
+      `${copyTitle} 错词`,
       statsLine,
-      ...wrong.map((w, i) => `${i + 1}\t${w.word}\t${w.meaning}`),
+      ...wrong.map((w, i) => `${i + 1}、${w.word}\t${w.meaning}`),
     ].join('\n');
 
     return (

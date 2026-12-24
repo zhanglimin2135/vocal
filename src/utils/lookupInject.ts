@@ -1349,13 +1349,14 @@ const LOOKUP_SCRIPT = String.raw`
     copyBtn.type = 'button';
     copyBtn.innerHTML = ICON.copy + '<span>一键复制</span>';
     copyBtn.onclick = function () {
-      // 格式同导出标星：第 1 行标题，第 2 行统计，之后每行「序号\t单词\t释义」
+      // 格式同导出标星：第 1 行「标题 错词」，第 2 行统计，之后每行「序号、单词\t释义」
+      var cleanTitle = String(PAGE_TITLE || '').replace(/\s*·\s*\d{1,2}-\d{1,2}\s*$/, '').trim() || PAGE_TITLE;
       var lines = [
-        PAGE_TITLE,
+        cleanTitle + ' 错词',
         '共 ' + total + ' 词 · 错 ' + starredCount + ' · 对 ' + rightCount + '，准确率 ' + acc + '%'
       ];
       for (var k = 0; k < wrong.length; k++) {
-        lines.push((k + 1) + '\t' + wrong[k].word + '\t' + (wrong[k].meaning || ''));
+        lines.push((k + 1) + '、' + wrong[k].word + '\t' + (wrong[k].meaning || ''));
       }
       copyToClipboard(lines.join('\n'));
     };
