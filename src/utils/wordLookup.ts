@@ -17,8 +17,52 @@ export interface LookupResult {
   pos: string;        // 保留字段（释义中已含词性，此处不再重复拼接）
 }
 
+const CACHE_KEY = 'vocal_lookup_cache_v1';
 const cache = new Map<string, LookupResult>();
 let cbSeq = 0;
+
+/** 从 localStorage 载入持久缓存，避免刷新后重复抓取 */
+function loadCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return;
+    const obj = JSON.parse(raw) as Record<string, LookupResult>;
+    for (const k of Object.keys(obj)) {
+      const v = obj[k];
+      if (v && typeof v.word === 'string' && typeof v.meaning === 'string') cache.set(k, v);
+    }
+  } catch { /* ignore */ }
+}
+loadCache();
+
+let saveTimer: number | null = null;
+/** 延后写盘，避免频繁 JSON.stringify */
+function persistCache() {
+  if (saveTimer) window.clearTimeout(saveTimer);
+  saveTimer = window.setTimeout(() => {
+    try {
+      const obj: Record<string, LookupResult> = {};
+      cache.forEach((v, k) => { obj[k] = v; });
+      localStorage.setItem(CACHE_KEY, JSON.stringify(obj));
+    } catch { /* ignore */ }
+  }, 800);
+}
+
+/** 带超时的 fetch：超时返回 null，避免个别接口卡死整批抓取 */
+async function fetchWithTimeout(url: string, ms: number): Promise<Response | null> {
+  if (typeof AbortController === 'undefined') {
+    try { return await fetch(url); } catch { return null; }
+  }
+  const ctrl = new AbortController();
+  const timer = window.setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { signal: ctrl.signal });
+  } catch {
+    return null;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
 
 /** 有道发音地址（type 1=英音, 2=美音） */
 export function youdaoVoice(word: string, type: 1 | 2): string {
@@ -32,7 +76,7 @@ export function baiduVoice(word: string, accent: 'uk' | 'us' = 'us'): string {
 }
 
 /** JSONP 请求（用于有道接口，绕过 CORS） */
-function jsonp<T>(url: string, param: string, timeout = 7000): Promise<T | null> {
+function jsonp<T>(url: string, param: string, timeout = 4000): Promise<T | null> {
   return new Promise((resolve) => {
     const name = `__vocal_cb_${Date.now().toString(36)}_${cbSeq++}`;
     const script = document.createElement('script');
@@ -88,7 +132,7 @@ async function youdaoExplain(word: string): Promise<string> {
   return trimMeaning(String(picked.explain || '').trim());
 }
 
-/** 音标：dictionaryapi.dev（带简单词形还原） */
+/** 音标：dictionaryapi.dev（带简单词形还原；每个词形限时 2s，最多试 3 个） */
 async function fetchPhonetics(word: string): Promise<{ uk: string; us: string }> {
   if (/[\u4e00-\u9fa5]/.test(word) || word.includes(' ')) return { uk: '', us: '' };
   const base = word.trim().toLowerCase();
@@ -98,12 +142,12 @@ async function fetchPhonetics(word: string): Promise<{ uk: string; us: string }>
     base.replace(/es$/, ''),
     base.replace(/ed$/, ''),
     base.replace(/ing$/, ''),
-  ])).filter(Boolean);
+  ])).filter(Boolean).slice(0, 3);
 
   for (const form of forms) {
     try {
-      const r = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(form)}`);
-      if (!r.ok) continue;
+      const r = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(form)}`, 2000);
+      if (!r || !r.ok) continue;
       const arr = await r.json();
       if (!Array.isArray(arr) || arr.length === 0) continue;
       let uk = '';
@@ -130,8 +174,8 @@ async function fetchPhonetics(word: string): Promise<{ uk: string; us: string }>
 /** MyMemory 兜底翻译 */
 async function fallbackMyMemory(word: string): Promise<string> {
   try {
-    const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|zh-CN`);
-    if (!res.ok) return '';
+    const res = await fetchWithTimeout(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|zh-CN`, 3500);
+    if (!res || !res.ok) return '';
     const json = await res.json();
     const t = json?.responseData?.translatedText;
     return typeof t === 'string' ? t.trim() : '';
@@ -143,6 +187,7 @@ async function fallbackMyMemory(word: string): Promise<string> {
 /**
  * 查一个单词/短语：释义（含词性）+ 英/美音标 + 发音地址
  * 抓取失败时 meaning 仍会返回兜底文本，不会抛错
+ * 释义优先返回：音标只给 2.5s 预算，超时就不等了（释义已足够展示）
  */
 export async function lookupWord(raw: string): Promise<LookupResult> {
   const word = raw.trim();
@@ -152,11 +197,16 @@ export async function lookupWord(raw: string): Promise<LookupResult> {
   const key = word.toLowerCase();
   if (cache.has(key)) return cache.get(key)!;
 
-  const [explain, phonetics] = await Promise.all([
-    youdaoExplain(word).catch(() => ''),
+  const explainPromise = youdaoExplain(word).catch(() => '');
+  // 音标有独立预算，超时直接返回空，绝不阻塞释义
+  const phoneticPromise = Promise.race([
     fetchPhonetics(word).catch(() => ({ uk: '', us: '' })),
+    new Promise<{ uk: string; us: string }>((resolve) => window.setTimeout(() => resolve({ uk: '', us: '' }), 2500)),
   ]);
+
+  const explain = await explainPromise;
   const meaning = explain || (await fallbackMyMemory(word));
+  const phonetics = await phoneticPromise;
 
   const result: LookupResult = {
     word,
@@ -168,14 +218,15 @@ export async function lookupWord(raw: string): Promise<LookupResult> {
     pos: '',
   };
   cache.set(key, result);
+  persistCache();
   return result;
 }
 
-/** 并发批量抓取 */
+/** 并发批量抓取（默认 8 路并发，显著快于之前的 4 路） */
 export async function lookupBatch(
   words: string[],
   onProgress?: (done: number, total: number, current: string) => void,
-  concurrency = 4,
+  concurrency = 8,
 ): Promise<LookupResult[]> {
   const clean = Array.from(new Set(words.map((w) => w.trim()).filter(Boolean)));
   const out: LookupResult[] = new Array(clean.length);

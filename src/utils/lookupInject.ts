@@ -1585,7 +1585,8 @@ const LOOKUP_SCRIPT = String.raw`
       function (res) {
         var entries = res && res.data && res.data.entries;
         cb(Array.isArray(entries) ? entries : null);
-      }
+      },
+      4000
     );
   }
 
@@ -1598,47 +1599,69 @@ const LOOKUP_SCRIPT = String.raw`
       function (res) {
         var list = res && res.data;
         cb(Array.isArray(list) ? list : null);
-      }
+      },
+      3500
     );
+  }
+
+  /** 带超时的 JSON 抓取：超时直接放弃，避免个别接口卡住整个查询 */
+  function fetchJsonTimed(url, ms, cb) {
+    var settled = false;
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (settled) return;
+      settled = true;
+      try { if (ctrl) ctrl.abort(); } catch (e) { /* ignore */ }
+      cb(null);
+    }, ms);
+
+    function done(v) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cb(v);
+    }
+
+    try {
+      fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (json) { done(json); })
+        .catch(function () { done(null); });
+    } catch (e) { done(null); }
   }
 
   /** 英/美音标：依次尝试原形、小写、去词缀词根（复数/过去式/进行时等） */
   function fetchPhonetics(word, cb) {
     var empty = { uk: '', us: '', ukAudio: '', usAudio: '' };
-    var forms = wordForms(word);
+    var forms = wordForms(word).slice(0, 3);
 
     function tryAt(idx, acc) {
       if (idx >= forms.length) { cb(acc || empty); return; }
-      try {
-        fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(forms[idx]))
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (arr) {
-            var found = null;
-            if (Array.isArray(arr) && arr.length) {
-              found = { uk: '', us: '', ukAudio: '', usAudio: '' };
-              for (var i = 0; i < arr.length; i++) {
-                var phs = (arr[i] && arr[i].phonetics) || [];
-                for (var j = 0; j < phs.length; j++) {
-                  var p = phs[j] || {};
-                  var audio = String(p.audio || '');
-                  var text = String(p.text || '');
-                  if (!found.us && /[-_]us\./i.test(audio)) { found.us = text; found.usAudio = audio; }
-                  if (!found.uk && /[-_]uk\./i.test(audio)) { found.uk = text; found.ukAudio = audio; }
-                }
-              }
-              if (!found.uk && !found.us) {
-                var single = (arr[0] && arr[0].phonetic) || '';
-                if (!single && arr[0] && arr[0].phonetics && arr[0].phonetics[0]) {
-                  single = arr[0].phonetics[0].text || '';
-                }
-                found.uk = single;
-              }
-              if (!found.uk && !found.us) found = null;
+      fetchJsonTimed('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(forms[idx]), 2000, function (arr) {
+        var found = null;
+        if (Array.isArray(arr) && arr.length) {
+          found = { uk: '', us: '', ukAudio: '', usAudio: '' };
+          for (var i = 0; i < arr.length; i++) {
+            var phs = (arr[i] && arr[i].phonetics) || [];
+            for (var j = 0; j < phs.length; j++) {
+              var p = phs[j] || {};
+              var audio = String(p.audio || '');
+              var text = String(p.text || '');
+              if (!found.us && /[-_]us\./i.test(audio)) { found.us = text; found.usAudio = audio; }
+              if (!found.uk && /[-_]uk\./i.test(audio)) { found.uk = text; found.ukAudio = audio; }
             }
-            if (found) cb(found); else tryAt(idx + 1, acc);
-          })
-          .catch(function () { tryAt(idx + 1, acc); });
-      } catch (e) { tryAt(idx + 1, acc); }
+          }
+          if (!found.uk && !found.us) {
+            var single = (arr[0] && arr[0].phonetic) || '';
+            if (!single && arr[0] && arr[0].phonetics && arr[0].phonetics[0]) {
+              single = arr[0].phonetics[0].text || '';
+            }
+            found.uk = single;
+          }
+          if (!found.uk && !found.us) found = null;
+        }
+        if (found) cb(found); else tryAt(idx + 1, acc);
+      });
     }
 
     tryAt(0, empty);
@@ -1646,15 +1669,10 @@ const LOOKUP_SCRIPT = String.raw`
 
   /** MyMemory 开源翻译（最后兜底） */
   function translateMemory(text, cb) {
-    try {
-      fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=en|zh-CN')
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (json) {
-          var got = json && json.responseData && json.responseData.translatedText;
-          cb(typeof got === 'string' ? got : '');
-        })
-        .catch(function () { cb(''); });
-    } catch (e) { cb(''); }
+    fetchJsonTimed('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=en|zh-CN', 3500, function (json) {
+      var got = json && json.responseData && json.responseData.translatedText;
+      cb(typeof got === 'string' ? got : '');
+    });
   }
 
   function lookup(text, isWord, rect) {
@@ -1670,15 +1688,19 @@ const LOOKUP_SCRIPT = String.raw`
       show(data, rect);
     }
 
+    // 释义先展示，音标异步补上（音标慢/超时都不影响看释义）
     function withPhonetics(data) {
       data.isWord = isWord;
-      if (!isWord) { finishData(data); return; }
+      finishData(data);
+      if (!isWord) return;
       fetchPhonetics(text, function (ph) {
         data.uk = ph.uk;
         data.us = ph.us;
         data.ukAudio = ph.ukAudio;
         data.usAudio = ph.usAudio;
-        finishData(data);
+        cache[key] = data;
+        if (token !== currentToken) return;
+        show(data, rect);
       });
     }
 
