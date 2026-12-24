@@ -65,12 +65,11 @@ function copyText(text: string): Promise<boolean> {
 }
 
 export default function ReciteQuiz({ words, mode, seconds, title, onClose }: Props) {
-  // 听音辨义乱序；看词识意保持原顺序
-  const [round, setRound] = useState(0);
+  // 检查/背诵一律乱序，避免按词表原顺序机械过一遍
   const list = useMemo(
-    () => (mode === 'meaning-word' ? shuffle(words) : [...words]),
+    () => shuffle(words),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [words, mode, round],
+    [words, mode],
   );
 
   const [index, setIndex] = useState(0);

@@ -300,10 +300,14 @@ export default function CollectionPage() {
   };
 
   const currentUnit = quiz ? units.find((u) => u.id === quiz.unitId) : null;
-  const quizWords: QuizWord[] = currentUnit?.words.map((w) => ({
-    word: w.word,
-    uk: w.uk, us: w.us, ukPhonetic: w.ukPhonetic, usPhonetic: w.usPhonetic, meaning: w.meaning,
-  })) ?? [];
+  // 用 useMemo 固定 words 引用：ReciteQuiz 内部据此只乱序一次，不会每次渲染重排
+  const quizWords: QuizWord[] = useMemo(
+    () => currentUnit?.words.map((w) => ({
+      word: w.word,
+      uk: w.uk, us: w.us, ukPhonetic: w.ukPhonetic, usPhonetic: w.usPhonetic, meaning: w.meaning,
+    })) ?? [],
+    [currentUnit],
+  );
 
   return (
     <div className="mx-auto min-h-screen max-w-5xl px-5 py-7">
