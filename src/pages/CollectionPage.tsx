@@ -55,12 +55,22 @@ function copyText(text: string): Promise<boolean> {
   return Promise.resolve(fallback(text));
 }
 
+/** 清洗单元格内容：去掉制表符与换行，避免粘贴到表格时列错位/断行 */
+function cellText(s: string | undefined | null): string {
+  return String(s ?? '').replace(/[\t\r\n]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+}
+
+/** 单词行：序号 / 单词 / 释义 三列，Tab 分隔 → 粘贴到 Excel/WPS 各占一格 */
+function wordRow(idx: number, w: WordEntry): string {
+  const meaning = w.pos ? `${w.pos} ${w.meaning}` : w.meaning;
+  return [String(idx), cellText(w.word), cellText(meaning)].join('\t');
+}
+
 /** 生成单元的复制文本（和听力精听一致） */
 function buildUnitCopy(unit: CollectionUnit): string {
-  const lines: string[] = [unit.name];
+  const lines: string[] = [cellText(unit.name)];
   for (let i = 0; i < unit.words.length; i++) {
-    const w = unit.words[i];
-    lines.push(`${i + 1}\t${w.word}\t${w.meaning}`);
+    lines.push(wordRow(i + 1, unit.words[i]));
   }
   return lines.join('\n');
 }
@@ -70,10 +80,10 @@ function buildAllCopy(units: CollectionUnit[]): string {
   const lines: string[] = [];
   let globalIdx = 0;
   for (const u of units) {
-    lines.push(u.name);
+    lines.push(cellText(u.name));
     for (const w of u.words) {
       globalIdx++;
-      lines.push(`${globalIdx}\t${w.word}\t${w.meaning}`);
+      lines.push(wordRow(globalIdx, w));
     }
   }
   return lines.join('\n');
