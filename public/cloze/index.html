@@ -806,6 +806,10 @@ function showModal(el){
   },0); } }catch(e){}
 }
 function closeModal(){
+  /* 做题中途退出（未提交）→ 退出次数 +1；提交后关闭不计 */
+  if(activeModal===doModal && doState && doState.id && !doState.submitted){
+    doExitCount[doState.id]=(doExitCount[doState.id]||0)+1;
+  }
   stopDoTimer();
   if(activeModal) activeModal.hidden=true;
   activeModal=null; pendingConfirm=null; overlay.hidden=true; document.body.classList.remove('no-scroll');
@@ -1606,6 +1610,8 @@ $('#submitAdd').addEventListener('click',function(){
 
 /* ---------- 做题 ---------- */
 var doState={id:null,submitted:false};
+/* 每道题在当前未提交做题过程中的退出次数（按题目 id 记录，提交后清零） */
+var doExitCount={};
 var pendingDoId=null;
 /* 做题计时：倒计时 + 进度条（请求做题时先选 3 分钟 / 5 分钟） */
 var doTimer={total:0,endAt:0,iv:null};
@@ -1676,7 +1682,8 @@ function openDo(id, minutes){
 function updateDoProgress(){
   var inputs=$$('#doPassage .slot-input');
   var filled=inputs.filter(function(i){return i.value.trim()}).length;
-  var p=$('#doProgress'); if(p) p.innerHTML='已填 <b>'+filled+'</b> / '+inputs.length;
+  var ec=(doState&&doState.id)?(doExitCount[doState.id]||0):0;
+  var p=$('#doProgress'); if(p) p.innerHTML='已填 <b>'+filled+'</b> / '+inputs.length+(ec?' · 退出 <b>'+ec+'</b> 次':'');
   var btn=$('#submitDo'); if(btn) btn.disabled=doState.submitted;
 }
 /* ---------- 做题输入限制：只允许英文键盘逐字输入 ---------- */
@@ -1928,15 +1935,20 @@ function submitDo(){
   });
   var wrong=words.filter(function(w){return !w.correct});
   var usedSec=Math.max(0,Math.round((Date.now()-(doState.startAt||Date.now()))/1000));
-  ex.attempts.push({id:uid(),at:Date.now(),given:given,groupResults:res.groupResults,score:res.score,total:res.total,pct:res.pct,words:words,limitMin:doState.limitMin||0,usedSec:usedSec});
+  var exitCount=doExitCount[doState.id]||0;
+  ex.attempts.push({id:uid(),at:Date.now(),given:given,groupResults:res.groupResults,score:res.score,total:res.total,pct:res.pct,words:words,limitMin:doState.limitMin||0,usedSec:usedSec,exitCount:exitCount});
+  doExitCount[doState.id]=0;  // 提交后清零，下次做题重新记录
   save();
   doState.submitted=true;
   var topRow=$('#doTopRow'); if(topRow) topRow.hidden=true;
   var headNote=$('#doHeadNote'); if(headNote) headNote.hidden=true;
   $('#doPassage').innerHTML=renderPassage(ex,'result',{given:given,groupResults:res.groupResults});
   $('#doHint').textContent='已按单词核对：原文中绿色为答对、红色为答错的填空，圆圈序号与下方正确答案一一对应。';
+  var metaParts=[];
+  if(doState.limitMin) metaParts.push('限时 '+fmtDur(doState.limitMin*60));
+  if(exitCount) metaParts.push('退出 '+exitCount+' 次');
   var timesHtml='<div class="result-times">'+
-    (doState.limitMin?'<span class="rt-limit">限时 '+fmtDur(doState.limitMin*60)+'</span>':'')+
+    (metaParts.length?'<span class="rt-limit">'+metaParts.join(' · ')+'</span>':'')+
     '<span class="rt-used">用时 '+fmtDur(usedSec)+'</span></div>';
   var banner='<div class="result-banner '+(res.score===res.total?'good':'bad')+'">'+
     '<div class="big">'+res.pct+'%</div>'+
@@ -2065,9 +2077,10 @@ function recordHtml(a,serial){
       (w.correct?'✓':'✗ 你填 '+esc(w.givenWord||'—'))+'</span>';
   }).join(''):(a.given||[]).map(function(g,i){return '<span class="chip">'+(i+1)+' <b>'+esc(g)+'</b></span>'}).join('');
   var usedHtml=(a.usedSec!=null)?'<span class="record-used">用时 '+fmtDur(a.usedSec)+'</span>':'';
+  var exitHtml=(a.exitCount>0)?'<span class="record-used">退出 '+a.exitCount+' 次</span>':'';
   return '<div class="record"><div class="record-top">'+
     '<div><b>第 '+serial+' 次</b> <span class="muted">'+fmt(a.at)+'</span></div>'+
-    '<div class="record-right">'+usedHtml+'<div class="record-score '+(a.score===a.total?'good':'bad')+'">'+a.score+' / '+a.total+' · '+pct+'%</div></div></div>'+
+    '<div class="record-right">'+usedHtml+exitHtml+'<div class="record-score '+(a.score===a.total?'good':'bad')+'">'+a.score+' / '+a.total+' · '+pct+'%</div></div></div>'+
     '<div class="bar"><i style="width:'+pct+'%"></i></div><div class="chips">'+chips+'</div></div>';
 }
 function openReview(id){
