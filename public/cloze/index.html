@@ -145,6 +145,23 @@ h1,h2,h3,p{margin:0}
 .do-progress{font-size:13px;color:var(--muted)}
 .do-progress b{color:var(--accent);font-size:15px}
 
+/* ---------- 做题计时模式 ---------- */
+.do-top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.do-top-row .input-note{margin:0}
+.do-timer{display:flex;align-items:center;gap:12px;flex:1;min-width:210px;max-width:380px;justify-content:flex-end}
+.do-timer-bar{flex:1;height:8px;min-width:80px;background:var(--accent-soft);border-radius:99px;overflow:hidden}
+.do-timer-fill{height:100%;width:100%;background:var(--accent);border-radius:99px;transition:width .25s linear}
+.do-timer-num{flex:none;font-size:28px;font-weight:750;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.do-timer.warn .do-timer-fill{background:var(--orange)}
+.do-timer.warn .do-timer-num{color:#B45309}
+.do-timer.danger .do-timer-fill{background:#D9534F}
+.do-timer.danger .do-timer-num{color:#C0392B}
+.timer-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.timer-choice{border:1px solid var(--border-accent);background:#fff;border-radius:14px;padding:16px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font-family:inherit;transition:.16s}
+.timer-choice b{font-size:20px;font-weight:750;color:var(--accent);line-height:1.2}
+.timer-choice span{font-size:12px;color:var(--muted)}
+.timer-choice:hover{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-1px);box-shadow:0 6px 18px rgba(35,76,63,.1)}
+
 .stepper{display:flex;align-items:center;gap:9px;margin-bottom:22px;flex-wrap:wrap}
 .step{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
 .step .dot{width:24px;height:24px;border-radius:50%;background:#eef0f6;display:grid;place-items:center;font-size:12px;font-weight:700;color:#8b94a8}
@@ -339,6 +356,23 @@ h1,h2,h3,p{margin:0}
   </div>
   <div class="modal-body" id="doBody"></div>
   <div class="modal-foot" id="doFoot"></div>
+</div>
+
+<!-- 做题时长选择（计时模式） -->
+<div class="modal confirm-modal" id="timerModal" hidden>
+  <div class="confirm-body">
+    <button class="confirm-x" data-close title="取消">×</button>
+    <div class="confirm-icon" style="background:var(--accent-soft);color:var(--accent)">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6M12 2v3"/></svg>
+    </div>
+    <h3>选择做题时长</h3>
+    <p>进入计时模式后，倒计时结束将自动提交答案。</p>
+    <div class="timer-choices">
+      <button class="timer-choice" type="button" data-timer="3"><b>3 分钟</b><span>快速练习</span></button>
+      <button class="timer-choice" type="button" data-timer="5"><b>5 分钟</b><span>完整练习</span></button>
+    </div>
+    <div class="confirm-actions"><button class="btn ghost" data-close type="button">取消</button></div>
+  </div>
 </div>
 
 <!-- 复习 -->
@@ -753,7 +787,7 @@ window.addEventListener('message',function(ev){
 
 /* ---------- 通用弹窗 ---------- */
 var overlay=$('#overlay'), addModal=$('#addModal'), doModal=$('#doModal'), reviewModal=$('#reviewModal');
-var confirmModal=$('#confirmModal'), sortModal=$('#sortModal'), catSortModal=$('#catSortModal'), catRenameModal=$('#catRenameModal'), batchCatModal=$('#batchCatModal');
+var confirmModal=$('#confirmModal'), sortModal=$('#sortModal'), catSortModal=$('#catSortModal'), catRenameModal=$('#catRenameModal'), batchCatModal=$('#batchCatModal'), timerModal=$('#timerModal');
 var activeModal=null, pendingConfirm=null;
 function showModal(el){
   closeModal();
@@ -765,6 +799,7 @@ function showModal(el){
   },0); } }catch(e){}
 }
 function closeModal(){
+  stopDoTimer();
   if(activeModal) activeModal.hidden=true;
   activeModal=null; pendingConfirm=null; overlay.hidden=true; document.body.classList.remove('no-scroll');
   try{ if(window.parent!==window){ setTimeout(function(){ window.parent.postMessage({type:'vocal-cloze-modal-close'}, location.origin); },0); } }catch(e){}
@@ -1302,7 +1337,7 @@ $('#grid').addEventListener('click',function(e){
   if(b.disabled) return;
   var act=b.dataset.act,id=b.dataset.id;
   if(act==='add') requireAdmin(openAdd);
-  else if(act==='do') openDo(id);
+  else if(act==='do') requestDo(id);
   else if(act==='review') openReview(id);
   else if(act==='delete') deleteEx(id);
   else if(act==='star') toggleStar(id);
@@ -1564,12 +1599,61 @@ $('#submitAdd').addEventListener('click',function(){
 
 /* ---------- 做题 ---------- */
 var doState={id:null,submitted:false};
-function openDo(id){
+var pendingDoId=null;
+/* 做题计时：倒计时 + 进度条（请求做题时先选 3 分钟 / 5 分钟） */
+var doTimer={total:0,endAt:0,iv:null};
+function stopDoTimer(){
+  if(doTimer&&doTimer.iv){ clearInterval(doTimer.iv); doTimer.iv=null; }
+  if(doTimer){ doTimer.total=0; doTimer.endAt=0; }
+}
+function startDoTimer(minutes){
+  stopDoTimer();
+  if(!minutes||minutes<=0) return;
+  doTimer.total=minutes*60*1000;
+  doTimer.endAt=Date.now()+doTimer.total;
+  function tick(){
+    var el=$('#doTimer');
+    if(!el){ stopDoTimer(); return; }
+    var left=doTimer.endAt-Date.now();
+    if(left<0) left=0;
+    var sec=Math.ceil(left/1000);
+    var mm=Math.floor(sec/60), ss=sec%60;
+    var num=$('#doTimerNum'), fill=$('#doTimerFill');
+    if(num) num.textContent=(mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss;
+    if(fill) fill.style.width=(doTimer.total>0?Math.max(0,Math.min(100,left/doTimer.total*100)):0)+'%';
+    el.classList.toggle('warn', left<=30000 && left>10000);
+    el.classList.toggle('danger', left<=10000);
+    if(left<=0){
+      stopDoTimer();
+      if(!doState.submitted){ toast('时间到，已自动提交'); submitDo(); }
+    }
+  }
+  tick();
+  doTimer.iv=setInterval(tick, 200);
+}
+/* 点击「做题 / 重新做题」→ 先弹时长选择弹窗 */
+function requestDo(id){
+  if(!findEx(id)) return;
+  pendingDoId=id;
+  showModal(timerModal);
+}
+timerModal.addEventListener('click',function(e){
+  var b=e.target.closest('[data-timer]'); if(!b) return;
+  var mins=parseInt(b.dataset.timer,10)||5;
+  var id=pendingDoId; pendingDoId=null;
+  closeModal();
+  openDo(id, mins);
+});
+function openDo(id, minutes){
   var ex=findEx(id); if(!ex) return;
   doState={id:id,submitted:false};
   $('#doTitle').textContent=ex.title;
   var n=blankAnswers(ex).length,groups=buildGroups(ex).groups.length;
-  $('#doBody').innerHTML='<div class="input-note"><span class="dot"></span>仅支持英文键盘逐字输入 · 已禁用复制 / 粘贴 / 剪切 / 中文输入法</div>'+
+  var timed=!!(minutes&&minutes>0);
+  var timerHtml=timed
+    ? '<div class="do-timer" id="doTimer"><div class="do-timer-bar"><div class="do-timer-fill" id="doTimerFill"></div></div><div class="do-timer-num" id="doTimerNum">'+(minutes<10?'0':'')+minutes+':00</div></div>'
+    : '';
+  $('#doBody').innerHTML='<div class="do-top-row"><div class="input-note"><span class="dot"></span>仅支持英文键盘逐字输入 · 已禁用复制 / 粘贴 / 剪切 / 中文输入法</div>'+timerHtml+'</div>'+
     '<div class="passage-box"><div class="passage passage-do" id="doPassage">'+renderPassage(ex,'do')+'</div></div>'+
     '<p class="hint" id="doHint">每条横线填 1 个英文字母，填完自动跳到下一格；支持 ← → 移动、Backspace 回退。共 '+groups+' 个填空单词，提交后按单词核对。</p>'+
     '<div id="doResult"></div>';
@@ -1578,6 +1662,7 @@ function openDo(id){
     '<button class="btn primary" id="submitDo" disabled>提交答案</button></div>';
   showModal(doModal);
   updateDoProgress();
+  if(timed) startDoTimer(minutes); else stopDoTimer();
   var first=$('#doPassage .slot-input'); if(first) first.focus();
 }
 function updateDoProgress(){
@@ -1709,7 +1794,7 @@ doModal.addEventListener('click',function(e){
   if(b){
     var a=b.dataset.do;
     if(a==='close') closeModal();
-    else if(a==='redo') openDo(doState.id);
+    else if(a==='redo') requestDo(doState.id);
     else if(a==='review') openReview(doState.id);
     return;
   }
@@ -1819,6 +1904,7 @@ document.addEventListener('click',function(e){
 
 function submitDo(){
   if(doState.submitted) return;  var ex=findEx(doState.id); if(!ex) return;
+  stopDoTimer();
   var inputs=$$('#doPassage .slot-input');
   var given=inputs.map(function(i){return i.value});
   var res=gradeAttempt(ex,given);
@@ -1993,7 +2079,7 @@ function openReview(id){
 reviewModal.addEventListener('click',function(e){
   var b=e.target.closest('[data-review]'); if(!b) return;
   if(b.dataset.review==='close') closeModal();
-  else if(b.dataset.review==='redo') openDo(reviewId);
+  else if(b.dataset.review==='redo') requestDo(reviewId);
 });
 
 renderDirectory();
