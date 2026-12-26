@@ -146,9 +146,10 @@ h1,h2,h3,p{margin:0}
 .do-progress b{color:var(--accent);font-size:15px}
 
 /* ---------- 做题计时模式 ---------- */
-.do-top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
-.do-top-row .input-note{margin:0}
-.do-timer{display:flex;align-items:center;gap:12px;flex:1;min-width:210px;max-width:380px;justify-content:flex-end}
+.do-head-note{flex:1;min-width:0;display:flex;justify-content:flex-start}
+.do-head-note .input-note{margin:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.do-top-row{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.do-timer{display:flex;align-items:center;gap:12px;flex:1;min-width:0;width:100%}
 .do-timer-bar{flex:1;height:8px;min-width:80px;background:var(--accent-soft);border-radius:99px;overflow:hidden}
 .do-timer-fill{height:100%;width:100%;background:var(--accent);border-radius:99px;transition:width .25s linear}
 .do-timer-num{flex:none;font-size:28px;font-weight:750;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:.01em}
@@ -357,6 +358,7 @@ h1,h2,h3,p{margin:0}
 <div class="modal" id="doModal" hidden>
   <div class="modal-head">
     <div><h3>做题 · <span id="doTitle"></span></h3><p>每个横线填一个字母，全部填完后即可提交</p></div>
+    <div class="do-head-note" id="doHeadNote"><span class="input-note"><span class="dot"></span>仅支持英文键盘逐字输入 · 已禁用复制 / 粘贴 / 剪切 / 中文输入法</span></div>
     <button class="close-x" data-close>×</button>
   </div>
   <div class="modal-body" id="doBody"></div>
@@ -1656,9 +1658,10 @@ function openDo(id, minutes){
   var n=blankAnswers(ex).length,groups=buildGroups(ex).groups.length;
   var timed=!!(minutes&&minutes>0);
   var timerHtml=timed
-    ? '<div class="do-timer" id="doTimer"><div class="do-timer-bar"><div class="do-timer-fill" id="doTimerFill"></div></div><div class="do-timer-num" id="doTimerNum">'+(minutes<10?'0':'')+minutes+':00</div></div>'
+    ? '<div class="do-top-row" id="doTopRow"><div class="do-timer" id="doTimer"><div class="do-timer-bar"><div class="do-timer-fill" id="doTimerFill"></div></div><div class="do-timer-num" id="doTimerNum">'+(minutes<10?'0':'')+minutes+':00</div></div></div>'
     : '';
-  $('#doBody').innerHTML='<div class="do-top-row" id="doTopRow"><div class="input-note"><span class="dot"></span>仅支持英文键盘逐字输入 · 已禁用复制 / 粘贴 / 剪切 / 中文输入法</div>'+timerHtml+'</div>'+
+  var headNote=$('#doHeadNote'); if(headNote) headNote.hidden=false;
+  $('#doBody').innerHTML=timerHtml+
     '<div class="passage-box"><div class="passage passage-do" id="doPassage">'+renderPassage(ex,'do')+'</div></div>'+
     '<p class="hint" id="doHint">每条横线填 1 个英文字母，填完自动跳到下一格；支持 ← → 移动、Backspace 回退。共 '+groups+' 个填空单词，提交后按单词核对。</p>'+
     '<div id="doResult"></div>';
@@ -1929,6 +1932,7 @@ function submitDo(){
   save();
   doState.submitted=true;
   var topRow=$('#doTopRow'); if(topRow) topRow.hidden=true;
+  var headNote=$('#doHeadNote'); if(headNote) headNote.hidden=true;
   $('#doPassage').innerHTML=renderPassage(ex,'result',{given:given,groupResults:res.groupResults});
   $('#doHint').textContent='已按单词核对：原文中绿色为答对、红色为答错的填空，圆圈序号与下方正确答案一一对应。';
   var timesHtml='<div class="result-times">'+
