@@ -188,6 +188,11 @@ h1,h2,h3,p{margin:0}
 .result-banner.good{background:var(--green-soft);color:#166534}
 .result-banner.bad{background:#fff5eb;color:#9a3412}
 .result-banner .big{font-size:26px;font-weight:750;white-space:nowrap}
+.result-times{display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex:none;line-height:1.15}
+.rt-limit{font-size:12px;font-weight:600;opacity:.78;white-space:nowrap}
+.rt-used{font-size:26px;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
+.record-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.record-used{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .answer-panel{border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-top:12px;background:#fff}
 .answer-panel-title{font-size:13px;font-weight:650;margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .answer-list{display:flex;flex-wrap:wrap;gap:10px}
@@ -1646,14 +1651,14 @@ timerModal.addEventListener('click',function(e){
 });
 function openDo(id, minutes){
   var ex=findEx(id); if(!ex) return;
-  doState={id:id,submitted:false};
+  doState={id:id,submitted:false,startAt:Date.now(),limitMin:(minutes||0)};
   $('#doTitle').textContent=ex.title;
   var n=blankAnswers(ex).length,groups=buildGroups(ex).groups.length;
   var timed=!!(minutes&&minutes>0);
   var timerHtml=timed
     ? '<div class="do-timer" id="doTimer"><div class="do-timer-bar"><div class="do-timer-fill" id="doTimerFill"></div></div><div class="do-timer-num" id="doTimerNum">'+(minutes<10?'0':'')+minutes+':00</div></div>'
     : '';
-  $('#doBody').innerHTML='<div class="do-top-row"><div class="input-note"><span class="dot"></span>仅支持英文键盘逐字输入 · 已禁用复制 / 粘贴 / 剪切 / 中文输入法</div>'+timerHtml+'</div>'+
+  $('#doBody').innerHTML='<div class="do-top-row" id="doTopRow"><div class="input-note"><span class="dot"></span>仅支持英文键盘逐字输入 · 已禁用复制 / 粘贴 / 剪切 / 中文输入法</div>'+timerHtml+'</div>'+
     '<div class="passage-box"><div class="passage passage-do" id="doPassage">'+renderPassage(ex,'do')+'</div></div>'+
     '<p class="hint" id="doHint">每条横线填 1 个英文字母，填完自动跳到下一格；支持 ← → 移动、Backspace 回退。共 '+groups+' 个填空单词，提交后按单词核对。</p>'+
     '<div id="doResult"></div>';
@@ -1902,6 +1907,13 @@ document.addEventListener('click',function(e){
   hideCkPop();
 });
 
+/* 秒数 → mm:ss */
+function fmtDur(sec){
+  sec=Math.max(0,Math.round(sec||0));
+  var m=Math.floor(sec/60), s=sec%60;
+  return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+}
+
 function submitDo(){
   if(doState.submitted) return;  var ex=findEx(doState.id); if(!ex) return;
   stopDoTimer();
@@ -1912,13 +1924,19 @@ function submitDo(){
     return {num:g.num,word:g.word,givenWord:g.prefix+given.slice(g.start,g.start+g.answers.length).join('')+g.suffix,correct:g.correct};
   });
   var wrong=words.filter(function(w){return !w.correct});
-  ex.attempts.push({id:uid(),at:Date.now(),given:given,groupResults:res.groupResults,score:res.score,total:res.total,pct:res.pct,words:words});
+  var usedSec=Math.max(0,Math.round((Date.now()-(doState.startAt||Date.now()))/1000));
+  ex.attempts.push({id:uid(),at:Date.now(),given:given,groupResults:res.groupResults,score:res.score,total:res.total,pct:res.pct,words:words,limitMin:doState.limitMin||0,usedSec:usedSec});
   save();
   doState.submitted=true;
+  var topRow=$('#doTopRow'); if(topRow) topRow.hidden=true;
   $('#doPassage').innerHTML=renderPassage(ex,'result',{given:given,groupResults:res.groupResults});
   $('#doHint').textContent='已按单词核对：原文中绿色为答对、红色为答错的填空，圆圈序号与下方正确答案一一对应。';
+  var timesHtml='<div class="result-times">'+
+    (doState.limitMin?'<span class="rt-limit">限时 '+fmtDur(doState.limitMin*60)+'</span>':'')+
+    '<span class="rt-used">用时 '+fmtDur(usedSec)+'</span></div>';
   var banner='<div class="result-banner '+(res.score===res.total?'good':'bad')+'">'+
     '<div class="big">'+res.pct+'%</div>'+
+    timesHtml+
     '<div>按单词核对：共 '+res.total+' 个填空单词，答对 <b>'+res.score+'</b> 个，答错 <b>'+wrong.length+'</b> 个'+(res.score===res.total?'，全部正确！':'。')+'</div></div>';
   addQueue=[]; refreshQueue();  // 重置队列
   var panel=banner+
@@ -2042,9 +2060,10 @@ function recordHtml(a,serial){
     return '<span class="chip '+(w.correct?'ok':'no')+'">'+numHtml(w.num,!w.correct)+' <b>'+esc(w.word)+'</b> '+
       (w.correct?'✓':'✗ 你填 '+esc(w.givenWord||'—'))+'</span>';
   }).join(''):(a.given||[]).map(function(g,i){return '<span class="chip">'+(i+1)+' <b>'+esc(g)+'</b></span>'}).join('');
+  var usedHtml=(a.usedSec!=null)?'<span class="record-used">用时 '+fmtDur(a.usedSec)+'</span>':'';
   return '<div class="record"><div class="record-top">'+
     '<div><b>第 '+serial+' 次</b> <span class="muted">'+fmt(a.at)+'</span></div>'+
-    '<div class="record-score '+(a.score===a.total?'good':'bad')+'">'+a.score+' / '+a.total+' · '+pct+'%</div></div>'+
+    '<div class="record-right">'+usedHtml+'<div class="record-score '+(a.score===a.total?'good':'bad')+'">'+a.score+' / '+a.total+' · '+pct+'%</div></div></div>'+
     '<div class="bar"><i style="width:'+pct+'%"></i></div><div class="chips">'+chips+'</div></div>';
 }
 function openReview(id){
