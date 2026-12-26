@@ -1964,7 +1964,6 @@ function submitDo(){
       words.map(function(w){
         return '<div class="answer-item'+(w.correct?' ok-item':'')+'">'+
           numHtml(w.num,!w.correct)+'<b>'+esc(w.word)+'</b>'+
-          '<span class="muted">'+(w.correct?'✓ 答对':'你填：'+esc(w.givenWord||'—'))+'</span>'+
           '<button class="btn ghost sm add-word" type="button" data-word="'+esc(w.word)+'">＋ 加入词表</button></div>';
       }).join('')+'</div></section>'+
     '<section class="answer-panel queue-panel" style="border-top:2px solid #E0E8DF;background:#F6F8F3">'+
